@@ -4,7 +4,7 @@ using Il2Cpp;
 using MelonLoader;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(WorkingVehicles.Mod), "Working Vehicles", "1.0.13", "stykko")]
+[assembly: MelonInfo(typeof(WorkingVehicles.Mod), "Working Vehicles", "1.0.15", "stykko")]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
 
 namespace WorkingVehicles
@@ -179,6 +179,7 @@ namespace WorkingVehicles
                 else if (!seated && driving) Stop("the player left or is in transition");
 
                 TickRadio();
+                TickIdle(Time.deltaTime);
 
                 if (driving)
                 {
@@ -204,6 +205,7 @@ namespace WorkingVehicles
                     GarageTick(Time.unscaledDeltaTime);
                     HandleHood(seated);
                     HandleFuel(seated);
+                    HandleSnowOutside(seated);
                 }
             }
             catch (Exception e)
@@ -395,10 +397,15 @@ namespace WorkingVehicles
         bool hoodMenu;
         int selHood;
         // The "get parts / drop pack" row is a testing trick: only in debug mode.
-        static bool RowHidden(int i) { return i == Parts.Count + 1 && !Settings.Debug(); }
+        bool RowHidden(int i)
+        {
+            if (i == Parts.Count + 1) return !Settings.Debug();
+            if (i == Parts.Count + 3) return hoodVeh == null || hoodVeh.level <= 0.02f;      // clean the snow: only if there is snow
+            return false;
+        }
         string hint = "";
         // 0 = battery, 1..6 = engine parts, then pack and exit
-        static readonly string[] optionsHood = { "Batería", Parts.NameOf(0), Parts.NameOf(1), Parts.NameOf(2), Parts.NameOf(3), Parts.NameOf(4), Parts.NameOf(5), "Soltar la mochila en el suelo", "Guardar el vehículo en el garaje", "Salir" };
+        static readonly string[] optionsHood = { "Batería", Parts.NameOf(0), Parts.NameOf(1), Parts.NameOf(2), Parts.NameOf(3), Parts.NameOf(4), Parts.NameOf(5), "Soltar la mochila en el suelo", "Guardar el vehículo en el garaje", "Limpiar la nieve", "Salir" };
         const string NameBattery = "GEAR_CarBattery";
 
         public override void OnLateUpdate()
@@ -686,6 +693,7 @@ namespace WorkingVehicles
                         else if (selHood <= Parts.Count) ActionPart(hoodVeh, selHood - 1);
                         else if (selHood == Parts.Count + 1) { if (PartItems.Active) GenerateParts(); else DropPack(); }
                         else if (selHood == Parts.Count + 2) { confirmStore = true; selConfirm = 1; }
+                        else if (selHood == Parts.Count + 3) { hoodMenu = false; StartClean(hoodVeh); }
                         else hoodMenu = false;
                     }
                     return;
@@ -760,7 +768,8 @@ namespace WorkingVehicles
                 Veh v = hoodVeh;
                 float k = 1.08f * e;                                       // 1 unit = 1 pixel of the reference screen (panel 640 x 666)
                 string mot = v.Reason();
-                int nBtn = RowHidden(Parts.Count + 1) ? 2 : 3;
+                int nBtn = 0;
+                for (int q = Parts.Count + 1; q < optionsHood.Length; q++) if (!RowHidden(q)) nBtn++;
                 bool worn2 = mot == null && v.WornOnes() >= 2;
                 float rowH = 59.7f * k;
                 float yBtn = 579f * k;
@@ -799,7 +808,8 @@ namespace WorkingVehicles
                 {
                     if (RowHidden(j)) continue;
                     string label = j == Parts.Count + 1 ? (PartItems.Active ? L.T("Conseguir piezas nuevas (juego de 6)", "Get new parts (set of 6)") : L.T("Soltar la mochila en el suelo", "Drop the pack on the ground"))
-                                 : j == Parts.Count + 2 ? L.T("Guardar el vehículo en el garaje", "Store the vehicle in the garage") : L.T("Salir", "Exit");
+                                 : j == Parts.Count + 2 ? L.T("Guardar el vehículo en el garaje", "Store the vehicle in the garage")
+                                 : j == Parts.Count + 3 ? L.T("Limpiar la nieve", "Clean the snow") + " (" + Mathf.RoundToInt(v.level * 100f) + " %)" : L.T("Salir", "Exit");
                     float bw = Mathf.Max(227f * k, Ui.TextWidth(Ui.Upper(label), Ui.FontFit(19f, k), false) + 70f * k);
                     Ui.ButtonPaint(new Rect(box.x + (640f * k - bw) * 0.5f, by, bw, 31f * k), k, label, j == selHood);
                     by += 39f * k;
@@ -867,7 +877,7 @@ namespace WorkingVehicles
                     value = Mathf.RoundToInt(f * DataTank.Capacity) + " L / " + Mathf.RoundToInt(DataTank.Capacity) + " L";
                     bar = f;
                 }
-                string names = i == 1 ? (current.level > 0.02f ? L.T("Quitar la nieve", "Remove snow") : L.T("Poner la nieve", "Add snow")) : NameOption(i);
+                string names = i == 1 ? (current.level > 0.02f ? L.T("Nieve (se limpia desde afuera)", "Snow (clean it from outside)") : (Settings.Debug() ? L.T("Poner la nieve", "Add snow") : L.T("Nieve", "Snow"))) : NameOption(i);
                 Ui.Row(row, names, value, cv, i == sel, bar, cb);
             }
             Ui.Footer(box, L.T("Flechas", "Arrows"), L.T("Mover", "Move"), "Enter", L.T("Elegir", "Select"), Settings.KeyMenu().ToString(), L.T("Cerrar", "Close"));
@@ -876,6 +886,17 @@ namespace WorkingVehicles
         void ToggleSnow()
         {
             if (current == null || root == null) return;
+            // cleaning the snow is now done from outside (a timed action); from the seat it can only be added, in debug mode
+            if (current.level > 0.02f)
+            {
+                Notice(L.T("Salí del vehículo, abrí el capó y limpiá la nieve desde el menú del motor (", "Get out, open the hood and clean the snow from the engine menu (") + Settings.KeyHood() + ")");
+                return;
+            }
+            if (!Settings.Debug())
+            {
+                Notice(L.T("La nieve vuelve sola con el tiempo y las nevadas", "Snow comes back on its own with time and snowfall"));
+                return;
+            }
             bool remove = current.level > 0.02f;
             current.level = remove ? 0f : 1f;
             current.hour = Climate.Hours();
@@ -899,6 +920,7 @@ namespace WorkingVehicles
             {
                 if (v.root == null) continue;
                 if (v.hour < 0f) v.hour = h;
+                if (v == cleaning) { v.hour = h; continue; }          // being cleaned: the time that passes must not bring the snow back
                 float dh = h - v.hour;
                 v.hour = h;
                 if (dh <= 0f || v.level >= 1f) continue;
@@ -1120,6 +1142,7 @@ namespace WorkingVehicles
 
             seen.Add(root.GetInstanceID());
             current = GetVeh(root);
+            StopIdle(current);                       // from now on the engine sound is the one of the cabin
             Cfg.CarNow = current.isCar;
             LoggerInstance.Msg("[Options] " + Settings.Describe(current.isCar));
             CaptureObjects(fwd);
@@ -1302,6 +1325,12 @@ namespace WorkingVehicles
                 if (c > bestCos) { bestCos = c; crosshair = b; }
             }
             if (crosshair == null) { CutLoad(); return; }
+            if (Settings.PumpsAuroraOnly() && !AuroraGate.Active())
+            {
+                hint = L.T("La bomba no tiene energía: solo funciona durante la aurora", "The pump has no power: it only works during an aurora");
+                CutLoad();
+                return;
+            }
 
             Veh veh = null;
             float bestD = 1e9f;
@@ -1411,6 +1440,7 @@ namespace WorkingVehicles
             vel = 0f;
             DropObjects();
             engine.TurnOff();
+            StartIdle(current);                      // engine left running: it is still heard from outside
             root = null;
             current = null;
             Cfg.CarNow = false;
@@ -1601,6 +1631,7 @@ namespace WorkingVehicles
             if (dat == null) return true;
 
             r.SetPositionAndRotation(dat.pos, dat.rot);
+            if (v.isRunning) StartIdle(v);           // it was left running: the engine is heard again
             if (v.level < 0.999f) Snow.Apply(r, v.level);
             if (Mathf.Abs(dat.steering) > 0.5f) PrepareBody(v, d);   // so the wheels stay turned even if nobody sits down
             if (Cfg.DebugLog) LoggerInstance.Msg("Vehicle '" + r.name + "' put back where you left it: " + dat.pos + ", steering wheel " + dat.steering.ToString("0") + "°");
@@ -1627,6 +1658,8 @@ namespace WorkingVehicles
         {
             lastLoad = Time.realtimeSinceStartup;
             scanLogged = false;
+            ClearIdle();
+            cleaning = null;
             PartItems.ResetExamine();
             live.Clear();
             Trunk.Reset();
@@ -1751,6 +1784,14 @@ namespace WorkingVehicles
             bool on = current.isRunning && !withoutBat && !current.WithoutFuel;
             float vmax = Cfg.F(Cfg.VelMaxKmh, Cfg.CarVelMaxKmh) / 3.6f;
             float vback = Cfg.F(Cfg.VelBackKmh, Cfg.CarVelBackKmh) / 3.6f;
+            if (current.isCar)
+            {
+                // cars: faster on the road, slower anywhere else (trucks keep their base speed everywhere)
+                surfMul = Mathf.MoveTowards(surfMul, OnRoad() ? Settings.CarRoadBoost() : Settings.CarOffroad(), 0.35f * dt);
+                vmax *= surfMul;
+                vback *= Mathf.Min(1f, surfMul);
+            }
+            else surfMul = 1f;
             bool blocksEntry = menuOpen || Radio.menu || (current.dashboard != null && current.dashboard.inAdjust);
             bool accel = !blocksEntry && on && Input.GetKey(Cfg.Key(Cfg.TAccelerate, KeyCode.W));
             bool brakes = !blocksEntry && Input.GetKey(Cfg.Key(Cfg.TBrake, KeyCode.S));
@@ -1773,6 +1814,7 @@ namespace WorkingVehicles
                 vel = Mathf.MoveTowards(vel, 0f, Cfg.F(Cfg.Drag, Cfg.CarDrag) * (on ? 1f : 2.5f) * dt);
             }
             if (hand) vel = Mathf.MoveTowards(vel, 0f, Cfg.F(Cfg.BrakeHand, Cfg.CarBrakeHand) * dt);
+            vel = ApplyHill(vel, vmax, vback, dt);          // uphill: the vehicle loses speed
             vel = Mathf.Clamp(vel, -vback, vmax);
             if (withoutBat) vel = 0f;                      // without battery it doesn't move
             Consume(dt, on);
@@ -1803,6 +1845,8 @@ namespace WorkingVehicles
             Vector3 fwd = Flat(root.TransformDirection(fwdLocal));
             Vector3 half = Quaternion.AngleAxis(dy * 0.5f, Vector3.up) * fwd;
             Vector3 step = half * (vel * dt);
+
+            RunOver(pos, fwd, dt);
 
             // ---- collision: a box projected toward where it is heading
             if (Mathf.Abs(vel) > 0.01f)
@@ -1932,6 +1976,8 @@ namespace WorkingVehicles
             // Loose things (dropped inventory, boxes) don't stop the truck: it carries them or ignores them.
             if (c.GetComponentInParent<GearItem>() != null) return true;
             if (c.GetComponentInParent<Container>() != null) return true;
+            // at speed, animals do not stop the vehicle: they are run over (RunOver)
+            if (Settings.RunOver() && Mathf.Abs(vel) >= RunOverMin && c.GetComponentInParent<BaseAi>() != null) return true;
             return false;
         }
 
@@ -1966,7 +2012,7 @@ namespace WorkingVehicles
                 foreach (RaycastHit h in hits)
                 {
                     if (h.collider == null || Own(h.collider)) continue;
-                    if (h.distance < best) { best = h.distance; point = h.point; exists = true; }
+                    if (h.distance < best) { best = h.distance; point = h.point; exists = true; groundCol = h.collider; }
                 }
                 if (exists) return true;
             }

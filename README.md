@@ -13,6 +13,10 @@ A [MelonLoader](https://melonwiki.xyz) mod for **The Long Dark** that turns the 
 - Battery that only drains when starting the engine, or when the lights / A/C are on with the engine off, and recharges while the engine runs.
 - Engine parts (alternator, spark plugs, ignition wires, valve cover, cylinder head, head gasket) that wear with distance and can be installed, removed and repaired at the workbench.
 - Wear difficulty option, options page translated (follows the game language; edit `localization.json` to add yours), volume options.
+- Engine left running is heard from outside; uphill slopes slow the vehicle down (option).
+- Snow is cleaned from the engine menu (H, hood open): up to 30 seconds, less with less snow.
+- Cars are faster on the road and slower off it; trucks keep their base speed. Animals die if you run them over at speed (option).
+- Options to make the vehicles and/or the fuel pumps work only during an aurora.
 - Debug mode with extra options for testing.
 
 - **Garage**: store a vehicle from the engine menu (H, with confirmation) and take it out with F3 in any region, keeping its parts, battery, fuel and snow.

@@ -93,7 +93,17 @@
     "WV.carTrunkButton.Name": "Trunk button in cars",
     "WV.carTrunkButton.Description": "On: the third dashboard button of a car unlocks its trunk without a prybar. Off: the button is not built and trunks have to be forced open as in the base game (it can be considered too easy). Applies to the next vehicle you sit in.",
     "WV.lowResources.Name": "Low-resource mode",
-    "WV.lowResources.Description": "For weak computers. On: the mod's background scans (engine part items, vehicles, garage, pumps) run about 5 times less often. Almost nothing changes in play: engine parts may take a few seconds to get their name and model after you pick them up, and a vehicle you bring out of the garage may take a few seconds to appear. Off: normal behavior."
+    "WV.lowResources.Description": "For weak computers. On: the mod's background scans (engine part items, vehicles, garage, pumps) run about 5 times less often. Almost nothing changes in play: engine parts may take a few seconds to get their name and model after you pick them up, and a vehicle you bring out of the garage may take a few seconds to appear. Off: normal behavior.",
+    "WV.pumpsAurora.Name": "Fuel pumps only during an aurora",
+    "WV.pumpsAurora.Description": "On = the gas station pumps only work while an aurora is active (they have no power otherwise).",
+    "WV.hillPenalty.Name": "Uphill slowdown",
+    "WV.hillPenalty.Description": "How much the vehicle loses speed on uphill slopes (the steeper, the more). 0 = off, 1 = normal, 2 = a lot. Flat ground and downhill are not affected.",
+    "WV.carRoadBoost.Name": "Car speed on the road",
+    "WV.carRoadBoost.Description": "Cars reach this multiple of their top speed on roads. Trucks keep their base speed. 1 = same as the truck.",
+    "WV.carOffroad.Name": "Car speed off the road",
+    "WV.carOffroad.Description": "Cars are limited to this fraction of their top speed on snow and any ground that is not a road. Trucks are not affected.",
+    "WV.runOver.Name": "Run over animals",
+    "WV.runOver.Description": "Animals die instantly when the vehicle hits them at speed."
   },
   "Spanish": {
     "WV.wear.Name": "Desgaste de las piezas",
@@ -189,7 +199,17 @@
     "WV.carTrunkButton.Name": "Botón del maletero en los autos",
     "WV.carTrunkButton.Description": "Encendido: el tercer botón del tablero de un auto desbloquea el maletero sin necesitar palanqueta. Apagado: el botón no se construye y los maleteros hay que forzarlos como en el juego base (puede considerarse demasiado fácil). Se aplica al próximo vehículo en el que te sientes.",
     "WV.lowResources.Name": "Modo de pocos recursos",
-    "WV.lowResources.Description": "Para computadoras flojas. Encendido: los escaneos del mod en segundo plano (piezas del motor, vehículos, garaje, bombas) se hacen unas 5 veces menos seguido. Casi no cambia nada al jugar: las piezas del motor pueden tardar unos segundos en tener su nombre y modelo al recogerlas, y un vehículo que sacás del garaje puede tardar unos segundos en aparecer. Apagado: funcionamiento normal."
+    "WV.lowResources.Description": "Para computadoras flojas. Encendido: los escaneos del mod en segundo plano (piezas del motor, vehículos, garaje, bombas) se hacen unas 5 veces menos seguido. Casi no cambia nada al jugar: las piezas del motor pueden tardar unos segundos en tener su nombre y modelo al recogerlas, y un vehículo que sacás del garaje puede tardar unos segundos en aparecer. Apagado: funcionamiento normal.",
+    "WV.pumpsAurora.Name": "Bombas de combustible solo con aurora",
+    "WV.pumpsAurora.Description": "Encendido = las bombas de las gasolineras solo funcionan mientras hay una aurora (sin ella no tienen energía).",
+    "WV.hillPenalty.Name": "Pérdida de velocidad en subida",
+    "WV.hillPenalty.Description": "Cuánta velocidad pierde el vehículo al subir una pendiente (cuanto más empinada, más). 0 = desactivado, 1 = normal, 2 = mucha. El terreno plano y las bajadas no se ven afectados.",
+    "WV.carRoadBoost.Name": "Velocidad de los autos en ruta",
+    "WV.carRoadBoost.Description": "Los autos alcanzan este múltiplo de su velocidad máxima en carretera. Las camionetas mantienen su velocidad base. 1 = igual que la camioneta.",
+    "WV.carOffroad.Name": "Velocidad de los autos fuera de ruta",
+    "WV.carOffroad.Description": "Los autos quedan limitados a esta fracción de su velocidad máxima en la nieve y en cualquier terreno que no sea carretera. Las camionetas no se ven afectadas.",
+    "WV.runOver.Name": "Atropellar animales",
+    "WV.runOver.Description": "Los animales mueren al instante si el vehículo los golpea a velocidad."
   },
   "Russian": {
     "WV.wear.Name": "Частичный износ",

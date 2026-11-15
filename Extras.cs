@@ -352,6 +352,7 @@ namespace WorkingVehicles
         GameObject go;
         float rpm;
         float starter;
+        float gain = 1f;          // 1 inside the cabin; a bit lower when heard from outside
 
         const int SR = 32000;
 
@@ -463,7 +464,7 @@ namespace WorkingVehicles
             starter += dt;
             float target = 0.18f + speed * 0.62f + throttle * 0.12f;
             rpm = Mathf.Lerp(rpm, target, 1f - Mathf.Exp(-4f * dt));
-            float vol = Settings.VolumeEngine() * Mathf.Clamp01(starter / 1.2f);   // the engine "starts" with a small fade-in
+            float vol = Settings.VolumeEngine() * gain * Mathf.Clamp01(starter / 1.2f);   // the engine "starts" with a small fade-in
             srcEngine.pitch = Mathf.Lerp(0.55f, 2.4f, rpm);
             srcEngine.volume = vol * Mathf.Lerp(0.55f, 1f, rpm);
             srcRoll.pitch = Mathf.Lerp(0.8f, 1.4f, speed);
@@ -611,6 +612,19 @@ namespace WorkingVehicles
         {
             try { if (goStarter != null) UnityEngine.Object.Destroy(goStarter); } catch (Exception) { }
             goStarter = null;
+        }
+
+        /// <summary>Engine left running while the player is outside: fully 3D, so it is heard from where the vehicle is.</summary>
+        public void Outdoor()
+        {
+            gain = 0.85f;
+            foreach (AudioSource s in new[] { srcEngine, srcRoll })
+            {
+                if (s == null) continue;
+                s.spatialBlend = 1f;
+                s.minDistance = 4f;
+                s.maxDistance = 55f;
+            }
         }
 
         public void TurnOff()

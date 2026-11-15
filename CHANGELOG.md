@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.15
+- **Cleaning the snow moved to the engine menu (H, with the hood open)**: new button "Clean the snow (xx %)", shown only when the vehicle has snow. It no longer makes in-game time pass ("15 minutes" removed) and F2 no longer cleans. It takes up to 30 real seconds at 100 % snow, less with less snow. Backspace or walking away cancels it.
+- **Cars vs trucks**: cars are now faster on the road (new option **Car speed on the road**, x1.3 by default) and slower on snow and any ground that is not a road (**Car speed off the road**, x0.6). Trucks keep their base speed everywhere, so on the road a truck is a bit slower than a car. Road detection is a heuristic; the log prints `[Surface] ...` lines with what the vehicle is standing on.
+- **Run over animals**: a vehicle hitting an animal at more than about 16 km/h kills it instantly (option **Run over animals**). Log lines `[RunOver] ...`.
+
+## 1.0.14
+- New option **Fuel pumps only during an aurora**: without an aurora the pumps have no power (they show a message and neither the truck nor jerry cans can be filled).
+- The engine left running is now **heard from outside** after you get out (3D sound from the vehicle). It burns a little fuel at idle and shuts off when it runs out of fuel or loses power (aurora over, with the aurora-only option). Vehicles saved while running sound again when you load the game.
+- **Uphill slopes slow the vehicle down**: the steeper the slope, the lower the top speed and the faster it loses speed; flat ground and downhill are unchanged. New option **Uphill slowdown** (0 = off, 1 = normal, 2 = a lot).
+- **Cleaning the snow is now done from outside**: look at the vehicle, press the vehicle menu key (F2 by default), choose "Clean the snow". It is a timed action (about 4 real seconds) that makes 15 in-game minutes pass. From the seat the snow can no longer be removed.
+
 ## 1.0.13
 - Vehicle detection no longer depends only on `FindObjectsOfType`: if another mod filters that search (e.g. SeamlessInteriors), a second search is used. This should fix vehicles not being detected (hood not opening, no vehicle to spawn from the garage).
 - The log now says how many vehicle doors each scan found (`[Vehicles] scan in scene ...`).

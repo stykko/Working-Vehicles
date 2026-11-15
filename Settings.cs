@@ -56,6 +56,29 @@ namespace WorkingVehicles
         [Description("WV.jerryAtPumps.Description", Localize = true)]
         public bool jerryAtPumps = true;
 
+        [Name("WV.pumpsAurora.Name", Localize = true)]
+        [Description("WV.pumpsAurora.Description", Localize = true)]
+        public bool pumpsAurora = false;
+
+        [Name("WV.hillPenalty.Name", Localize = true)]
+        [Description("WV.hillPenalty.Description", Localize = true)]
+        [Slider(0f, 2f)]
+        public float hillPenalty = 1f;
+
+        [Name("WV.carRoadBoost.Name", Localize = true)]
+        [Description("WV.carRoadBoost.Description", Localize = true)]
+        [Slider(1f, 1.6f)]
+        public float carRoadBoost = 1.3f;
+
+        [Name("WV.carOffroad.Name", Localize = true)]
+        [Description("WV.carOffroad.Description", Localize = true)]
+        [Slider(0.3f, 1f)]
+        public float carOffroad = 0.6f;
+
+        [Name("WV.runOver.Name", Localize = true)]
+        [Description("WV.runOver.Description", Localize = true)]
+        public bool runOver = true;
+
         [Name("WV.carTrunkButton.Name", Localize = true)]
         [Description("WV.carTrunkButton.Description", Localize = true)]
         public bool carTrunkButton = true;
@@ -428,6 +451,11 @@ namespace WorkingVehicles
         [MethodImpl(MethodImplOptions.NoInlining)] static bool LCarTrunk() { return Options.I.carTrunkButton; }
         [MethodImpl(MethodImplOptions.NoInlining)] static bool LLowRes() { return Options.I.lowResources; }
         [MethodImpl(MethodImplOptions.NoInlining)] static bool LAurora() { return Options.I.auroraOnly; }
+        [MethodImpl(MethodImplOptions.NoInlining)] static bool LPumpsAurora() { return Options.I.pumpsAurora; }
+        [MethodImpl(MethodImplOptions.NoInlining)] static float LHill() { return Options.I.hillPenalty; }
+        [MethodImpl(MethodImplOptions.NoInlining)] static float LRoadBoost() { return Options.I.carRoadBoost; }
+        [MethodImpl(MethodImplOptions.NoInlining)] static float LOffroad() { return Options.I.carOffroad; }
+        [MethodImpl(MethodImplOptions.NoInlining)] static bool LRunOver() { return Options.I.runOver; }
         [MethodImpl(MethodImplOptions.NoInlining)] static float LCCX() { return Options.I.carCameraX; }
         [MethodImpl(MethodImplOptions.NoInlining)] static float LCCY() { return Options.I.carCameraY; }
         [MethodImpl(MethodImplOptions.NoInlining)] static float LCCZ() { return Options.I.carCameraZ; }
@@ -475,6 +503,16 @@ namespace WorkingVehicles
         /// <summary>Multiplier for the interval of the background scans.</summary>
         public static float ScanScale() { return LowResources() ? 5f : 1f; }
         public static bool AuroraOnly() { return exists && LAurora(); }
+        /// <summary>The fuel pumps only work during an aurora (option).</summary>
+        public static bool PumpsAuroraOnly() { return exists && LPumpsAurora(); }
+        /// <summary>How much uphill slopes slow the vehicle down: 0 = not at all, 1 = normal, 2 = a lot.</summary>
+        public static float HillPenalty() { return exists ? Mathf.Clamp(LHill(), 0f, 2f) : 1f; }
+        /// <summary>Top speed factor of cars on the road (the truck keeps its base speed).</summary>
+        public static float CarRoadBoost() { return exists ? Mathf.Clamp(LRoadBoost(), 1f, 1.6f) : 1.3f; }
+        /// <summary>Top speed factor of cars off the road (snow, terrain...).</summary>
+        public static float CarOffroad() { return exists ? Mathf.Clamp(LOffroad(), 0.3f, 1f) : 0.6f; }
+        /// <summary>Animals die when the vehicle hits them at speed.</summary>
+        public static bool RunOver() { return !exists || LRunOver(); }
 
         /// <summary>Text with the values really used for a vehicle kind (for the log).</summary>
         public static string Describe(bool car)
