@@ -6,6 +6,13 @@ using UnityEngine;
 
 namespace WorkingVehicles
 {
+    /// <summary>The running mod, kept in its own class: touching a static member of Mod itself would run its static initializers too early.</summary>
+    internal static class ModRef
+    {
+        internal static Mod Instance;
+        internal static void SyncNow() { try { if (Instance != null) Instance.SyncLiveNow(); } catch (Exception) { } }
+    }
+
     /// <summary>Changes the name, description and icon the inventory shows for the engine parts.</summary>
     internal static class Patches
     {
@@ -50,7 +57,7 @@ namespace WorkingVehicles
             catch (Exception e) { MelonLoader.MelonLogger.Warning("[Patches] " + method + ": " + e.Message); }
         }
 
-        public static void PostSaveGame() { try { Persistence.Confirm(); } catch (Exception) { } }
+        public static void PostSaveGame() { ModRef.SyncNow(); try { Persistence.Confirm(); } catch (Exception) { } }
         public static void PostLoadGame() { try { Persistence.Revert(); } catch (Exception) { } }
 
         public static void PostInspection(PlayerManager __instance)

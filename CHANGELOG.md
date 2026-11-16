@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.19
+- Fix: with 1.0.17 and 1.0.18 the game hung at the main menu (endless `Localization.Get` errors). The mod touched one of its own static members during start-up, which made its static initializers run before the game's language was ready. That reference now lives in a separate class, and the engine-menu option list no longer asks for texts in a static initializer.
+
+## 1.0.18
+- Fix: the game could hang at the main menu with 1.0.17 (no text, endless `Localization.Get` errors in the log). The new hooks on `SaveGameSystem.SaveSceneData` and the prefix on `SaveGlobalData` were removed; the garage contents are now copied (also) right when the game saves, using the hook that already existed. Copy interval stays 1.5 s.
+
+## 1.0.17
+- Fix: items left in the trunk / glovebox of a vehicle taken out of the garage could be lost. What the vehicles hold was only copied every 5 seconds and not when the game saved or when you left the region, so the latest changes were missing. It is now copied every 1.5 seconds, right when the game saves, and a vehicle that was just rebuilt is not copied for 3 seconds (so a half-loaded container cannot overwrite the saved contents). The log shows `[Garage] contents of ... changed: A -> B chars`.
+
+## 1.0.16
+- Fix: a vehicle taken out of the garage could disappear from its region after you went into a building or to another region and came back. It was being saved under the *active* scene instead of the scene it really is in, so it ended up registered in the wrong place. It is now saved under its own scene, and it is put back whenever its scene is loaded. New `[Garage] ... is now in scene` / `put back in scene` log lines.
+
 ## 1.0.15
 - **Cleaning the snow moved to the engine menu (H, with the hood open)**: new button "Clean the snow (xx %)", shown only when the vehicle has snow. It no longer makes in-game time pass ("15 minutes" removed) and F2 no longer cleans. It takes up to 30 real seconds at 100 % snow, less with less snow. Backspace or walking away cancels it.
 - **Cars vs trucks**: cars are now faster on the road (new option **Car speed on the road**, x1.3 by default) and slower on snow and any ground that is not a road (**Car speed off the road**, x0.6). Trucks keep their base speed everywhere, so on the road a truck is a bit slower than a car. Road detection is a heuristic; the log prints `[Surface] ...` lines with what the vehicle is standing on.

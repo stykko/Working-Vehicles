@@ -17,6 +17,7 @@ namespace WorkingVehicles
         public string label;         // what the menu shows
         public string scene;         // region where it is standing (when it is not stored)
         public bool stored = true;   // true = in the garage (not in the world)
+        public float builtT = -100f; // when it was last built / restored (real time)
         public string cont = "";    // contents of the glovebox / trunk (game containers), serialized by the game
         public Data d = new Data();  // position / rotation (when placed) and all the stats: steering, snow, battery, parts, fuel
     }
@@ -373,7 +374,7 @@ namespace WorkingVehicles
         {
             garageT += dt;
             garageWorldT -= dt;
-            if (garageT > 5f * Settings.ScanScale()) { garageT = 0f; SyncLive(); }
+            if (garageT > 1.5f * Settings.ScanScale()) { garageT = 0f; SyncLive(); }
             if (garageWorldT <= 0f) { garageWorldT = 2f * Settings.ScanScale(); PlaceStoredInWorld(); }
 
             if (confirmStore) return;                                   // the confirmation has priority (handled in HandleHood)
@@ -419,9 +420,10 @@ namespace WorkingVehicles
                     e = new GarageEntry { slot = slot, id = Guid.NewGuid().ToString("N").Substring(0, 12), family = fam };
                     Garage.Add(e);
                 }
+                string where = SceneOf(r) ?? Scene();
                 e.stored = true;
-                e.scene = Scene();
-                e.label = Garage.Display(fam) + " (" + Scene() + ")";
+                e.scene = where;
+                e.label = Garage.Display(fam) + " (" + where + ")";
                 FillEntry(e, v);
                 e.cont = Garage.CaptureContainers(r);
                 e.d.isRunning = false;
@@ -462,10 +464,34 @@ namespace WorkingVehicles
         {
             GarageEntry e = Garage.Find(Persistence.Slot(), v.gid);
             if (e == null) return;
+            if (Time.realtimeSinceStartup - e.builtT < 3f) return;     // just rebuilt: the containers may not have settled, do not overwrite what was saved
+            string sc = SceneOf(v.root);
+            if (sc == null) return;                                  // its scene is not loaded (region unloading): keep what was saved before
             FillEntry(e, v);
-            e.cont = Garage.CaptureContainers(v.root, false);
+            string cont = Garage.CaptureContainers(v.root, false);
+            if (cont != e.cont) LoggerInstance.Msg("[Garage] contents of '" + e.label + "' (" + e.id + ") changed: " + (e.cont ?? "").Length + " -> " + cont.Length + " chars");
+            e.cont = cont;
             e.stored = false;
-            e.scene = Scene();
+            if (e.scene != sc) LoggerInstance.Msg("[Garage] '" + e.label + "' (" + e.id + ") is now in scene '" + sc + "' (was '" + e.scene + "'), active scene '" + Scene() + "'");
+            e.scene = sc;
+        }
+
+        /// <summary>
+        /// The scene the vehicle really lives in (where it was created), not the active scene: when entering a building or changing region
+        /// the active scene changes before the old one is gone, and the vehicle would be saved as belonging to the wrong place.
+        /// Null if that scene is not loaded (the vehicle is about to disappear with it).
+        /// </summary>
+        static string SceneOf(Transform r)
+        {
+            try
+            {
+                if (r == null) return null;
+                UnityEngine.SceneManagement.Scene s = r.gameObject.scene;
+                if (!s.IsValid() || !s.isLoaded) return null;
+                if (s.name == "DontDestroyOnLoad") return Scene();
+                return s.name;
+            }
+            catch (Exception) { return Scene(); }
         }
 
         void SyncLive()
@@ -539,14 +565,26 @@ namespace WorkingVehicles
                 if (v.level < 0.999f) Snow.Apply(r, v.level);
                 if (Mathf.Abs(v.steering) > 0.5f) PrepareBody(v, d);
                 Garage.RestoreContainers(r, e.cont);
+                e.builtT = Time.realtimeSinceStartup;
 
                 e.stored = false;
-                e.scene = Scene();
+                e.scene = SceneOf(r) ?? Scene();
                 FillEntry(e, v);
                 LoggerInstance.Msg("[Garage] '" + e.label + "' (" + e.id + ") brought out at " + pos + " in '" + Scene() + "': fuel " + Mathf.RoundToInt(e.d.fuel * 100f) + " %");
                 return r;
             }
             catch (Exception ex) { LoggerInstance.Warning("[Garage] could not bring the vehicle out: " + ex); return null; }
+        }
+
+        static bool SceneLoaded(string name)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(name)) return false;
+                UnityEngine.SceneManagement.Scene s = UnityEngine.SceneManagement.SceneManager.GetSceneByName(name);
+                return s.IsValid() && s.isLoaded;
+            }
+            catch (Exception) { return false; }
         }
 
         /// <summary>Vehicles that were left standing in this region reappear (the game does not know them) when the region loads.</summary>
@@ -555,14 +593,19 @@ namespace WorkingVehicles
             string sc = Scene();
             foreach (GarageEntry e in Garage.All(Persistence.Slot()))
             {
-                if (e.stored || e.scene != sc) continue;
+                if (e.stored) continue;
+                if (e.scene != sc && !SceneLoaded(e.scene)) continue;
                 Transform alive;
                 if (live.TryGetValue(e.id, out alive) && alive != null) continue;
                 if (!Garage.HasTemplate(e.family) && Garage.TemplateFor(e.family, RootOf) == null) continue;   // it will be tried again
                 Vector3 p0 = e.d.pos; Quaternion q0 = e.d.rot;
                 // same position and rotation as it was left: restored exactly after building it
                 Transform r = Build(e, p0, q0 * Vector3.forward);
-                if (r != null) { r.SetPositionAndRotation(p0, q0); e.d.pos = p0; e.d.rot = q0; }
+                if (r != null)
+                {
+                    r.SetPositionAndRotation(p0, q0); e.d.pos = p0; e.d.rot = q0;
+                    LoggerInstance.Msg("[Garage] '" + e.label + "' (" + e.id + ") put back in scene '" + e.scene + "' at " + p0 + " (active scene '" + sc + "')");
+                }
             }
         }
 

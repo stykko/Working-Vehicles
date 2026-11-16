@@ -4,7 +4,7 @@ using Il2Cpp;
 using MelonLoader;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(WorkingVehicles.Mod), "Working Vehicles", "1.0.15", "stykko")]
+[assembly: MelonInfo(typeof(WorkingVehicles.Mod), "Working Vehicles", "1.0.19", "stykko")]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
 
 namespace WorkingVehicles
@@ -124,6 +124,7 @@ namespace WorkingVehicles
 
         public override void OnInitializeMelon()
         {
+            ModRef.Instance = this;
             Cfg.Init();
             // translations of the Mod Options texts: the patches must be in place before the options page is registered
             try { HarmonyInstance.CreateClassProcessor(typeof(LocalizationPatch)).Patch(); } catch (Exception e) { LoggerInstance.Warning("Localization patch (game strings): " + e.Message); }
@@ -394,6 +395,9 @@ namespace WorkingVehicles
         // ------------------------------------------------------------------ hood, engine and battery
 
         Veh hoodVeh;
+        /// <summary>Saves what the garage vehicles hold right now (glovebox, trunk, state). Called through ModRef when the game saves.</summary>
+        internal void SyncLiveNow() { try { SyncLive(); } catch (Exception) { } }
+
         bool hoodMenu;
         int selHood;
         // The "get parts / drop pack" row is a testing trick: only in debug mode.
@@ -405,7 +409,7 @@ namespace WorkingVehicles
         }
         string hint = "";
         // 0 = battery, 1..6 = engine parts, then pack and exit
-        static readonly string[] optionsHood = { "Batería", Parts.NameOf(0), Parts.NameOf(1), Parts.NameOf(2), Parts.NameOf(3), Parts.NameOf(4), Parts.NameOf(5), "Soltar la mochila en el suelo", "Guardar el vehículo en el garaje", "Limpiar la nieve", "Salir" };
+        static readonly string[] optionsHood = { "Batería", "", "", "", "", "", "", "Soltar la mochila en el suelo", "Guardar el vehículo en el garaje", "Limpiar la nieve", "Salir" };
         const string NameBattery = "GEAR_CarBattery";
 
         public override void OnLateUpdate()

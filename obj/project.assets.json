@@ -13,11 +13,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\jerem\\Downloads\\WorkingVehicles_1.0.13\\WorkingVehicles\\WorkingVehicles.csproj",
+      "projectUniqueName": "C:\\Users\\jerem\\Downloads\\WorkingVehicles_1.0.19\\WorkingVehicles\\WorkingVehicles.csproj",
       "projectName": "WorkingVehicles",
-      "projectPath": "C:\\Users\\jerem\\Downloads\\WorkingVehicles_1.0.13\\WorkingVehicles\\WorkingVehicles.csproj",
+      "projectPath": "C:\\Users\\jerem\\Downloads\\WorkingVehicles_1.0.19\\WorkingVehicles\\WorkingVehicles.csproj",
       "packagesPath": "C:\\Users\\jerem\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\jerem\\Downloads\\WorkingVehicles_1.0.13\\WorkingVehicles\\obj\\",
+      "outputPath": "C:\\Users\\jerem\\Downloads\\WorkingVehicles_1.0.19\\WorkingVehicles\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\jerem\\AppData\\Roaming\\NuGet\\NuGet.Config"
