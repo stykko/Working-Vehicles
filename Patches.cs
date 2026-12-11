@@ -1,4 +1,5 @@
-using System;
+﻿using System;
+using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 using Il2Cpp;
@@ -11,6 +12,23 @@ namespace WorkingVehicles
     {
         internal static Mod Instance;
         internal static void SyncNow() { try { if (Instance != null) Instance.SyncLiveNow(); } catch (Exception) { } }
+        internal static void Reverted() { try { if (Instance != null) Instance.CamperReverted(); } catch (Exception) { } }
+
+        // things to do a moment later (real time, also while the game is paused)
+        static readonly System.Collections.Generic.List<KeyValuePair<float, Action>> later = new System.Collections.Generic.List<KeyValuePair<float, Action>>();
+        internal static void Later(float seconds, Action a) { later.Add(new KeyValuePair<float, Action>(Time.realtimeSinceStartup + seconds, a)); }
+        internal static void RunLater()
+        {
+            if (later.Count == 0) return;
+            float now = Time.realtimeSinceStartup;
+            for (int i = later.Count - 1; i >= 0; i--)
+            {
+                if (later[i].Key > now) continue;
+                Action a = later[i].Value;
+                later.RemoveAt(i);
+                try { a(); } catch (Exception e) { MelonLoader.MelonLogger.Warning("[Later] " + e.Message); }
+            }
+        }
     }
 
     /// <summary>Changes the name, description and icon the inventory shows for the engine parts.</summary>
@@ -39,8 +57,19 @@ namespace WorkingVehicles
             Patch(h, typeof(PlayerManager), "UpdateGearTransformForInspection", new Type[0], "PostInspection");
             Patch(h, typeof(GearItem), "LoadGearItemPrefab", new[] { typeof(string) }, null, "PreNameBase");
             Patch(h, typeof(GearItem), "InstantiateGearItem", new[] { typeof(string) }, null, "PreNameBase");
-            Patch(h, typeof(GearItem), "InstantiateAndDeserializeGearItem", new[] { typeof(string), typeof(string), typeof(Transform), typeof(bool), typeof(bool) }, null, "PreNameBase");
-            Patch(h, typeof(GearItem), "InstantiateAndDeserializeGearItem", new[] { typeof(string), typeof(GearItemSaveDataProxy), typeof(Transform), typeof(bool), typeof(bool) }, null, "PreNameBase");
+            // every overload that takes the prefab by name (their last arguments changed between game versions)
+            foreach (MethodInfo m in typeof(GearItem).GetMethods(BindingFlags.Public | BindingFlags.Static))
+            {
+                if (m.Name != "InstantiateAndDeserializeGearItem") continue;
+                var ps = m.GetParameters();
+                if (ps.Length < 2 || ps[0].ParameterType != typeof(string)) continue;
+                try
+                {
+                    h.Patch(m, prefix: new HarmonyMethod(typeof(Patches).GetMethod("PreNameBase", BindingFlags.Public | BindingFlags.Static)));
+                    MelonLoader.MelonLogger.Msg("[Patches] GearItem.InstantiateAndDeserializeGearItem(string, " + ps[1].ParameterType.Name + ", ...) patched");
+                }
+                catch (Exception e) { MelonLoader.MelonLogger.Warning("[Patches] InstantiateAndDeserializeGearItem: " + e.Message); }
+            }
         }
 
         static void Patch(HarmonyLib.Harmony h, Type type, string method, Type[] args, string post, string pre = null)
@@ -58,7 +87,7 @@ namespace WorkingVehicles
         }
 
         public static void PostSaveGame() { ModRef.SyncNow(); try { Persistence.Confirm(); } catch (Exception) { } }
-        public static void PostLoadGame() { try { Persistence.Revert(); } catch (Exception) { } }
+        public static void PostLoadGame() { try { Persistence.Revert(); } catch (Exception) { } ModRef.Reverted(); }
 
         public static void PostInspection(PlayerManager __instance)
         {
@@ -152,12 +181,14 @@ namespace WorkingVehicles
 
         public static void PostName(GearItem __instance, ref string __result)
         {
+            ModGear mg = CamperKit.Of(__instance); if (mg != null) { __result = mg.Name; return; }
             int t;
             if (PartItems.IsPart(__instance, out t)) { __result = Parts.NameOf(t); if (!noticeN) { noticeN = true; MelonLoader.MelonLogger.Msg("[Patches] part name applied: " + __result); } }
         }
 
         public static void PostDescription(GearItem __instance, ref string __result)
         {
+            ModGear mg = CamperKit.Of(__instance); if (mg != null) { __result = mg.Description; return; }
             int t;
             if (PartItems.IsPart(__instance, out t))
                 __result = L.T("Pieza del motor de la camioneta. Se instala desde el menú del motor (mirá el motor con el capó abierto). Estado: ", "Truck engine part. Install it from the engine menu (inspect the engine with the hood open). Condition: ") + Parts.Pct(__instance.GetNormalizedCondition()) + ".";
@@ -165,6 +196,7 @@ namespace WorkingVehicles
 
         public static void PostIcon(GearItem __instance, ref Texture2D __result)
         {
+            ModGear mg = CamperKit.Of(__instance); if (mg != null) { Texture2D ic = mg.Icon; if (ic != null) __result = ic; return; }
             int t;
             if (!PartItems.IsPart(__instance, out t)) return;
             Texture2D tx = PartItems.Icon(t);

@@ -47,6 +47,7 @@ namespace WorkingVehicles
             loaded = false;
             Load();
             Garage.Reload();
+            CamperStore.Revert();
         }
 
         static readonly List<Data> list = new List<Data>();
@@ -150,6 +151,7 @@ namespace WorkingVehicles
                 Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
                 File.WriteAllLines(FilePath, l.ToArray());
                 Garage.Confirm();
+                CamperStore.Confirm();
             }
             catch (Exception e) { MelonLoader.MelonLogger.Warning("Could not save the vehicle state: " + e.Message); }
         }

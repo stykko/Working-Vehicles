@@ -378,6 +378,12 @@ namespace WorkingVehicles
             if (garageWorldT <= 0f) { garageWorldT = 2f * Settings.ScanScale(); PlaceStoredInWorld(); }
 
             if (confirmStore) return;                                   // the confirmation has priority (handled in HandleHood)
+            if (CamperBusy)                                             // no vehicles out of the garage inside the motorhome
+            {
+                if (Input.GetKeyDown(Settings.KeyGarage())) Notice(L.T("El garaje no se puede usar adentro de la casa rodante", "The garage cannot be used inside the motorhome"));
+                garageMenu = false;
+                return;
+            }
             if (Input.GetKeyDown(Settings.KeyGarage()) && !hoodMenu) { garageMenu = !garageMenu; selGarage = 0; return; }
             if (!garageMenu) return;
 
@@ -403,12 +409,12 @@ namespace WorkingVehicles
 
         // ------------------------------------------------------------------ store
 
-        /// <summary>Called from the engine menu once confirmed.</summary>
-        void StoreVehicle(Veh v)
+        /// <summary>Called from the engine menu once confirmed (and, quietly, to carry the vehicle to another region). Returns its garage entry.</summary>
+        GarageEntry StoreVehicle(Veh v, bool quiet = false)
         {
             try
             {
-                if (v == null || v.root == null) return;
+                if (v == null || v.root == null) return null;
                 string slot = Persistence.Slot();
                 Transform r = v.root;
                 string fam = Garage.Family(r.name);
@@ -432,17 +438,20 @@ namespace WorkingVehicles
                 if (v.gid == null)
                     Persistence.Save(slot, new Data { orig = v.orig, pos = r.position, rot = r.rotation, steering = v.steering, isRunning = false, level = v.level, hour = v.hour, battery = v.battery, batteryCondition = v.batteryCondition, parts = v.parts, fuel = v.fuel, stored = true });
 
+                CamperOnStore(v, e.id);          // its motorhome (if any) goes with it
                 if (v.dashboard != null) v.dashboard.Destroy();
                 vehs.Remove(r.GetInstanceID());
+                camperViews.Remove(r.GetInstanceID());
                 live.Remove(e.id);
                 hoodMenu = false; hoodVeh = null; confirmStore = false;
                 if (v.gid == null) r.gameObject.SetActive(false);
                 else UnityEngine.Object.Destroy(r.gameObject);
 
-                Notice(L.T("Vehículo guardado en el garaje (", "Vehicle stored in the garage (") + Settings.KeyGarage() + ")");
+                if (!quiet) Notice(L.T("Vehículo guardado en el garaje (", "Vehicle stored in the garage (") + Settings.KeyGarage() + ")");
                 LoggerInstance.Msg("[Garage] stored '" + e.label + "' (" + e.id + "): fuel " + Mathf.RoundToInt(e.d.fuel * 100f) + " %, battery " + (e.d.battery ? Parts.Pct(e.d.batteryCondition) : "none"));
+                return e;
             }
-            catch (Exception ex) { LoggerInstance.Warning("[Garage] could not store the vehicle: " + ex); confirmStore = false; }
+            catch (Exception ex) { LoggerInstance.Warning("[Garage] could not store the vehicle: " + ex); confirmStore = false; return null; }
         }
 
         static void FillEntry(GarageEntry e, Veh v)

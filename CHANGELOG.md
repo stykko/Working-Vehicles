@@ -1,5 +1,50 @@
 # Changelog
 
+## 1.3.4
+- **No more boxes of nails**: the game has no nails of its own, so the mod no longer adds an item just for the recipe. The *Motorhome body kit* now takes 40 reclaimed wood, **37 scrap metal** (the 25 of before plus what the nails took), 12 cloth and tools, 24 hours. New option key `CamperKit_ScrapMetalTotal`; `CamperKit_NailBoxes`, `NailBox_ScrapMetal` and `NailBox_Minutes` are gone. Boxes of nails already in a save still load (they are just no longer craftable or needed).
+
+## 1.3.3
+- Interior wood back to the 1.3.0 look (floor, walls, trims, door), except the grey-washed ceiling planks of 1.3.2, which stay.
+- **New windows, like the game's houses**, inside and outside: a thick weathered grey-brown wooden frame (stepped, so it reads bevelled) with a deeper sill, a dark red-brown painted sash and muntins splitting the glass into panes (4 x 2 on the side walls, smaller ones in the bunk, the door and the skylight), and frosted glass painted the way the game paints it: every pane with frost around its edge, an angular clearer middle (dark blue from outside, grey-blue from inside), snow at the bottom, a few specks and light chips. The door's painted window outside matches.
+
+## 1.3.2
+- The 1.3.1 watercolour pass is gone (the 1.3.0 look was better).
+- **Interior wood repainted like the game's own wood** (studied from its wall, floor, trailer and furniture textures): narrow planks of a few muted colours side by side (browns, olive and reddish on the floor, now and then a cool slate plank on the walls, grey-washed boards on the ceiling), soft dark plank edges, dark ragged gaps, staggered butt joints on the floor, the grain made of long brush strokes along the plank with the TLD brush (lighter, darker and cool blue-grey), and fine grit. Door, trims and beams use the same wood.
+
+## 1.3.1
+- Motorhome textures (outside and inside) get a watercolour pass, as suggested by players: softer, blurred brushwork, large colour blooms with faint darker wet edges, a slight warm/cool drift and a fine paper grain. Glass and lights stay crisp.
+
+## 1.3.0
+- **Over-cab bunk alcove** inside the motorhome, where the nose of the body goes over the cab: a raised floor the whole width of the room (about 1 m up), with a short ladder, two little windows at its end and a ceiling raised over it. It is sized to just take the game's beds (Rustic Bed variants, the safehouse / quilted bed): the mod measures them from the game's own prefabs the first time you are in a region (log `[Camper] over-cab bunk for a bed of ...`) and remembers the size in `UserData\WorkingVehicles_bunk.txt`. Until then, a size for a double bed.
+- **New look, closer to the game's own art**: the body is repainted in the truck's slate navy with a dull steel band and an old brass ornament, worn and dirtier at the bottom; the inside woods are muted and greyer. Both are hand-painted with the author's TLD brush (dabs at random sizes and angles) and colour-graded like the game (less saturation and contrast, a touch of cold air).
+
+## 1.2.1
+- Fix: inside the motorhome things could not be moved or placed (right click / place mode) and furniture could not be placed. The room's floor and walls took the layer of the largest flat object of the interior scene, which was a decoration (a rug), so they were on the **Decoration** layer: the game's placement ray skips that layer. The floor is now on the game's **Ground** layer and the walls on **Buildings** (checked against the game's placement and physics masks; never Decoration).
+- The motorhome's room is never `out of bounds` for placing things (it lies beside the interior scene's own building).
+- Diagnostics: the log says which layers the room uses (`[Camper] room layers: ...`) and, the first times per visit, what the game answers when you place something in it (`[Camper] placing ...`).
+
+## 1.2.0
+- **The motorhome is now a real interior scene.** Going through the rear door saves, fades out and loads an interior scene of the game (like any house door), instead of moving the player to a room 600 m above the truck (the game took that for flying). Each motorhome has its own save inside that scene (`<scene>_WVCamper<id>`), so what you leave inside is saved by the game itself and every motorhome keeps its own things. Coming out loads the region again and puts you behind the truck. Loading a game saved inside works. Base scene option: `Camper_InteriorScene` (default `DamTrailerB`).
+- **Empty interior**: no bunk, wardrobe, pantry, stove or lantern any more, so you can furnish it as you like. The room keeps its walls, floor, ceiling, door and windows (daylight follows the time of day). The garage (F3) cannot be used inside.
+- **Dearer, more realistic recipe**:
+  - New item **Box of nails**, forged at a forge: 3 scrap metal, 1 hour (at the workbench with a hacksaw only if the game has no forge recipe to copy).
+  - **Motorhome body kit**: 40 reclaimed wood, 25 scrap metal, 4 boxes of nails, 12 cloth, simple or quality tools, 24 hours of work (can be split), 25 kg.
+  - New option keys (`CamperKit_*`, `NailBox_*`), so the new amounts replace the ones of 1.1.0.
+- From 1.1.0: what was in the wardrobe and the pantry appears on the floor of the new interior the first time you go in; a game saved inside the old room puts you back next to the truck; removing the motorhome requires it to be empty.
+- Fix: items could not be recreated from saved data with game 2.61 (the last parameter of `InstantiateAndDeserializeGearItem` changed); the hooks now find every version of it.
+- Preview tool: near-plane clipping (large walls no longer vanish in interior previews); box of nails texture, model and icon.
+
+## 1.1.0
+- **Motorhome (casa rodante)** for trucks:
+  - New item **Motorhome body kit**, crafted at the workbench (default: 15 scrap metal, 12 reclaimed wood, 8 cloth, simple or quality tools, 8 hours of work; the hours can be split in several sessions). Recipe, weight and hours are options.
+  - Installed from the engine menu (H with the hood open): new row **Install motorhome** / **Remove motorhome**. Trucks only: the row does not appear on cars. Removing it gives the kit back (the wardrobe and the pantry must be empty).
+  - Its own 3D model (navy plank body with a gold scroll ornament, over-cab nose, rear door, ladder, lights, roof vent and stovepipe) measured and fitted to each truck, with collisions and a snow cover when the truck has snow. Fine adjustment options (width, height, forward).
+  - **The motorhome is an interior**: the rear door (H) leads to a room of its own, with an `IndoorSpaceTrigger` so the game treats it like the inside of a house (no wind or weather, warmer than outside). Inside: bunk to sleep / pass time, wardrobe (60 kg) and pantry (30 kg) that keep their contents, a wood stove (firewood, logs, sticks or coal; +15 °C while it burns, up to 12 h), a lantern, windows that follow the daylight. Things left on the floor are put in the wardrobe when you leave. Saving and loading inside the motorhome works.
+  - It travels with the truck: in the garage (F3) and to other regions.
+- **Drive to other regions**: near a transition to another outdoor region, while driving, a hint shows `[Enter] Drive to ...`. The vehicle (with its motorhome, parts, fuel and everything it carries) is taken along and placed in front of you in the new region. Options: on/off, key, radius.
+- The engine menu skips every hidden row (before, two hidden rows in a row could leave the selection on a hidden one).
+- The build no longer copies the DLL to the game when `-p:NoCopy=true` is passed.
+
 ## 1.0.19
 - Fix: with 1.0.17 and 1.0.18 the game hung at the main menu (endless `Localization.Get` errors). The mod touched one of its own static members during start-up, which made its static initializers run before the game's language was ready. That reference now lives in a separate class, and the engine-menu option list no longer asks for texts in a static initializer.
 

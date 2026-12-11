@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Motorhome tool: draws the motorhome textures (written next to the mod's sources) and renders preview images of the
+    geometry in CamperGeo.cs (shared with the mod) with a small software renderer. No game or Unity needed.
+      dotnet run -c Release (then the preview folder and the mod folder as arguments)
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net6.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\CamperGeo.cs" Link="CamperGeo.cs" />
+  </ItemGroup>
+</Project>

@@ -4,7 +4,7 @@ using Il2Cpp;
 using MelonLoader;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(WorkingVehicles.Mod), "Working Vehicles", "1.0.19", "stykko")]
+[assembly: MelonInfo(typeof(WorkingVehicles.Mod), "Working Vehicles", "1.3.4", "stykko")]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
 
 namespace WorkingVehicles
@@ -132,7 +132,8 @@ namespace WorkingVehicles
             Settings.Start();
             try { Radio.Scan(); } catch (Exception) { }           // creates the music folder (Mods\WorkingVehicles) so it is easy to find
             try { Patches.Apply(HarmonyInstance); } catch (Exception e) { LoggerInstance.Warning("Could not apply the inventory patches: " + e.Message); }
-            LoggerInstance.Msg("Working Vehicles 1.0.8 loaded. Keys (change them in Mod Options): " + Settings.KeyGarage() + " = garage, " + Settings.KeyMenu() + " = vehicle menu. Sit in a truck or car and use W A S D / Space.");
+            try { CamperKitPatches.Apply(HarmonyInstance); } catch (Exception e) { LoggerInstance.Warning("Could not apply the motorhome patches: " + e.Message); }
+            LoggerInstance.Msg("Working Vehicles 1.3.4 loaded. Keys (change them in Mod Options): " + Settings.KeyGarage() + " = garage, " + Settings.KeyMenu() + " = vehicle menu. Sit in a truck or car and use W A S D / Space.");
         }
 
         public override void OnUpdate()
@@ -140,6 +141,12 @@ namespace WorkingVehicles
             try
             {
                 if (noticeT > 0f) noticeT -= Time.unscaledDeltaTime;
+                ModRef.RunLater();
+                if (Cfg.Enabled.Value)
+                {
+                    CamperEarly();                 // also while paused: a game saved inside the motorhome needs its room right away
+                    CamperKit.Tick();
+                }
 
                 if (!Cfg.Enabled.Value || Time.timeScale < 0.01f)
                 {
@@ -158,6 +165,7 @@ namespace WorkingVehicles
                 }
 
                 ProcessJob();
+                TravelTick(Time.unscaledDeltaTime);
                 UpdateSnow(Time.unscaledDeltaTime);
 
                 VehicleDoor door;
@@ -170,7 +178,7 @@ namespace WorkingVehicles
                     if (rv == null || !IsTruckRoot(rv)) seated = false;
                 }
 
-                if (seated && !driving && job == null)
+                if (seated && !driving && job == null && travelState == 0 && !CamperBusy)
                 {
                     // Seated suddenly shortly after loading the game (without having seen the entry): that was the game, not you.
                     bool forced = Cfg.ExitOnLoad.Value && Time.realtimeSinceStartup - lastLoad < 25f && Time.realtimeSinceStartup - enteringT > 3f;
@@ -197,6 +205,7 @@ namespace WorkingVehicles
                     HandleMenu();
                     Drive(Mathf.Min(Time.deltaTime, 0.05f));
                     HandleDashboard(Mathf.Min(Time.deltaTime, 0.05f));
+                    TravelDriving(Time.unscaledDeltaTime);
                 }
                 else
                 {
@@ -207,6 +216,7 @@ namespace WorkingVehicles
                     HandleHood(seated);
                     HandleFuel(seated);
                     HandleSnowOutside(seated);
+                    CamperTick(Time.unscaledDeltaTime, seated);
                 }
             }
             catch (Exception e)
@@ -396,7 +406,10 @@ namespace WorkingVehicles
 
         Veh hoodVeh;
         /// <summary>Saves what the garage vehicles hold right now (glovebox, trunk, state). Called through ModRef when the game saves.</summary>
-        internal void SyncLiveNow() { try { SyncLive(); } catch (Exception) { } }
+        internal void SyncLiveNow() { try { SyncLive(); } catch (Exception) { } CamperSyncNow(); }
+
+        /// <summary>A saved game was loaded: look again for a motorhome the player was inside of.</summary>
+        internal void CamperReverted() { camperLegacyChecked = false; }
 
         bool hoodMenu;
         int selHood;
@@ -405,11 +418,24 @@ namespace WorkingVehicles
         {
             if (i == Parts.Count + 1) return !Settings.Debug();
             if (i == Parts.Count + 3) return hoodVeh == null || hoodVeh.level <= 0.02f;      // clean the snow: only if there is snow
+            if (i == Parts.Count + 4) return !CamperAllowed(hoodVeh);                        // motorhome: trucks only, never cars
             return false;
         }
+
+        /// <summary>Next visible row of the engine menu in that direction (+1 / -1).</summary>
+        int NextHood(int from, int dir)
+        {
+            int n = optionsHood.Length, s = from;
+            for (int k = 0; k < n; k++)
+            {
+                s = (s + dir + n) % n;
+                if (!RowHidden(s)) return s;
+            }
+            return from;
+        }
         string hint = "";
-        // 0 = battery, 1..6 = engine parts, then pack and exit
-        static readonly string[] optionsHood = { "Batería", "", "", "", "", "", "", "Soltar la mochila en el suelo", "Guardar el vehículo en el garaje", "Limpiar la nieve", "Salir" };
+        // 0 = battery, 1..6 = engine parts, then pack, garage, snow, motorhome and exit
+        static readonly string[] optionsHood = { "Batería", "", "", "", "", "", "", "Soltar la mochila en el suelo", "Guardar el vehículo en el garaje", "Limpiar la nieve", "Casa rodante", "Salir" };
         const string NameBattery = "GEAR_CarBattery";
 
         public override void OnLateUpdate()
@@ -689,8 +715,8 @@ namespace WorkingVehicles
                 {
                     if (HandleConfirmStore()) return;
                     if (Input.GetKeyDown(KeyCode.Backspace) || Input.GetKeyDown(hotkey)) { hoodMenu = false; return; }
-                    if (Input.GetKeyDown(KeyCode.DownArrow)) { selHood = (selHood + 1) % optionsHood.Length; if (RowHidden(selHood)) selHood = (selHood + 1) % optionsHood.Length; }
-                    if (Input.GetKeyDown(KeyCode.UpArrow)) { selHood = (selHood + optionsHood.Length - 1) % optionsHood.Length; if (RowHidden(selHood)) selHood = (selHood + optionsHood.Length - 1) % optionsHood.Length; }
+                    if (Input.GetKeyDown(KeyCode.DownArrow)) selHood = NextHood(selHood, 1);
+                    if (Input.GetKeyDown(KeyCode.UpArrow)) selHood = NextHood(selHood, -1);
                     if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
                     {
                         if (selHood == 0) ActionBattery(hoodVeh);
@@ -698,6 +724,7 @@ namespace WorkingVehicles
                         else if (selHood == Parts.Count + 1) { if (PartItems.Active) GenerateParts(); else DropPack(); }
                         else if (selHood == Parts.Count + 2) { confirmStore = true; selConfirm = 1; }
                         else if (selHood == Parts.Count + 3) { hoodMenu = false; StartClean(hoodVeh); }
+                        else if (selHood == Parts.Count + 4) CamperAction(hoodVeh);
                         else hoodMenu = false;
                     }
                     return;
@@ -813,7 +840,8 @@ namespace WorkingVehicles
                     if (RowHidden(j)) continue;
                     string label = j == Parts.Count + 1 ? (PartItems.Active ? L.T("Conseguir piezas nuevas (juego de 6)", "Get new parts (set of 6)") : L.T("Soltar la mochila en el suelo", "Drop the pack on the ground"))
                                  : j == Parts.Count + 2 ? L.T("Guardar el vehículo en el garaje", "Store the vehicle in the garage")
-                                 : j == Parts.Count + 3 ? L.T("Limpiar la nieve", "Clean the snow") + " (" + Mathf.RoundToInt(v.level * 100f) + " %)" : L.T("Salir", "Exit");
+                                 : j == Parts.Count + 3 ? L.T("Limpiar la nieve", "Clean the snow") + " (" + Mathf.RoundToInt(v.level * 100f) + " %)"
+                                 : j == Parts.Count + 4 ? CamperRowLabel(v) : L.T("Salir", "Exit");
                     float bw = Mathf.Max(227f * k, Ui.TextWidth(Ui.Upper(label), Ui.FontFit(19f, k), false) + 70f * k);
                     Ui.ButtonPaint(new Rect(box.x + (640f * k - bw) * 0.5f, by, bw, 31f * k), k, label, j == selHood);
                     by += 39f * k;
@@ -1006,6 +1034,7 @@ namespace WorkingVehicles
                     return;
                 }
                 if (dashboardLine.Length > 0) Ui.Hint(W, H * 0.56f, dashboardLine);
+                else if (travelHint.Length > 0) Ui.Hint(W, H * 0.62f, travelHint);
 
                 string line = null;
                 bool alert = false;
@@ -1658,9 +1687,16 @@ namespace WorkingVehicles
         float lastLoad = -100f;
         float enteringT = -100f;
 
+        public override void OnSceneWasInitialized(int buildIndex, string sceneName)
+        {
+            if (Cfg.Enabled.Value) CamperSceneInitialized(sceneName);
+        }
+
         public override void OnSceneWasLoaded(int buildIndex, string sceneName)
         {
             lastLoad = Time.realtimeSinceStartup;
+            sceneLoads++;
+            CamperSceneLoaded();
             scanLogged = false;
             ClearIdle();
             cleaning = null;

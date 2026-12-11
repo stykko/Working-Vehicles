@@ -15,6 +15,12 @@ namespace WorkingVehicles
         public static bool CarNow;
         public static float F(MelonPreferences_Entry<float> truck, MelonPreferences_Entry<float> car) { return (CarNow ? car : truck).Value; }
         public static MelonPreferences_Entry<string> TAccelerate, TBrake, TLeft, TRight, TBrakeHand;
+        // motorhome and travel between regions (1.1.0)
+        public static MelonPreferences_Entry<float> CamperKitKg, CamperCraftHours, CamperExtraWidth, CamperOffsetUp, CamperOffsetForward, NailsKg, TravelRadius;
+        public static MelonPreferences_Entry<int> CamperMetal, CamperWood, CamperCloth;
+        public static MelonPreferences_Entry<string> CamperInteriorScene;
+        public static MelonPreferences_Entry<bool> TravelEnabled;
+        public static MelonPreferences_Entry<string> TravelKey;
 
         static readonly System.Collections.Generic.HashSet<string> merged = new System.Collections.Generic.HashSet<string>();
 
@@ -139,6 +145,22 @@ namespace WorkingVehicles
             ExitOnLoad = cat.CreateEntry("ExitOnLoad", true, "When loading a saved game while inside a vehicle, take the player out and leave them next to the door", "Prevents the game from seating you in another vehicle or another place on load.");
             Reports = cat.CreateEntry("WriteReports", false, "Write report files to UserData", "Diagnostics only (hierarchy, meshes, glass, camera). Currently on (development); off by default in the public version.");
             DebugEntry = cat.CreateEntry("DebugMessages", false, "Debug messages", "Writes to the MelonLoader console what the mod is doing (useful while testing).");
+
+            // recipes (read when the game starts). 1.3.4: no more boxes of nails, the scrap metal covers them too (new key, so it
+            // replaces the 25 of before)
+            CamperWood = cat.CreateEntry("CamperKit_ReclaimedWood", 40, "Motorhome kit recipe: reclaimed wood (boards)", "Read when the game starts.");
+            CamperMetal = cat.CreateEntry("CamperKit_ScrapMetalTotal", 37, "Motorhome kit recipe: scrap metal (sheets, frame and fittings)", "");
+            CamperCloth = cat.CreateEntry("CamperKit_Cloth", 12, "Motorhome kit recipe: cloth (insulation and seals)", "");
+            CamperCraftHours = cat.CreateEntry("CamperKit_Hours", 24f, "Motorhome kit: hours of work at the workbench", "Can be split in several sessions.");
+            CamperKitKg = cat.CreateEntry("CamperKit_WeightKg", 25f, "Motorhome kit weight (kg)", "");
+            NailsKg = cat.CreateEntry("NailBox_WeightKg", 1f, "Box of nails weight (kg)", "Only for boxes of nails made with 1.2.0 to 1.3.3 (no longer craftable).");
+            CamperInteriorScene = cat.CreateEntry("Camper_InteriorScene", "DamTrailerB", "Motorhome interior: game scene used as its base", "An interior scene of the game (only used as a container: the motorhome's room is built beside it, and each motorhome has its own save). Default DamTrailerB.");
+            CamperExtraWidth = cat.CreateEntry("Camper_FitExtraWidth", 0f, "Motorhome body: extra half width (m)", "Fine adjustment if the body looks too narrow or too wide on the truck.");
+            CamperOffsetUp = cat.CreateEntry("Camper_FitOffsetUp", 0f, "Motorhome body: move up (m)", "Fine adjustment (negative = down).");
+            CamperOffsetForward = cat.CreateEntry("Camper_FitOffsetForward", 0f, "Motorhome body: move forward (m)", "Fine adjustment (negative = back).");
+            TravelEnabled = cat.CreateEntry("Travel_Enabled", true, "Drive to other regions", "Near a transition to another region, a key takes you there with the vehicle.");
+            TravelKey = cat.CreateEntry("Travel_Key", "Return", "Key to drive to another region", "Unity key names: Return, T, F5...");
+            TravelRadius = cat.CreateEntry("Travel_RadiusM", 20f, "How close to the transition the vehicle must be (m)", "");
 
             cat.SaveToFile(false);
         }
