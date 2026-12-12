@@ -162,8 +162,19 @@ namespace WorkingVehicles
         public static string BaseOf(string n)
         {
             if (string.IsNullOrEmpty(n)) return n;
-            for (int i = 0; i < Parts.Count; i++) n = n.Replace(Suf + i.ToString(CultureInfo.InvariantCulture), "");
-            return n;
+            return System.Text.RegularExpressions.Regex.Replace(n, Suf + "[0-9]+", "");
+        }
+
+        /// <summary>The part number written after the mark in an item name (two digits since 1.5.0), -1 if none.</summary>
+        static int TypeInName(string n)
+        {
+            int ip = n.IndexOf(Suf, StringComparison.Ordinal);
+            if (ip < 0) return -1;
+            int a = ip + Suf.Length, b = a;
+            while (b < n.Length && b - a < 2 && char.IsDigit(n[b])) b++;
+            int t;
+            if (b == a || !int.TryParse(n.Substring(a, b - a), NumberStyles.Integer, CultureInfo.InvariantCulture, out t)) return -1;
+            return t >= 0 && t < Parts.Count ? t : -1;
         }
 
         /// <summary>Gives the item the part's own name (e.g. GEAR_Knife_CP5) so the game doesn't mix it up with real knives, hammers, etc.</summary>
@@ -218,16 +229,8 @@ namespace WorkingVehicles
                 if (go == null) return false;
                 int id = go.GetInstanceID();
                 if (perInstance.TryGetValue(id, out type)) return true;
-                string shortName = go.name;
-                int ip = shortName.IndexOf(Suf, StringComparison.Ordinal);
-                if (ip >= 0 && ip + Suf.Length < shortName.Length)
-                {
-                    int tn;
-                    if (int.TryParse(shortName.Substring(ip + Suf.Length, 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out tn) && tn >= 0 && tn < Parts.Count)
-                    {
-                        type = tn; perInstance[id] = tn; return true;
-                    }
-                }
+                int tn = TypeInName(go.name);
+                if (tn >= 0) { type = tn; perInstance[id] = tn; return true; }
                 type = -1;
                 if (registry.Count == 0 || !IsBase(go.name)) return false;
                 if (registry.TryGetValue(Guid(g), out type)) { perInstance[id] = type; return true; }
@@ -267,6 +270,43 @@ namespace WorkingVehicles
 
         static readonly Texture2D[] icons = new Texture2D[Parts.Count];
         static readonly bool[] iconTried = new bool[Parts.Count];
+
+        /// <summary>The icon if it was already taken (never renders: safe to call while drawing the screens).</summary>
+        public static Texture2D CachedIcon(int type) { return type >= 0 && type < Parts.Count ? icons[type] : null; }
+
+        static readonly Texture2D[] panelIcons = new Texture2D[Parts.Count];
+
+        /// <summary>
+        /// The picture for the engine screens: the model's picture turned into a light grey drawing with its shading, like the
+        /// drawn icons of the other parts (the black belts and dark castings are invisible on the dark panel otherwise).
+        /// </summary>
+        public static Texture2D PanelIcon(int type)
+        {
+            if (type < 0 || type >= Parts.Count) return null;
+            if (panelIcons[type] != null) return panelIcons[type];
+            Texture2D src = icons[type];
+            if (src == null) return null;
+            try
+            {
+                var px = src.GetPixels32();
+                int n = px.Length;
+                for (int i = 0; i < n; i++)
+                {
+                    Color32 c = px[i];
+                    if (c.a == 0) continue;
+                    float lum = (0.30f * c.r + 0.59f * c.g + 0.11f * c.b) / 255f;
+                    byte v = (byte)Mathf.Clamp(Mathf.RoundToInt(255f * (0.50f + 0.45f * Mathf.Pow(lum, 0.55f))), 0, 255);
+                    px[i] = new Color32(v, v, v, c.a);
+                }
+                var t = new Texture2D(src.width, src.height, TextureFormat.ARGB32, false);
+                t.SetPixels32(px);
+                t.Apply();
+                t.hideFlags = HideFlags.DontUnloadUnusedAsset;
+                panelIcons[type] = t;
+            }
+            catch (Exception) { panelIcons[type] = src; }
+            return panelIcons[type];
+        }
 
         /// <summary>The part's inventory icon: a picture of its 3D model, taken once.</summary>
         public static Texture2D Icon(int type)
@@ -417,7 +457,7 @@ namespace WorkingVehicles
                     return false;
                 }
                 Rename(g, type);
-                try { g.SetNormalizedHP(Mathf.Clamp01(condition), false); } catch (Exception) { }
+                try { g.SetNormalizedHP(Mathf.Clamp(condition, Parts.Floor, 1f), false); } catch (Exception) { }
                 installed = pm.AddItemToPlayerInventory(g, false, true);
                 if (installed == null) installed = g;
                 string guid = CreateGuid(installed);

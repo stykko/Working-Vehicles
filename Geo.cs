@@ -11,6 +11,12 @@ namespace WorkingVehicles
 
         static string K(float f) { return f.ToString("F4", System.Globalization.CultureInfo.InvariantCulture); }
 
+        /// <summary>A mesh from raw lists (box-projected texture coordinates, like every other shape).</summary>
+        public static Mesh FromLists(List<Vector3> v, List<Vector3> n, List<int> t, string name) { return Make(v, n, t, name); }
+
+        public static bool Cached(string key, out Mesh m) { return cache.TryGetValue(key, out m) && m != null; }
+        public static void Keep(string key, Mesh m) { cache[key] = m; }
+
         static Mesh Make(List<Vector3> v, List<Vector3> n, List<int> t, string names)
         {
             var m = new Mesh();

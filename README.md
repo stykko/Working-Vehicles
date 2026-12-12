@@ -6,12 +6,13 @@ A [MelonLoader](https://melonwiki.xyz) mod for **The Long Dark** that turns the 
 
 ## Features
 - Drive trucks and cars with W/A/S/D and Space (handbrake).
-- Engine with starter sequence and sound, fuel consumption and refuelling at gas station pumps.
+- Engine with starter sequence and sound, fuel consumption and refuelling at gas station pumps: stand next to the truck's fuel cap and press G to turn the gas station on (the mod searches for a pump once, so it costs nothing the rest of the time).
 - Dashboard with working RPM, fuel and speed gauges, light and A/C buttons.
 - **Radio**: click the radio on the dashboard for a small menu (on/off, volume, previous/next song). It plays your own music from the `Mods\WorkingVehicles` folder (`.wav` files only). Works with the engine off too (it drains the battery like the lights). Uses the Unity audio enabled by the AudioCore plugin.
 - Heater (A/C) that warms the cabin up to about 10 °C.
 - Battery that only drains when starting the engine, or when the lights / A/C are on with the engine off, and recharges while the engine runs.
-- Engine parts (alternator, spark plugs, ignition wires, valve cover, cylinder head, head gasket) that wear with distance and can be installed, removed and repaired at the workbench.
+- Engine parts (alternator, spark plugs, ignition wires, valve cover, cylinder head, head gasket, camshaft, timing belt, timing cover, accessory belt, A/C compressor, starter motor, fan) that wear with distance and can be repaired at the workbench. Without the accessory belt the battery does not charge; without the A/C compressor (or the belt) the A/C does not work.
+- **Inspect engine** (engine menu, hood open): the view leaves the player and orbits the engine with the mouse. Two modes, changed with the left / right arrows: take apart (hold the click on a bolt, spark plug, boot, belt tensioner or battery clamp to loosen it, then click the part to take it off) and assemble (put a part on its empty spot and hold the click on its bolts to tighten them). Up / down go through the list of parts: the selected one blinks green if it can come off, yellow if not, and what is in the way blinks red. Parts come off in a real order (fan and belts and covers before the camshaft, the camshaft before the head); unscrewed spark plugs come out by themselves. With the engine running and you outside, the pulleys, fan and camshaft turn. Right drag orbits, wheel zooms, WASD/QE or middle drag moves, F focuses, H exits. Bolts need simple or quality tools (quality ones are faster). A part left loose keeps the engine from starting. The engine menu itself only shows the state of the parts, unless **Easy mode** is on in Mod Options: then parts and the battery come off and go on right from the menu, with no bolts.
 - Wear difficulty option, options page translated (follows the game language; edit `localization.json` to add yours), volume options.
 - Engine left running is heard from outside; uphill slopes slow the vehicle down (option).
 - Snow is cleaned from the engine menu (H, hood open): up to 30 seconds, less with less snow.
@@ -19,9 +20,8 @@ A [MelonLoader](https://melonwiki.xyz) mod for **The Long Dark** that turns the 
 - Options to make the vehicles and/or the fuel pumps work only during an aurora.
 - Debug mode with extra options for testing.
 
-- **Garage**: store a vehicle from the engine menu (H, with confirmation) and take it out with F3 in any region, keeping its parts, battery, fuel and snow.
+- **Garage**: store a vehicle from the engine menu (H, with confirmation) and take it out with F3 in any region, keeping its parts, battery, fuel and snow. Trucks keep their original look in every region, also after restarting the game (the region needs at least one truck of any kind; otherwise the vehicle waits in the garage).
 - **Motorhome** (trucks only): build the *Motorhome body kit* at the workbench, then install it from the engine menu (H, hood open). Its rear door (H) leads to a real interior scene, like going into a house, empty for you to furnish. It goes wherever the truck goes, garage and other regions included.
-- **Drive to other regions**: near a transition to another outdoor region, press Enter while driving and the vehicle comes with you.
 
 ### How the motorhome works
 1. Workbench → *Motorhome body kit*: 40 reclaimed wood, 37 scrap metal, 12 cloth, simple or quality tools, 24 hours of work (can be split in several sessions). Everything is an option.

@@ -56,7 +56,7 @@ namespace WorkingVehicles
                     e.d.hour = Persistence.F(p[10]);
                     e.d.battery = p[11] == "1";
                     e.d.batteryCondition = Mathf.Clamp01(Persistence.F(p[12]));
-                    e.d.parts = Persistence.ReadParts(p[13]);
+                    e.d.parts = Persistence.ReadParts(p[13], e.d.pos);
                     e.d.fuel = Mathf.Clamp01(Persistence.F(p[14]));
                     e.cont = p.Length == 16 ? p[15] : "";
                     list.Add(e);
@@ -231,6 +231,66 @@ namespace WorkingVehicles
             return string.Join(";", parts.ToArray());
         }
 
+        /// <summary>
+        /// A copy of a vehicle must not bring loot of its own: the model was copied from a vehicle in the world, so its glovebox / trunk
+        /// can carry the items the game had put there (or its list of items still to create, or its loot table). They would show up again
+        /// even if the player took them from the original (1.8.0 fix). The item objects inside the copy are destroyed and the lists
+        /// emptied; the game's own data (restored right after) is the only content.
+        /// </summary>
+        public static void EmptyCopy(Transform root)
+        {
+            int items = 0, lists = 0;
+            try
+            {
+                var kill = new List<GameObject>();
+                foreach (GearItem g in root.GetComponentsInChildren<GearItem>(true)) if (g != null && g.transform != root) kill.Add(g.gameObject);
+                foreach (GameObject g in kill) { if (g != null) { UnityEngine.Object.DestroyImmediate(g); items++; } }
+                foreach (Container c in root.GetComponentsInChildren<Container>(true))
+                {
+                    if (c == null) continue;
+                    foreach (string n in new[] { "m_Items", "m_GearToInstantiate" })
+                    {
+                        object list = GetM(c, n);
+                        if (list == null) continue;
+                        try { CallNoArgs(list, "Clear"); lists++; } catch (Exception) { }
+                    }
+                    SetNull(c, "m_LootTablePrefab");
+                    SetNull(c, "m_LootTableData");
+                    SetM(c, true, "m_RolledSpawnChance");
+                    SetM(c, false, "m_NotPopulated");
+                }
+            }
+            catch (Exception e) { MelonLoader.MelonLogger.Warning("[Garage] could not empty the copy: " + e.Message); }
+            if (items > 0 || lists > 0) MelonLoader.MelonLogger.Msg("[Garage] copy of '" + root.name + "' emptied: " + items + " item(s) of the model removed, " + lists + " container list(s) cleared");
+        }
+
+        public static void MarkAllInspected(Transform root)
+        {
+            try
+            {
+                foreach (Container c in root.GetComponentsInChildren<Container>(true))
+                {
+                    if (c == null) continue;
+                    SetM(c, true, "m_Inspected", "Inspected", "m_IsInspected");
+                    try { CallNoArgs(c, "MarkAsInspected"); } catch (Exception) { }
+                }
+            }
+            catch (Exception) { }
+        }
+
+        static void SetNull(object o, string name)
+        {
+            try
+            {
+                Type t = o.GetType();
+                PropertyInfo pr = t.GetProperty(name, BF);
+                if (pr != null && pr.CanWrite && !pr.PropertyType.IsValueType) { pr.SetValue(o, null, null); return; }
+                FieldInfo f = t.GetField(name, BF);
+                if (f != null && !f.FieldType.IsValueType) f.SetValue(o, null);
+            }
+            catch (Exception) { }
+        }
+
         /// <summary>Puts back the contents of the containers (and marks them inspected, so the loot is not rolled again).</summary>
         public static void RestoreContainers(Transform root, string data)
         {
@@ -320,6 +380,7 @@ namespace WorkingVehicles
                 GameObject c = UnityEngine.Object.Instantiate(r.gameObject, container.transform);
                 c.name = r.name.Replace("(Clone)", "");
                 StripMod(c.transform);
+                EmptyCopy(c.transform);
                 templates[fam] = c;
                 MelonLoader.MelonLogger.Msg("[Garage] model of '" + fam + "' kept to build it in other regions.");
             }
@@ -352,6 +413,68 @@ namespace WorkingVehicles
             }
             catch (Exception e) { MelonLoader.MelonLogger.Warning("[Garage] looking for a model of '" + family + "': " + e.Message); }
             return null;
+        }
+
+        /// <summary>The original model of a truck, built over another truck of the region (see TruckLook) and kept. Null if it could not be done.</summary>
+        public static GameObject OriginalFrom(string family, GameObject donor)
+        {
+            GameObject c = null;
+            try
+            {
+                EnsureContainer();
+                c = UnityEngine.Object.Instantiate(donor, container.transform);
+                c.name = donor.name;
+                if (TruckLook.Apply(c, family))
+                {
+                    c.name = "ENCAMPMENT_" + family;
+                    templates[family] = c;
+                    return c;
+                }
+            }
+            catch (Exception e) { MelonLoader.MelonLogger.Warning("[Garage] could not build the original look of '" + family + "': " + e); }
+            if (c != null) UnityEngine.Object.Destroy(c);
+            return null;
+        }
+
+        /// <summary>Do both look the same? (numbered copies; all the cars that are not wrecks share model and paint)</summary>
+        public static bool SameLook(string a, string b)
+        {
+            if (TruckLook.LookOf(a) == TruckLook.LookOf(b)) return true;
+            return a.Contains("Sedan") && b.Contains("Sedan") && !a.Contains("Damaged") && !b.Contains("Damaged");
+        }
+
+        /// <summary>
+        /// The closest model to use when the vehicle's own one is not loaded (the models only exist inside the regions where the game has
+        /// that vehicle, and the copies kept are lost when the game closes). Same kind only (truck for truck, car for car), never a wreck,
+        /// and with at least as many containers as it had, so nothing stored in it is lost. Null if there is none.
+        /// </summary>
+        public static GameObject SubstituteFor(GarageEntry e, Func<VehicleDoor, Transform> rootOf, Func<Transform, int> kindOf)
+        {
+            string fl = e.family.ToLowerInvariant();
+            int kind = !fl.Contains("truck") && !fl.Contains("pickup") && fl.Contains("car") ? 2 : 1;
+            try
+            {
+                foreach (VehicleDoor d in Resources.FindObjectsOfTypeAll<VehicleDoor>())
+                {
+                    if (d == null) continue;
+                    Transform r = rootOf(d);
+                    if (r != null && !HasTemplate(Family(r.name)) && kindOf(r) == kind) CacheTemplate(r);
+                }
+            }
+            catch (Exception ex) { MelonLoader.MelonLogger.Warning("[Garage] looking for a similar model: " + ex.Message); }
+            int need = string.IsNullOrEmpty(e.cont) ? 0 : e.cont.Split(';').Length;
+            GameObject best = null;
+            int bestScore = -1;
+            foreach (KeyValuePair<string, GameObject> kv in templates)
+            {
+                if (kv.Value == null || kv.Key.IndexOf("damaged", StringComparison.OrdinalIgnoreCase) >= 0) continue;
+                if (kindOf(kv.Value.transform) != kind) continue;
+                if (kv.Value.GetComponentsInChildren<Container>(true).Length < need) continue;
+                int score = 0;                                   // letters the two names share from the start
+                while (score < kv.Key.Length && score < e.family.Length && kv.Key[score] == e.family[score]) score++;
+                if (score > bestScore) { bestScore = score; best = kv.Value; }
+            }
+            return best;
         }
     }
 
@@ -538,6 +661,19 @@ namespace WorkingVehicles
                 GameObject model = Garage.TemplateFor(e.family, RootOf);
                 if (model == null)
                 {
+                    // its own model is not loaded: the original is built over the closest one. If that fails, the closest one is used as it is
+                    // (e.family is kept, so it gets its own look back when possible)
+                    model = Garage.SubstituteFor(e, RootOf, KindOf);
+                    GameObject original = model != null && !Garage.SameLook(e.family, Garage.Family(model.name)) ? Garage.OriginalFrom(e.family, model) : null;
+                    if (original != null) model = original;
+                    else if (model != null && !Garage.SameLook(e.family, Garage.Family(model.name)))
+                    {
+                        LoggerInstance.Msg("[Garage] the model '" + e.family + "' of '" + e.label + "' (" + e.id + ") is not loaded: built with '" + model.name + "'");
+                        Notice(L.T("Tu vehículo aparece con otro modelo: el suyo solo existe en su región", "Your vehicle has a different model: its own only exists in its region"));
+                    }
+                }
+                if (model == null)
+                {
                     Notice(L.T("Falta el modelo: acercate a un vehículo del mismo tipo (", "Model not available: get near a vehicle of the same type (") + Garage.Display(e.family) + ")");
                     return null;
                 }
@@ -573,7 +709,9 @@ namespace WorkingVehicles
 
                 if (v.level < 0.999f) Snow.Apply(r, v.level);
                 if (Mathf.Abs(v.steering) > 0.5f) PrepareBody(v, d);
+                Garage.EmptyCopy(r);
                 Garage.RestoreContainers(r, e.cont);
+                Garage.MarkAllInspected(r);
                 e.builtT = Time.realtimeSinceStartup;
 
                 e.stored = false;
@@ -596,6 +734,27 @@ namespace WorkingVehicles
             catch (Exception) { return false; }
         }
 
+        // when the model of a vehicle standing in this region was first missed (real time)
+        readonly Dictionary<string, float> missingSince = new Dictionary<string, float>();
+
+        /// <summary>
+        /// The vehicle's own model is not loaded. After a few seconds (the region may still be loading) a similar one can be used; if there
+        /// is none either, the vehicle goes to the garage with everything it has, instead of being nowhere. True = build it now.
+        /// </summary>
+        bool BuildWithoutModel(GarageEntry e)
+        {
+            float now = Time.realtimeSinceStartup, since;
+            if (!missingSince.TryGetValue(e.id, out since) || since < lastLoad) { missingSince[e.id] = now; return false; }
+            if (now - since < 4f) return false;
+            if (Garage.SubstituteFor(e, RootOf, KindOf) != null) { missingSince.Remove(e.id); return true; }
+            if (now - since < 25f) return false;
+            missingSince.Remove(e.id);
+            e.stored = true;
+            LoggerInstance.Warning("[Garage] no model for '" + e.family + "' in '" + e.scene + "': '" + e.label + "' (" + e.id + ") moved to the garage");
+            Notice(L.T("Tu vehículo no se pudo armar en esta región: está en el garaje (", "Your vehicle could not be built in this region: it is in the garage (") + Settings.KeyGarage() + ")");
+            return false;
+        }
+
         /// <summary>Vehicles that were left standing in this region reappear (the game does not know them) when the region loads.</summary>
         void PlaceStoredInWorld()
         {
@@ -606,7 +765,7 @@ namespace WorkingVehicles
                 if (e.scene != sc && !SceneLoaded(e.scene)) continue;
                 Transform alive;
                 if (live.TryGetValue(e.id, out alive) && alive != null) continue;
-                if (!Garage.HasTemplate(e.family) && Garage.TemplateFor(e.family, RootOf) == null) continue;   // it will be tried again
+                if (!Garage.HasTemplate(e.family) && Garage.TemplateFor(e.family, RootOf) == null && !BuildWithoutModel(e)) continue;   // it will be tried again
                 Vector3 p0 = e.d.pos; Quaternion q0 = e.d.rot;
                 // same position and rotation as it was left: restored exactly after building it
                 Transform r = Build(e, p0, q0 * Vector3.forward);
@@ -663,7 +822,7 @@ namespace WorkingVehicles
             Ui.Row(new Rect(uu.x, yy, uu.width, rowH), L.T("Cerrar", "Close"), "", Ui.Gray, selGarage >= items.Count, -1f, Ui.Green);
             yy += rowH;
             if (items.Count > 0 && selGarage < items.Count && !Garage.HasTemplate(items[selGarage].family))
-                Ui.Text(new Rect(uu.x + 22f * e, yy + 2f * e, uu.width - 44f * e, 24f * e), L.T("Modelo no cargado todavía: si no sale, acercate a un vehículo igual", "Model not loaded yet: if it does not appear, get near a vehicle of the same type"), 14f, Ui.Yellow, TextAnchor.MiddleLeft, false);
+                Ui.Text(new Rect(uu.x + 22f * e, yy + 2f * e, uu.width - 44f * e, 24f * e), L.T("Su modelo se arma al sacarlo", "Its model is built when it comes out"), 14f, Ui.Yellow, TextAnchor.MiddleLeft, false);
             Ui.Footer(box, L.T("Flechas", "Arrows"), L.T("Mover", "Move"), "Enter", L.T("Sacar", "Take out"), Settings.KeyGarage().ToString(), L.T("Cerrar", "Close"));
         }
 

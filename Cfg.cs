@@ -16,11 +16,9 @@ namespace WorkingVehicles
         public static float F(MelonPreferences_Entry<float> truck, MelonPreferences_Entry<float> car) { return (CarNow ? car : truck).Value; }
         public static MelonPreferences_Entry<string> TAccelerate, TBrake, TLeft, TRight, TBrakeHand;
         // motorhome and travel between regions (1.1.0)
-        public static MelonPreferences_Entry<float> CamperKitKg, CamperCraftHours, CamperExtraWidth, CamperOffsetUp, CamperOffsetForward, NailsKg, TravelRadius;
+        public static MelonPreferences_Entry<float> CamperKitKg, CamperCraftHours, CamperExtraWidth, CamperOffsetUp, CamperOffsetForward, NailsKg;
         public static MelonPreferences_Entry<int> CamperMetal, CamperWood, CamperCloth;
         public static MelonPreferences_Entry<string> CamperInteriorScene;
-        public static MelonPreferences_Entry<bool> TravelEnabled;
-        public static MelonPreferences_Entry<string> TravelKey;
 
         static readonly System.Collections.Generic.HashSet<string> merged = new System.Collections.Generic.HashSet<string>();
 
@@ -158,9 +156,6 @@ namespace WorkingVehicles
             CamperExtraWidth = cat.CreateEntry("Camper_FitExtraWidth", 0f, "Motorhome body: extra half width (m)", "Fine adjustment if the body looks too narrow or too wide on the truck.");
             CamperOffsetUp = cat.CreateEntry("Camper_FitOffsetUp", 0f, "Motorhome body: move up (m)", "Fine adjustment (negative = down).");
             CamperOffsetForward = cat.CreateEntry("Camper_FitOffsetForward", 0f, "Motorhome body: move forward (m)", "Fine adjustment (negative = back).");
-            TravelEnabled = cat.CreateEntry("Travel_Enabled", true, "Drive to other regions", "Near a transition to another region, a key takes you there with the vehicle.");
-            TravelKey = cat.CreateEntry("Travel_Key", "Return", "Key to drive to another region", "Unity key names: Return, T, F5...");
-            TravelRadius = cat.CreateEntry("Travel_RadiusM", 20f, "How close to the transition the vehicle must be (m)", "");
 
             cat.SaveToFile(false);
         }

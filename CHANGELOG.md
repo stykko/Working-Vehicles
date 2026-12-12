@@ -1,5 +1,66 @@
 # Changelog
 
+## 1.8.5
+- Fixed engine parts that could no longer be repaired. The accessory belt, the fan and the A/C compressor do not stop the engine when they break, so they kept wearing down to 0 %, and the game hides the Repair button of an item at 0 %. Parts now stop at 1 %, and the ones already at 0 % can be repaired again.
+## 1.8.4
+- Fixed the game's own engine covering the mod's engine in trucks whose original look was built in another region (1.8.2): what was left of the truck used as a base had a second, empty `engine` object, and that one was hidden instead of the real one.
+## 1.8.3
+- **Driver camera fixed for new installs**: the truck and the car now come with the author's tuned camera position (truck about 9 cm higher, car about 12 cm to the right). Before, the mod shipped with an old position and players had to adjust it by hand in debug mode. Settings files that still have the old default are updated; a camera you adjusted yourself is kept.
+## 1.8.2
+- **Trucks keep their original look** in regions that do not have them, also after restarting the game (work truck, cannery truck, Blackrock pickups, the red and the other pickups). 1.8.1 brought the vehicle back with the look of another truck of the region; now the mod builds the original one from the game's own meshes and paints, over a truck of the region that lends the working parts (doors, hood, glovebox, lights).
+## 1.8.1
+- **Fixed vehicles vanishing after restarting the game** when they had been taken to another region with the garage (motorhomes included). The game only has each vehicle model inside the regions where that vehicle exists, and the copy the mod keeps is lost when the game closes, so the mod could not build it again and skipped it without a word. **Vehicles lost this way are still in the mod's data and come back with this version.**
+- If a vehicle's own model is not loaded, it is now built with the most similar one in the region (truck for truck, car for car), with its motorhome, glovebox, parts, battery and fuel. It gets its own look back when its model is available (visit its region and come back without closing the game). If there is no similar model either, the vehicle goes to the garage (F3) and a message says so.
+## 1.8.0
+- **Gas stations are turned on by the player**: the mod no longer searches the world for fuel pumps twice a second near a truck (it cost frames). Next to a truck's fuel cap a hint says to press **G** (Mod Options: *Gas station key*); that searches once for a pump within 15 m and it stays on until you go about 45 m away. Also works with a jerry can in the inventory.
+- **Removed driving to other regions** (the "[Enter] Drive to ..." hint near the edge of a region). Enter could travel instead of starting the engine, and the vehicle could be lost on the way. Use the garage (F3) to take a vehicle to another region.
+- **Fixed items duplicating in the glovebox / trunk** of a vehicle taken out of the garage: the copy no longer brings the items (or the loot list / loot table) the game had given the original vehicle; only what the vehicle really held comes back.
+- **The player no longer walks** while the engine menu or Inspect engine is open (W, A, S, D do nothing; the mouse still looks around).
+## 1.7.0
+- **Easy mode** (Mod Options, off by default): engine parts and the battery come off and go on straight from the engine menu (pick the part with the arrows, Enter), as before 1.4.0, with no bolts to turn. The order still counts (what is in the way comes off first). Inspect engine still works.
+- **Performance**: the engine (about two thousand small shapes) is merged into a few meshes per part once it is built; bolts, spark plugs, boots and what turns stay separate. Far fewer draw calls with the hood open. Pointing at parts in Inspect engine no longer calls the game for every piece every frame. The engine group is only moved when it changes.
+- **Low-resource mode** now also lightens the engine: rounder shapes with fewer sides, no shadows, no oil and rust marks, no animation, and it is only drawn within 15 m (30 m normally).
+- Removed the two bolts at the ends of the valve cover, the two timing cover bosses that hung in the air once the cover was off, the lifting eyes (the loose discs on the cylinder head), the data plate in front of the timing belt and the four discs by the upper radiator hose. The dipstick has a ring handle instead of a disc.
+- What is connected to a part goes away with it instead of hanging in the air: hoses, vacuum and fuel lines, throttle cable, catalytic converter and oxygen sensor with the cylinder head; the A/C lines with the compressor; the starter cable with the starter.
+- Pulling a spark plug boot off plays the old rubber pop again (pushing it back on keeps the new click).
+- The log shows the right version when the mod loads.
+## 1.6.0
+- **Inspect engine has two modes**, changed with the left / right arrows: **Take apart** (loosen bolts, pull boots, take parts off) and **Assemble** (put parts back and tighten). The "+ part" labels of empty places only show when assembling, so they no longer cover the parts you want to click (e.g. the camshaft under the valve cover's label).
+- **Part list with the up / down arrows**: the selected part blinks for a few seconds, green if it can come off now, yellow if not, and the parts in its way blink red. Assembling: green if it is in place and tight (or can be installed), yellow if not.
+- **Hold the click to turn a bolt** (about 1 s with simple tools, 0.7 s with quality tools; spark plugs a little longer, boots and clips 0.35 s), with a progress bar under it. Let go and it goes back.
+- **Fewer, quieter bolt markers**: they appear as the cursor gets close (all of the selected part's while it blinks). The valve cover has 10 bolts instead of 18.
+- **The fan is a part**: new model (seven curved, twisted blades on a hub with 4 bolts to the fan clutch) and a proper shroud (a ring with four arms to the radiator). It has to come off before the accessory belt. Optional: the engine runs without it.
+- **The engine moves when it runs**: pulleys, fan, camshaft and sprockets turn and the engine shakes a little on its mounts, only with the engine running and the player outside the vehicle (nothing moves while driving, to save frames).
+- Thermostat housing rebuilt: a cast box on the side of the head with a gooseneck into the upper radiator hose (the two loose discs are gone); hose clamps are bands around the hose instead of discs.
+- New sound for the spark plug boots (rubber creak and a muffled release; a click when it goes back on).
+- The key prompts of the inspection are centered at the bottom of the screen (they went off the left edge).
+- Saves of 1.5.x load: the fan starts installed; the loose-bolt state of the battery moves to its new slot.
+## 1.5.1
+- Fix: the engine menu (H, hood open) had its title and status line drawn twice as big, on top of the first rows, and the buttons (Inspect engine, garage, snow, motorhome, exit) were gone. The menu rows were still sized for six parts.
+- The pictures of the new parts in the engine screens are drawn light grey, like the other part icons (the belts and dark castings could not be seen on the dark panel).
+
+## 1.5.0
+- **New removable engine parts**, each with its own 3D model, bolts, wear, workbench repair and inventory item:
+  - **Camshaft** on top of the cylinder head: shaft with eight lobes, five bearing caps held by 10 bolts and a toothed sprocket in front. To reach it: accessory belt, timing cover, timing belt and valve cover off first.
+  - **Timing belt** (toothed) between the crank sprocket and the camshaft sprocket, with its own tensioner; it comes off by slackening the tensioner bolt.
+  - **Timing cover** over the front of the engine, 6 bolts.
+  - **Accessory belt** (serpentine) around crankshaft, A/C compressor, water pump, tensioner and alternator, now computed with real tangents so it no longer goes through the alternator. Slacken the tensioner bolt to take it off.
+  - **A/C compressor** on the right of the block, 2 bolts. Without it, broken or without the accessory belt, the A/C does not work.
+  - **Starter motor** under the left side of the block, 2 bolts.
+- Removal order like a real engine: accessory belt → timing cover → timing belt → valve cover → camshaft → cylinder head → head gasket; the alternator and the A/C compressor need the accessory belt off.
+- Without the accessory belt the alternator does not turn: the battery does not charge while driving. Missing or broken timing cover, accessory belt or A/C compressor do not stop the engine; everything else does.
+- **Spark plugs come out once unscrewed**: they leave their hole and, when the last one is out, the set goes to the inventory by itself (before, clicking a loose plug screwed it back in).
+- **Better bolts**: a real hex head with a thin washer and a threaded shank going into the hole, instead of a round nut sitting through the metal. Battery terminals have a split clamp with its pinch bolt.
+- Engine bay tidied for the new parts: thermostat moved to the side of the head, steering pump removed, heater and radiator hoses and A/C lines re-routed, starter cable along the fender.
+- **Sounds** in Inspect engine: the author's own recorded sound when a part comes off or goes on (six cleaned-up takes, slightly lower when installing), a ratchet while a bolt turns and a rubber pop for boots and clips.
+- The engine menu shows the parts in two columns, with a picture of each new part.
+- Saves of 1.4.0 load: the new parts start installed, in a condition close to the original ones; the loose-bolt state of the battery moves to its new slot.
+## 1.4.0
+- **Inspect engine**: new option in the engine menu. A workshop-style camera orbits the open engine (right drag, wheel to zoom, WASD/QE or middle drag to move, F to focus, H/Backspace/Esc to exit) while the player stands still.
+- **Bolts**: every part is held by its own fasteners: 18 valve cover bolts, 10 cylinder head bolts (under the cover), 4 spark plugs that unscrew, 4 plug boots and 2 distributor cap clips, 2 alternator bolts and 2 battery terminal clamps. Click to loosen or tighten; bolts, plugs and clamps need simple or quality tools (quality tools are faster).
+- A part comes off with a click once all its fasteners are loose and nothing is mounted on it; a missing part is put back by clicking its empty spot, and it starts loose. A loose part keeps the engine from starting (... is not tightened). The state of every bolt is saved with the game.
+- The engine menu now only shows the state of the parts; installing and removing is done in the inspection.
+
 ## 1.3.4
 - **No more boxes of nails**: the game has no nails of its own, so the mod no longer adds an item just for the recipe. The *Motorhome body kit* now takes 40 reclaimed wood, **37 scrap metal** (the 25 of before plus what the nails took), 12 cloth and tools, 24 hours. New option key `CamperKit_ScrapMetalTotal`; `CamperKit_NailBoxes`, `NailBox_ScrapMetal` and `NailBox_Minutes` are gone. Boxes of nails already in a save still load (they are just no longer craftable or needed).
 

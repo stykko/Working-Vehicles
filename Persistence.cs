@@ -48,6 +48,7 @@ namespace WorkingVehicles
             Load();
             Garage.Reload();
             CamperStore.Revert();
+            Bolts.Revert();
         }
 
         static readonly List<Data> list = new List<Data>();
@@ -67,13 +68,15 @@ namespace WorkingVehicles
         internal static float F(string s) { return float.Parse(s, CultureInfo.InvariantCulture); }
         internal static string S(float f) { return f.ToString("R", CultureInfo.InvariantCulture); }
 
-        internal static float[] ReadParts(string t)
+        /// <summary>The part conditions as saved. A list from before 1.5.0 (six parts) gets the new parts added (see Parts.Upgrade).</summary>
+        internal static float[] ReadParts(string t, Vector3 orig)
         {
+            if (string.IsNullOrEmpty(t)) return null;
             string[] q = t.Split(';');
-            if (q.Length != Parts.Count) return null;
-            var r = new float[Parts.Count];
+            if (q.Length < Parts.OldCount || q.Length > Parts.Count) return null;
+            var r = new float[q.Length];
             for (int i = 0; i < r.Length; i++) r[i] = F(q[i]);
-            return r;
+            return Parts.Upgrade(r, orig);
         }
 
         internal static string WriteParts(float[] c)
@@ -97,10 +100,11 @@ namespace WorkingVehicles
                     if (p.Length != 4 && p.Length != 5 && p.Length != 7 && p.Length != 9 && p.Length != 11 && p.Length != 12 && p.Length != 13 && p.Length != 14) continue;
                     string[] o = p[1].Split(';'), q = p[2].Split(';'), r = p[3].Split(';');
                     if (o.Length != 3 || q.Length != 3 || r.Length != 4) continue;
+                    Vector3 orig = new Vector3(F(o[0]), F(o[1]), F(o[2]));
                     list.Add(new Data
                     {
                         slot = p[0],
-                        orig = new Vector3(F(o[0]), F(o[1]), F(o[2])),
+                        orig = orig,
                         pos = new Vector3(F(q[0]), F(q[1]), F(q[2])),
                         rot = new Quaternion(F(r[0]), F(r[1]), F(r[2]), F(r[3])),
                         snowRemoved = p.Length >= 5 && p[4] == "1",
@@ -110,7 +114,7 @@ namespace WorkingVehicles
                         hour = p.Length >= 9 ? F(p[8]) : -1f,
                         battery = p.Length >= 11 && p[9] == "1",
                         batteryCondition = p.Length >= 11 ? Mathf.Clamp01(F(p[10])) : 1f,
-                        parts = p.Length >= 12 ? ReadParts(p[11]) : null,
+                        parts = p.Length >= 12 ? ReadParts(p[11], orig) : null,
                         fuel = p.Length >= 13 ? Mathf.Clamp01(F(p[12])) : 0.4f,
                         stored = p.Length == 14 && p[13] == "1"
                     });
@@ -152,6 +156,7 @@ namespace WorkingVehicles
                 File.WriteAllLines(FilePath, l.ToArray());
                 Garage.Confirm();
                 CamperStore.Confirm();
+                Bolts.Confirm();
             }
             catch (Exception e) { MelonLoader.MelonLogger.Warning("Could not save the vehicle state: " + e.Message); }
         }

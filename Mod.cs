@@ -4,7 +4,7 @@ using Il2Cpp;
 using MelonLoader;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(WorkingVehicles.Mod), "Working Vehicles", "1.3.4", "stykko")]
+[assembly: MelonInfo(typeof(WorkingVehicles.Mod), "Working Vehicles", "1.8.5", "stykko")]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
 
 namespace WorkingVehicles
@@ -44,12 +44,36 @@ namespace WorkingVehicles
             if (!isTruck || !Settings.RequireBattery()) return null;
             if (!battery) return L.T("falta la batería", "the battery is missing");
             if (batteryCondition <= Parts.Min) return L.T("la batería está descargada (", "the battery is dead (") + Parts.Pct(batteryCondition) + ")";
+            if (Bolts.AnyLoose(this, Hood.BatteryPart)) return L.T("los bornes de la batería están flojos", "the battery terminals are loose");
             if (parts == null) return null;
-            for (int i = 0; i < Parts.Count; i++)
+            for (int i = 0; i < Parts.Count && i < parts.Length; i++)
             {
+                if (Parts.Optional(i)) continue;
                 if (parts[i] < 0f) return L.T("falta: ", "missing: ") + Parts.NameOf(i);
+                if (Bolts.AnyLoose(this, i)) return Parts.NameOf(i) + L.T(" sin ajustar", " is not tightened");
                 if (parts[i] <= Parts.Min) return Parts.NameOf(i) + L.T(" muy dañada (", " is too damaged (") + Parts.Pct(parts[i]) + ")";
             }
+            return null;
+        }
+
+        /// <summary>An optional part (belt, compressor) that is in place, tight and still works.</summary>
+        public bool Works(int i)
+        {
+            return parts != null && i < parts.Length && parts[i] > Parts.Min && !Bolts.AnyLoose(this, i);
+        }
+
+        /// <summary>The alternator charges the battery only through the accessory belt.</summary>
+        public bool Charging { get { return Works(Parts.Alternator) && Works(Parts.AccBelt); } }
+
+        /// <summary>The A/C needs its compressor and the belt that turns it.</summary>
+        public bool AcWorks { get { return Works(Parts.AcCompressor) && Works(Parts.AccBelt); } }
+
+        /// <summary>What an optional part that is missing or broken leaves without working (for the engine screens).</summary>
+        public string OptionalProblem()
+        {
+            if (parts == null) return null;
+            if (!Works(Parts.AccBelt)) return L.T("sin correa de accesorios: no carga la batería ni anda el A/C", "no accessory belt: the battery doesn't charge and the A/C doesn't work");
+            if (!Works(Parts.AcCompressor)) return L.T("sin compresor: el A/C no funciona", "no compressor: the A/C doesn't work");
             return null;
         }
 
@@ -133,7 +157,7 @@ namespace WorkingVehicles
             try { Radio.Scan(); } catch (Exception) { }           // creates the music folder (Mods\WorkingVehicles) so it is easy to find
             try { Patches.Apply(HarmonyInstance); } catch (Exception e) { LoggerInstance.Warning("Could not apply the inventory patches: " + e.Message); }
             try { CamperKitPatches.Apply(HarmonyInstance); } catch (Exception e) { LoggerInstance.Warning("Could not apply the motorhome patches: " + e.Message); }
-            LoggerInstance.Msg("Working Vehicles 1.3.4 loaded. Keys (change them in Mod Options): " + Settings.KeyGarage() + " = garage, " + Settings.KeyMenu() + " = vehicle menu. Sit in a truck or car and use W A S D / Space.");
+            LoggerInstance.Msg("Working Vehicles " + Info.Version + " loaded. Keys (change them in Mod Options): " + Settings.KeyGarage() + " = garage, " + Settings.KeyMenu() + " = vehicle menu. Sit in a truck or car and use W A S D / Space.");
         }
 
         public override void OnUpdate()
@@ -165,11 +189,11 @@ namespace WorkingVehicles
                 }
 
                 ProcessJob();
-                TravelTick(Time.unscaledDeltaTime);
                 UpdateSnow(Time.unscaledDeltaTime);
 
                 VehicleDoor door;
                 bool seated = IsSeated(out door);
+                playerInVehicle = seated || driving;
 
                 // Only the trucks are driven (the other vehicles have no engine, battery or fuel); there is an experimental option for the rest.
                 if (seated && !driving && job == null && !Settings.DriveOther())
@@ -178,7 +202,7 @@ namespace WorkingVehicles
                     if (rv == null || !IsTruckRoot(rv)) seated = false;
                 }
 
-                if (seated && !driving && job == null && travelState == 0 && !CamperBusy)
+                if (seated && !driving && job == null && !CamperBusy)
                 {
                     // Seated suddenly shortly after loading the game (without having seen the entry): that was the game, not you.
                     bool forced = Cfg.ExitOnLoad.Value && Time.realtimeSinceStartup - lastLoad < 25f && Time.realtimeSinceStartup - enteringT > 3f;
@@ -205,7 +229,6 @@ namespace WorkingVehicles
                     HandleMenu();
                     Drive(Mathf.Min(Time.deltaTime, 0.05f));
                     HandleDashboard(Mathf.Min(Time.deltaTime, 0.05f));
-                    TravelDriving(Time.unscaledDeltaTime);
                 }
                 else
                 {
@@ -213,6 +236,7 @@ namespace WorkingVehicles
                     if (Input.GetKeyDown(Settings.KeyGenerate())) GenerateParts();
                     UpdateProps(Time.unscaledDeltaTime);
                     GarageTick(Time.unscaledDeltaTime);
+                    if (inspecting) { UpdateInspect(seated); return; }
                     HandleHood(seated);
                     HandleFuel(seated);
                     HandleSnowOutside(seated);
@@ -269,15 +293,18 @@ namespace WorkingVehicles
             float meters = Mathf.Abs(vel) * dt;
             if (meters <= 0f) return;
             float loss = per10 / 100f * meters / 10000f;           // fraction of condition per meter
-            for (int i = 0; i < Parts.Count; i++)
+            for (int i = 0; i < Parts.Count && i < current.parts.Length; i++)
             {
                 float c = current.parts[i];
                 if (c < 0f) continue;                                  // part that is not installed
-                float n = Mathf.Max(0f, c - loss);
+                if (i == Parts.TimingCover) continue;                  // a cover does not wear by driving
+                float n = Mathf.Max(Parts.Floor, c - loss);
                 current.parts[i] = n;
                 if (c >= Parts.Worn && n < Parts.Worn)
                     Notice(Parts.NameOf(i) + L.T(" está gastada (" , " is worn (") + Parts.Pct(n) + ")");
-                if (c > Parts.Min && n <= Parts.Min)
+                if (c > Parts.Min && n <= Parts.Min && Parts.Optional(i))
+                    Notice(Parts.NameOf(i) + L.T(" se rompió", " broke"));
+                else if (c > Parts.Min && n <= Parts.Min)
                 {
                     Notice(Parts.NameOf(i) + L.T(" se rompió: el motor se detiene", " broke: the engine stops"));
                     if (current.isRunning) { current.isRunning = false; engine.TurnOff(); }
@@ -329,7 +356,8 @@ namespace WorkingVehicles
             float change = 0f;
             if (startsT > 0f) change -= Settings.BatteryDrain() / 5f * 3f;             // starting the engine costs battery
             else if (!running && (ac || lights || Radio.on)) change -= Settings.BatteryDrain() / 5f;   // lights / A/C / radio with the engine OFF drain it
-            else if (running) change += Settings.BatteryRecharge() / 10f;              // engine running: recharges, nothing drains it
+            else if (running && current.Charging) change += Settings.BatteryRecharge() / 10f;     // engine running: the alternator recharges it
+            else if (running) change -= Settings.BatteryDrain() / 5f * ((ac && current.AcWorks) || lights || Radio.on ? 1f : 0.35f);   // no belt / alternator: the ignition lives off the battery
             if (change == 0f) return;
             float before = current.batteryCondition;
             current.batteryCondition = Mathf.Clamp01(current.batteryCondition + change / 100f * dt);
@@ -348,6 +376,7 @@ namespace WorkingVehicles
         float acExtra;                   // degrees the air conditioning adds on top of the original
         float acT0 = float.NaN;          // interior temperature without A/C (so we never overshoot)
         float acLog;
+        bool acDeadTold;
 
         void ControlAc(float dt)
         {
@@ -358,7 +387,14 @@ namespace WorkingVehicles
                 if (pv == null || w == null || current == null) return;
                 if (float.IsNaN(tempBase)) tempBase = pv.m_TempIncrease;
 
-                bool active = current.dashboard != null && current.dashboard.ac && current.isRunning && !current.Broken && !current.WithoutFuel;
+                bool asked = current.dashboard != null && current.dashboard.ac && current.isRunning && !current.Broken && !current.WithoutFuel;
+                bool active = asked && current.AcWorks;
+                if (asked && !active && !acDeadTold)
+                {
+                    acDeadTold = true;
+                    Notice(L.T("El A/C no funciona: ", "The A/C doesn't work: ") + (current.Works(Parts.AccBelt) ? L.T("revisá el compresor", "check the compressor") : L.T("falta la correa de accesorios", "the accessory belt is missing")));
+                }
+                if (!asked) acDeadTold = false;
                 float target = Settings.TempAc();
                 float temp = w.GetCurrentTemperature();
                 if (acExtra <= 0.001f && !active) acT0 = temp;               // "normal" cabin temperature
@@ -405,6 +441,8 @@ namespace WorkingVehicles
         // ------------------------------------------------------------------ hood, engine and battery
 
         Veh hoodVeh;
+        /// <summary>The engine menu or Inspect engine is open: the player does not walk (the mouse still looks around).</summary>
+        internal bool FreezeMove { get { return hoodMenu || inspecting; } }
         /// <summary>Saves what the garage vehicles hold right now (glovebox, trunk, state). Called through ModRef when the game saves.</summary>
         internal void SyncLiveNow() { try { SyncLive(); } catch (Exception) { } CamperSyncNow(); }
 
@@ -413,12 +451,15 @@ namespace WorkingVehicles
 
         bool hoodMenu;
         int selHood;
+        bool playerInVehicle;
+        // The battery and part rows only show their state (parts are taken off in "Inspect engine").
         // The "get parts / drop pack" row is a testing trick: only in debug mode.
         bool RowHidden(int i)
         {
-            if (i == Parts.Count + 1) return !Settings.Debug();
-            if (i == Parts.Count + 3) return hoodVeh == null || hoodVeh.level <= 0.02f;      // clean the snow: only if there is snow
-            if (i == Parts.Count + 4) return !CamperAllowed(hoodVeh);                        // motorhome: trucks only, never cars
+            if (i <= Parts.Count) return !Settings.EasyMode();               // easy mode: the parts are picked and taken off right here
+            if (i == Parts.Count + 2) return !Settings.Debug();
+            if (i == Parts.Count + 4) return hoodVeh == null || hoodVeh.level <= 0.02f;      // clean the snow: only if there is snow
+            if (i == Parts.Count + 5) return !CamperAllowed(hoodVeh);                        // motorhome: trucks only, never cars
             return false;
         }
 
@@ -434,18 +475,33 @@ namespace WorkingVehicles
             return from;
         }
         string hint = "";
-        // 0 = battery, 1..6 = engine parts, then pack, garage, snow, motorhome and exit
-        static readonly string[] optionsHood = { "Batería", "", "", "", "", "", "", "Soltar la mochila en el suelo", "Guardar el vehículo en el garaje", "Limpiar la nieve", "Casa rodante", "Salir" };
+        // 0 = battery, 1..Parts.Count = engine parts (state only), then inspect, pack, garage, snow, motorhome and exit
+        static readonly string[] optionsHood = HoodRows();
+        static string[] HoodRows()
+        {
+            string[] tail = { "Inspeccionar motor", "Soltar la mochila en el suelo", "Guardar el vehículo en el garaje", "Limpiar la nieve", "Casa rodante", "Salir" };
+            var a = new string[Parts.Count + 1 + tail.Length];
+            a[0] = "Batería";
+            for (int i = 1; i <= Parts.Count; i++) a[i] = "";
+            for (int i = 0; i < tail.Length; i++) a[Parts.Count + 1 + i] = tail[i];
+            return a;
+        }
         const string NameBattery = "GEAR_CarBattery";
 
         public override void OnLateUpdate()
         {
             Blur.Update(Time.unscaledDeltaTime);
+            LateInspect();
             try { Trunk.Tick(Time.deltaTime); } catch (Exception) { }
             try
             {
                 foreach (Veh v in vehs.Values)
-                    if (v.hood != null) v.hood.Update();
+                    if (v.hood != null)
+                    {
+                        // the engine moves only with the player outside: while driving nobody sees it and it would cost frames
+                        v.hood.Animate = v.isRunning && !playerInVehicle && !Settings.LowResources();   // low-resource mode: no animation
+                        v.hood.Update();
+                    }
             }
             catch (Exception) { }
         }
@@ -525,8 +581,8 @@ namespace WorkingVehicles
             if (v.parts[i] >= 0f)
             {
                 // removing: whatever is mounted on top must be removed first
-                for (int j = 0; j < Parts.Count; j++)
-                    if (Parts.GoesOn[j] == i && v.parts[j] >= 0f) { Notice(L.T("Primero sacá: ", "Remove first: ") + Parts.NameOf(j)); return; }
+                List<int> blk = Parts.Blocking(i, v.parts);
+                if (blk.Count > 0) { Notice(L.T("Primero sacá: ", "Remove first: ") + Parts.NameOf(blk[0])); return; }
                 if (PartItems.Active)
                 {
                     if (!PartItems.Give(i, v.parts[i])) { Notice(L.T("No pude pasarla al inventario", "Could not move it to the inventory")); return; }
@@ -541,8 +597,9 @@ namespace WorkingVehicles
             }
             else
             {
-                int baseP = Parts.GoesOn[i];
-                if (baseP >= 0 && v.parts[baseP] < 0f) { Notice(L.T("Primero instalá: ", "Install first: ") + Parts.NameOf(baseP)); return; }
+                int baseP = Parts.MissingBase(i, v.parts);
+                if (baseP >= 0) { Notice(L.T("Primero instalá: ", "Install first: ") + Parts.NameOf(baseP)); return; }
+                foreach (int o in Parts.Over[i]) if (v.parts[o] >= 0f) { Notice(L.T("Primero sacá: ", "Remove first: ") + Parts.NameOf(o)); return; }
                 bool objects = PartItems.Active;
                 float c = objects ? PartItems.Take(i) : Storage.TakeBest(i);
                 if (c < 0f) { Notice(L.T("No tenés ", "You don't have ") + Parts.NameOf(i) + L.T(" en el inventario", " in your inventory")); return; }
@@ -719,12 +776,12 @@ namespace WorkingVehicles
                     if (Input.GetKeyDown(KeyCode.UpArrow)) selHood = NextHood(selHood, -1);
                     if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
                     {
-                        if (selHood == 0) ActionBattery(hoodVeh);
-                        else if (selHood <= Parts.Count) ActionPart(hoodVeh, selHood - 1);
-                        else if (selHood == Parts.Count + 1) { if (PartItems.Active) GenerateParts(); else DropPack(); }
-                        else if (selHood == Parts.Count + 2) { confirmStore = true; selConfirm = 1; }
-                        else if (selHood == Parts.Count + 3) { hoodMenu = false; StartClean(hoodVeh); }
-                        else if (selHood == Parts.Count + 4) CamperAction(hoodVeh);
+                        if (selHood <= Parts.Count) { if (Settings.EasyMode()) EasyPart(hoodVeh, selHood == 0 ? Hood.BatteryPart : selHood - 1); }
+                        else if (selHood == Parts.Count + 1) { hoodMenu = false; StartInspect(hoodVeh); }
+                        else if (selHood == Parts.Count + 2) { if (PartItems.Active) GenerateParts(); else DropPack(); }
+                        else if (selHood == Parts.Count + 3) { confirmStore = true; selConfirm = 1; }
+                        else if (selHood == Parts.Count + 4) { hoodMenu = false; StartClean(hoodVeh); }
+                        else if (selHood == Parts.Count + 5) CamperAction(hoodVeh);
                         else hoodMenu = false;
                     }
                     return;
@@ -770,7 +827,7 @@ namespace WorkingVehicles
             if (best == null) return;
 
             hint = "[" + hotkey + "] " + L.T("Revisar el motor", "Inspect the engine");
-            if (Input.GetKeyDown(hotkey)) { hoodVeh = best; hoodMenu = true; selHood = 0; }
+            if (Input.GetKeyDown(hotkey)) { hoodVeh = best; hoodMenu = true; selHood = Parts.Count + 1; PrepareIcons(); }
         }
 
         void CreateHood(Veh v)
@@ -785,7 +842,7 @@ namespace WorkingVehicles
 
         static void ApplyHood(Veh v)
         {
-            if (v.hood != null && v.parts != null) v.hood.Apply(v.parts, v.battery);
+            if (v.hood != null && v.parts != null) { v.hood.Apply(v.parts, v.battery); v.hood.SetLoose(Bolts.Get(v), true); }
         }
 
         bool uiLogged, uiLogged2;
@@ -802,20 +859,24 @@ namespace WorkingVehicles
                 int nBtn = 0;
                 for (int q = Parts.Count + 1; q < optionsHood.Length; q++) if (!RowHidden(q)) nBtn++;
                 bool worn2 = mot == null && v.WornOnes() >= 2;
+                string opt = mot == null ? v.OptionalProblem() : null;
+                // battery + twelve parts: two columns of seven rows
+                const int PerCol = 7;
                 float rowH = 59.7f * k;
                 float yBtn = 579f * k;
                 float yEnd = yBtn + nBtn * 39f * k - 8f * k;
-                float hPanel = yEnd + 25f * k + 13f * k + 32f * k + (worn2 ? 26f * k : 0f);
-                Rect box = new Rect(W * 0.5f - 320f * k, H * 0.5f - hPanel * 0.5f, 640f * k, hPanel);
+                float hPanel = yEnd + 25f * k + 13f * k + 32f * k + (worn2 ? 26f * k : 0f) + (opt != null ? 26f * k : 0f);
+                float wPanel = 1180f * k;
+                Rect box = new Rect(W * 0.5f - wPanel * 0.5f, H * 0.5f - hPanel * 0.5f, wPanel, hPanel);
                 string sub = mot == null ? L.T("Todas las piezas están en su lugar. El motor está listo para arrancar.", "All parts are in place. Engine is ready to start.") : L.T("No arranca: ", "Won't start: ") + mot;
                 if (!uiLogged) { uiLogged = true; LoggerInstance.Msg("[Ui] drawing the engine screen (first frame)"); }
-                Ui.Panel(box, L.T("Motor", "Engine"), sub, mot == null ? Ui.Green : Ui.Red, 7);
-                float x0 = box.x + 36f * k, wRow = 568f * k;
-                float y = box.y + 125f * k;
+                Ui.Panel(box, L.T("Motor", "Engine"), sub, mot == null ? Ui.Green : Ui.Red, 7, k);
+                float wRow = 540f * k;
+                bool easy = Settings.EasyMode();
                 for (int i = 0; i <= Parts.Count; i++)
                 {
-                    Rect row = new Rect(x0, y, wRow, rowH);
-                    y += rowH;
+                    int col = i / PerCol, rIdx = i % PerCol;
+                    Rect row = new Rect(box.x + 36f * k + col * (wRow + 28f * k), box.y + 125f * k + rIdx * rowH, wRow, rowH);
                     string value; string tag = ""; Color cv = Ui.White, ct = Ui.Gray, cb = Ui.Sage; float bar = 0f;
                     float c = i == 0 ? (v.battery ? v.batteryCondition : -1f) : (v.parts != null ? v.parts[i - 1] : -1f);
                     if (c >= 0f)
@@ -829,29 +890,39 @@ namespace WorkingVehicles
                         int have = i == 0 ? BatteriesInInventory() : (PartItems.Active ? PartItems.HowMany(i - 1) : Storage.HowMany(i - 1));
                         value = L.T("FALTA", "MISSING"); cv = Ui.Red; ct = Ui.Gray; tag = L.T("tenés ", "you have ") + have;
                     }
-                    Ui.IconRow(row, k, i == 0 ? 0 : i, i == 0 ? L.T("Batería", "Battery") : Parts.NameOf(i - 1), value, tag, cv, ct, i == selHood, bar, cb);
+                    if (c >= 0f && Bolts.AnyLoose(v, i == 0 ? Hood.BatteryPart : i - 1)) { tag = L.T("floja", "loose"); ct = Ui.Amber; }
+                    if (c < 0f && i > 0 && Parts.Optional(i - 1) && string.IsNullOrEmpty(tag)) ct = Ui.Gray;
+                    Ui.IconRow(row, k, i == 0 ? 0 : i, i == 0 ? L.T("Batería", "Battery") : Parts.NameOf(i - 1), value, tag, cv, ct, easy && i == selHood, bar, cb, i == 0 ? null : PartIcon(i - 1));
                 }
                 if (!uiLogged2) { uiLogged2 = true; LoggerInstance.Msg("[Ui] engine screen: rows drawn"); }
                 // hairline above the buttons
-                Ui.Fill(new Rect(x0, box.y + 560f * k, wRow, Mathf.Max(1f, e)), new Color(40f / 255f, 46f / 255f, 48f / 255f, 1f));
+                Ui.Fill(new Rect(box.x + 36f * k, box.y + 560f * k, wPanel - 72f * k, Mathf.Max(1f, e)), new Color(40f / 255f, 46f / 255f, 48f / 255f, 1f));
                 float by = box.y + yBtn;
                 for (int j = Parts.Count + 1; j < optionsHood.Length; j++)
                 {
                     if (RowHidden(j)) continue;
-                    string label = j == Parts.Count + 1 ? (PartItems.Active ? L.T("Conseguir piezas nuevas (juego de 6)", "Get new parts (set of 6)") : L.T("Soltar la mochila en el suelo", "Drop the pack on the ground"))
-                                 : j == Parts.Count + 2 ? L.T("Guardar el vehículo en el garaje", "Store the vehicle in the garage")
-                                 : j == Parts.Count + 3 ? L.T("Limpiar la nieve", "Clean the snow") + " (" + Mathf.RoundToInt(v.level * 100f) + " %)"
-                                 : j == Parts.Count + 4 ? CamperRowLabel(v) : L.T("Salir", "Exit");
+                    string label = j == Parts.Count + 1 ? L.T("Inspeccionar motor", "Inspect engine")
+                                 : j == Parts.Count + 2 ? (PartItems.Active ? L.T("Conseguir piezas nuevas (juego completo)", "Get new parts (full set)") : L.T("Soltar la mochila en el suelo", "Drop the pack on the ground"))
+                                 : j == Parts.Count + 3 ? L.T("Guardar el vehículo en el garaje", "Store the vehicle in the garage")
+                                 : j == Parts.Count + 4 ? L.T("Limpiar la nieve", "Clean the snow") + " (" + Mathf.RoundToInt(v.level * 100f) + " %)"
+                                 : j == Parts.Count + 5 ? CamperRowLabel(v) : L.T("Salir", "Exit");
                     float bw = Mathf.Max(227f * k, Ui.TextWidth(Ui.Upper(label), Ui.FontFit(19f, k), false) + 70f * k);
-                    Ui.ButtonPaint(new Rect(box.x + (640f * k - bw) * 0.5f, by, bw, 31f * k), k, label, j == selHood);
+                    Ui.ButtonPaint(new Rect(box.x + (wPanel - bw) * 0.5f, by, bw, 31f * k), k, label, j == selHood);
                     by += 39f * k;
                 }
                 string inv = PartItems.Active ? L.T("Piezas del motor en tu inventario: ", "Engine parts in your inventory: ") + PartItems.Total() : L.T("Mochila: ", "Pack: ") + Storage.Summary();
                 float iy = box.y + yEnd + 25f * k;
-                Ui.Text(new Rect(box.x, iy - 13f * k, 640f * k, 26f * k), inv, Ui.FontFit(17f, k), new Color(0.78f, 0.8f, 0.8f), TextAnchor.MiddleCenter, false);
+                Ui.Text(new Rect(box.x, iy - 13f * k, wPanel, 26f * k), inv, Ui.FontFit(17f, k), new Color(0.78f, 0.8f, 0.8f), TextAnchor.MiddleCenter, false);
                 if (worn2)
-                    Ui.Text(new Rect(box.x, iy + 13f * k, 640f * k, 26f * k), L.T("Hay ", "There are ") + v.WornOnes() + L.T(" piezas gastadas: puede costar arrancar", " worn parts: starting may take a few tries"), Ui.FontFit(17f, k), Ui.Amber, TextAnchor.MiddleCenter, false);
-                Ui.KeysBelow(box, L.T("Flechas", "Arrows"), L.T("Mover", "Move"), "Enter", L.T("Instalar / sacar", "Install / remove"), Settings.KeyHood().ToString(), L.T("Cerrar", "Close"));
+                {
+                    iy += 26f * k;
+                    Ui.Text(new Rect(box.x, iy - 13f * k, wPanel, 26f * k), L.T("Hay ", "There are ") + v.WornOnes() + L.T(" piezas gastadas: puede costar arrancar", " worn parts: starting may take a few tries"), Ui.FontFit(17f, k), Ui.Amber, TextAnchor.MiddleCenter, false);
+                }
+                if (opt != null)
+                    Ui.Text(new Rect(box.x, iy + 13f * k, wPanel, 26f * k), opt, Ui.FontFit(17f, k), Ui.Amber, TextAnchor.MiddleCenter, false);
+                string enter = !easy || selHood > Parts.Count ? L.T("Elegir", "Select")
+                             : (selHood == 0 ? v.battery : v.parts != null && v.parts[selHood - 1] >= 0f) ? L.T("Sacar", "Take off") : L.T("Poner", "Put on");
+                Ui.KeysBelow(box, L.T("Flechas", "Arrows"), L.T("Mover", "Move"), "Enter", enter, Settings.KeyHood().ToString(), L.T("Cerrar", "Close"));
                 return;
             }
 
@@ -1023,6 +1094,7 @@ namespace WorkingVehicles
             {
                 float W = Screen.width, H = Screen.height;
                 Ui.Start();
+                if (inspecting) { DrawInspect(W, H); return; }
                 if (!driving) { DrawHood(W, H); return; }
 
                 if (menuOpen) { DrawMenu(W, H); return; }
@@ -1034,7 +1106,6 @@ namespace WorkingVehicles
                     return;
                 }
                 if (dashboardLine.Length > 0) Ui.Hint(W, H * 0.56f, dashboardLine);
-                else if (travelHint.Length > 0) Ui.Hint(W, H * 0.62f, travelHint);
 
                 string line = null;
                 bool alert = false;
@@ -1302,6 +1373,33 @@ namespace WorkingVehicles
         Veh filling;
         readonly List<Jerry.Can> cans = new List<Jerry.Can>();
         float jerryScanT;
+        bool pumpsOn;
+        Vector3 pumpsAt;
+
+        /// <summary>Searches once for fuel pumps around the player (the only time the world is searched for them).</summary>
+        void ActivatePumps(Vector3 o)
+        {
+            Pumps.Scan(o, 15f, true);
+            pumpsAt = o;
+            pumpsOn = Pumps.near.Count > 0;
+            if (pumpsOn) Notice(L.T("Gasolinera activada: mirá el surtidor y mantené el clic para cargar", "Gas station on: look at the pump and hold click to fill up"));
+            else Notice(L.T("No hay ningún surtidor cerca", "There is no fuel pump nearby"));
+            LoggerInstance.Msg("[Fuel] gas stations turned on by the player: " + Pumps.near.Count + " pump(s) within 15 m");
+        }
+
+        /// <summary>The player is close to a truck's fuel cap and looking at it.</summary>
+        bool LookingAtCap(Vector3 o, Vector3 f)
+        {
+            foreach (Veh t in vehs.Values)
+            {
+                if (!t.isTruck || t.root == null || t.tank == null) continue;
+                Vector3 d = t.tank.Point() - o;
+                float dist = d.magnitude;
+                if (dist > 3f || dist < 0.05f) continue;
+                if (Vector3.Dot(f, d / dist) > 0.85f) return true;
+            }
+            return false;
+        }
 
         void CutLoad()
         {
@@ -1325,27 +1423,31 @@ namespace WorkingVehicles
             if (jerryScanT <= 0f) { jerryScanT = 0.5f; Jerry.Find(cans); }
             bool hasCan = cans.Count > 0;
 
-            if (!hasTruck && !(hasCan && Settings.JerryAtPumps())) { Pumps.near.Clear(); CutLoad(); return; }
+            // the pumps found stay valid while the player is around them; far away they are forgotten
+            if (pumpsOn && (o - pumpsAt).sqrMagnitude > 45f * 45f) { pumpsOn = false; Pumps.near.Clear(); }
+            if (!hasTruck && !(hasCan && Settings.JerryAtPumps())) { CutLoad(); return; }
 
-            scanningPumpT -= Time.unscaledDeltaTime;
-            if (scanningPumpT <= 0f)
+            foreach (Veh t in vehs.Values)
             {
-                scanningPumpT = 0.5f * Mathf.Min(Settings.ScanScale(), 3f);
-                bool capOpenState = false;
-                foreach (Veh t in vehs.Values)
-                {
-                    if (!t.isTruck || t.root == null || (t.root.position - o).sqrMagnitude > 400f) continue;
-                    if (!t.tankTried) { t.tankTried = true; t.tank = Tank.Create(t.root); }
-                    if (t.tank != null) { t.tank.Update(); if (t.tank.open) capOpenState = true; }
-                }
-                Pumps.Scan(o, 10f, capOpenState);
+                if (!t.isTruck || t.root == null || (t.root.position - o).sqrMagnitude > 400f) continue;
+                if (!t.tankTried) { t.tankTried = true; t.tank = Tank.Create(t.root); }
+                if (t.tank != null) t.tank.Update();
             }
-            else
-            {
-                foreach (Veh t in vehs.Values) if (t.tank != null && t.root != null) t.tank.Update();
-            }
+
+            // 1.8.0: the world is no longer searched for pumps all the time (it cost frames); the player turns the gas stations on
+            // with a key, which searches once around them
+            KeyCode pk = Settings.KeyPumps();
+            if (pk != KeyCode.None && Input.GetKeyDown(pk) && !menuOpen && !hoodMenu && !inspecting && !Radio.menu) ActivatePumps(o);
 
             if (hasTruck && hasCan && PourFromCan(o, f)) return;
+
+            if (!pumpsOn)
+            {
+                if (hasTruck && pk != KeyCode.None && LookingAtCap(o, f))
+                    hint = "[" + pk + "] " + L.T("Activar gasolineras: busca un surtidor cerca", "Turn on gas stations: looks for a pump nearby");
+                CutLoad();
+                return;
+            }
 
             Pumps.Pump crosshair = null;
             float bestCos = 0.8f;
@@ -1695,7 +1797,6 @@ namespace WorkingVehicles
         public override void OnSceneWasLoaded(int buildIndex, string sceneName)
         {
             lastLoad = Time.realtimeSinceStartup;
-            sceneLoads++;
             CamperSceneLoaded();
             scanLogged = false;
             ClearIdle();

@@ -9,17 +9,22 @@ namespace WorkingVehicles
     /// <summary>The engine parts (besides the battery, which is a game item).</summary>
     internal static class Parts
     {
-        public const int Count = 6;
-        public const int Alternator = 0, SparkPlugs = 1, Cables = 2, Cap = 3, Head = 4, Gasket = 5;
+        public const int Count = 13;
+        /// <summary>Parts saved by versions before 1.5.0 (the first six keep their numbers; 1.5.x saved twelve, the fan came in 1.6.0).</summary>
+        public const int OldCount = 6;
+        public const int Alternator = 0, SparkPlugs = 1, Cables = 2, Cap = 3, Head = 4, Gasket = 5,
+                         Camshaft = 6, TimingBelt = 7, TimingCover = 8, AccBelt = 9, AcCompressor = 10, Starter = 11, Fan = 12;
 
         public static readonly string[] Names =
         {
-            "Alternador", "Bujías", "Cables de encendido", "Tapa de balancín", "Culata", "Junta de culata"
+            "Alternador", "Bujías", "Cables de encendido", "Tapa de balancín", "Culata", "Junta de culata",
+            "Árbol de levas", "Correa de distribución", "Tapa de distribución", "Correa de accesorios", "Compresor de A/C", "Motor de arranque", "Ventilador"
         };
 
         public static readonly string[] NameIn =
         {
-            "Alternator", "Spark plugs", "Ignition wires", "Valve cover", "Cylinder head", "Head gasket"
+            "Alternator", "Spark plugs", "Ignition wires", "Valve cover", "Cylinder head", "Head gasket",
+            "Camshaft", "Timing belt", "Timing cover", "Accessory belt", "A/C compressor", "Starter motor", "Fan"
         };
 
         public static string NameOf(int i)
@@ -27,11 +32,72 @@ namespace WorkingVehicles
             return L.En ? NameIn[i] : Names[i];
         }
 
-        // To remove a part, the ones mounted on top of it must be removed first; to install it, the one below must be there.
-        // -1 = depends on nothing.
-        public static readonly int[] GoesOn = { -1, Head, SparkPlugs, Head, Gasket, -1 };
+        // What each part sits on: to install it these must be in place, and to remove one of them this part must come off first.
+        public static readonly int[][] Needs =
+        {
+            /* Alternator   */ new int[0],
+            /* SparkPlugs   */ new[] { Head },
+            /* Cables       */ new[] { SparkPlugs },
+            /* Cap          */ new[] { Head },
+            /* Head         */ new[] { Gasket },
+            /* Gasket       */ new int[0],
+            /* Camshaft     */ new[] { Head },
+            /* TimingBelt   */ new[] { Camshaft },
+            /* TimingCover  */ new int[0],
+            /* AccBelt      */ new[] { Alternator, AcCompressor },
+            /* AcCompressor */ new int[0],
+            /* Starter      */ new int[0],
+            /* Fan          */ new int[0],
+        };
+
+        // What is in the way of a part without holding it: it must be out both to take the part off and to put it back
+        // (the valve cover over the camshaft, the timing cover over the belt, the accessory belt over the timing cover, the fan over the accessory belt).
+        public static readonly int[][] Over =
+        {
+            new int[0], new int[0], new int[0], new int[0], new int[0], new int[0],
+            /* Camshaft    */ new[] { Cap },
+            /* TimingBelt  */ new[] { TimingCover },
+            /* TimingCover */ new[] { AccBelt },
+            /* AccBelt     */ new[] { Fan },
+            new int[0], new int[0], new int[0],
+        };
+
+        /// <summary>The engine starts and runs without it (the A/C, the belt that drives the alternator, the timing cover, the fan).</summary>
+        public static bool Optional(int i) { return i == TimingCover || i == AccBelt || i == AcCompressor || i == Fan; }
+
+        /// <summary>The parts that have to come off before 'p' can (installed ones only, if 'installed' is given).</summary>
+        public static List<int> Blocking(int p, float[] installed)
+        {
+            var r = new List<int>();
+            for (int j = 0; j < Count; j++)
+            {
+                if (j == p) continue;
+                if (installed != null && (j >= installed.Length || installed[j] < 0f)) continue;
+                if (Array.IndexOf(Needs[j], p) >= 0 || Array.IndexOf(Over[p], j) >= 0) r.Add(j);
+            }
+            return r;
+        }
+
+        /// <summary>The parts that have to be in place before 'p' can be installed and are not.</summary>
+        public static int MissingBase(int p, float[] installed)
+        {
+            foreach (int b in Needs[p]) if (installed == null || b >= installed.Length || installed[b] < 0f) return b;
+            return -1;
+        }
+
+        /// <summary>A part list saved by an older version (six parts): the new ones are added, installed, with the wear this vehicle always gets.</summary>
+        public static float[] Upgrade(float[] c, Vector3 orig)
+        {
+            if (c == null || c.Length >= Count) return c;
+            float[] init = Initial(orig);
+            var r = new float[Count];
+            for (int i = 0; i < Count; i++) r[i] = i < c.Length ? c[i] : Mathf.Max(0.45f, init[i]);
+            return r;
+        }
 
         public const float Min = 0.20f;       // below this the part is useless
+        /// <summary>Parts never wear below this: at 0 % the game marks an item as worn out for good and hides its Repair button.</summary>
+        public const float Floor = 0.01f;
         public const float Worn = 0.50f;      // below this the engine starts worse
 
         /// <summary>Initial state of a truck that hasn't been saved yet: everything installed, with different wear (always the same for the same truck).</summary>

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
@@ -8,6 +8,15 @@ using UnityEngine;
 namespace WorkingVehicles
 {
     /// <summary>The running mod, kept in its own class: touching a static member of Mod itself would run its static initializers too early.</summary>
+    /// <summary>With the engine menu or Inspect engine open the player does not walk (W, A, S, D); looking around still works.</summary>
+    [HarmonyPatch(typeof(InputManager), nameof(InputManager.GetPlayerMovement))]
+    internal static class Patch_FreezeMovement
+    {
+        static void Postfix(ref Vector2 __result)
+        {
+            try { if (ModRef.Instance != null && ModRef.Instance.FreezeMove) __result = Vector2.zero; } catch (Exception) { }
+        }
+    }
     internal static class ModRef
     {
         internal static Mod Instance;

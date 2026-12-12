@@ -17,7 +17,9 @@ namespace WorkingVehicles
     ///   Spark plugs and ignition wires: wire + scrap metal
     ///   Alternator: fuses + wire + scrap metal
     ///   Valve cover and cylinder head: scrap metal + bolts + nuts
-    ///   Head gasket: scrap metal
+    ///   Head gasket, timing belt, accessory belt: scrap metal
+    ///   Camshaft, timing cover: scrap metal + nuts and bolts
+    ///   A/C compressor: scrap metal + wire + nuts and bolts;  starter motor: wire + scrap metal + fuse
     /// and always basic or high-quality tools. The items are looked up in the game by name; anything not found is reported in the log
     /// ([Reparar] line) and is not requested as a material.
     /// </summary>
@@ -54,8 +56,15 @@ namespace WorkingVehicles
             /* Cap de balancín */     new[] { new[] { Metal, 2 }, new[] { Bolt, 2 }, new[] { Nut, 2 } },
             /* Head */               new[] { new[] { Metal, 3 }, new[] { Bolt, 3 }, new[] { Nut, 3 } },
             /* Gasket de culata */      new[] { new[] { Metal, 1 } },
+            /* Árbol de levas */        new[] { new[] { Metal, 3 }, new[] { Bolt, 1 } },
+            /* Correa distribución */   new[] { new[] { Metal, 1 } },
+            /* Tapa distribución */     new[] { new[] { Metal, 2 }, new[] { Bolt, 1 } },
+            /* Correa accesorios */     new[] { new[] { Metal, 1 } },
+            /* Compresor de A/C */      new[] { new[] { Metal, 2 }, new[] { Cable, 1 }, new[] { Bolt, 1 } },
+            /* Motor de arranque */     new[] { new[] { Cable, 2 }, new[] { Metal, 2 }, new[] { Fuse, 1 } },
+            /* Ventilador */            new[] { new[] { Metal, 2 }, new[] { Bolt, 1 } },
         };
-        static readonly int[] minutes = { 120, 60, 60, 90, 150, 45 };
+        static readonly int[] minutes = { 120, 60, 60, 90, 150, 45, 120, 45, 45, 45, 120, 120, 60 };
 
         static readonly GearItem[] mat = new GearItem[5];
         static readonly string[] matName = new string[5];
@@ -274,12 +283,23 @@ namespace WorkingVehicles
             else if (missing > 0) MelonLoader.MelonLogger.Warning("[Repair] some materials were not found: they are not requested for the repair.");
         }
 
+        /// <summary>A part that reached 0 % (up to 1.8.4) was worn out for good and could not be repaired: it goes back to 1 %.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static void Rescue(GearItem g, int type)
+        {
+            if (!g.IsWornOut() && g.GetNormalizedCondition() >= Parts.Floor * 0.5f) return;
+            g.ForceNotWornOut();
+            g.SetNormalizedHP(Parts.Floor, false);
+            MelonLoader.MelonLogger.Msg("[Repair] '" + Parts.Names[type] + "' was worn out (0 %): it can be repaired again");
+        }
+
         /// <summary>Leaves the part ready to be repaired at the workbench.</summary>
         public static void Prepare(GearItem g, int type)
         {
             try
             {
                 if (g == null || g.gameObject == null || type < 0 || type >= Parts.Count) return;
+                try { Rescue(g, type); } catch (Exception) { }
                 if (!resolved || (attempts < 6 && Time.unscaledTime > next && NoComplete())) Resolve();
                 int id = g.gameObject.GetInstanceID();
                 if (made.Contains(id)) return;

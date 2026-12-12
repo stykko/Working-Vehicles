@@ -372,9 +372,10 @@ namespace WorkingVehicles
         /// upper-case title, a status line and a hairline under the header. Returns the usable rectangle (below the header).</summary>
         public static Rect Panel(Rect r, string title, string subtitle, Color accent) { return Panel(r, title, subtitle, accent, -1); }
 
-        public static Rect Panel(Rect r, string title, string subtitle, Color accent, int icon)
+        /// <summary>'scale' fixes the size of the header (default: the panel's width over 640, for the usual narrow panels).</summary>
+        public static Rect Panel(Rect r, string title, string subtitle, Color accent, int icon, float scale = -1f)
         {
-            float k = r.width / 640f;
+            float k = scale > 0f ? scale : r.width / 640f;
             if (frame != null) Frame(r);
             else
             {
@@ -424,7 +425,7 @@ namespace WorkingVehicles
 
         /// <summary>Row of the engine screen: part icon, name, painted bar and condition ("86%", or "36%  WORN" in amber).
         /// 'row' is expected to be 60 units tall at scale k.</summary>
-        public static void IconRow(Rect row, float k, int icon, string name, string value, string tag, Color colValue, Color colTag, bool sel, float frac, Color colBar)
+        public static void IconRow(Rect row, float k, int icon, string name, string value, string tag, Color colValue, Color colTag, bool sel, float frac, Color colBar, Texture2D picture = null)
         {
             float e = Sc;
             if (sel) Tex(new Rect(row.x, row.y + 1f, row.width, row.height - 2f), selTex, Color.white);
@@ -433,7 +434,9 @@ namespace WorkingVehicles
                 Fill(new Rect(row.x, row.y + 1f, 80f * k, row.height - 2f), new Color(1f, 1f, 1f, 0.035f));
                 Fill(new Rect(row.x, row.yMax - Mathf.Max(1f, e), row.width, Mathf.Max(1f, e)), Sep);
             }
-            Icon(new Rect(row.x + 38f * k - 36f * k, row.y + row.height * 0.5f - 36f * k, 72f * k, 72f * k), icon, sel ? Color.white : new Color(0.92f, 0.92f, 0.92f));
+            Rect ir = new Rect(row.x + 38f * k - 36f * k, row.y + row.height * 0.5f - 36f * k, 72f * k, 72f * k);
+            if (picture != null) Tex(new Rect(ir.x + 6f * k, ir.y + 6f * k, ir.width - 12f * k, ir.height - 12f * k), picture, sel ? Color.white : new Color(0.92f, 0.92f, 0.92f));
+            else Icon(ir, icon, sel ? Color.white : new Color(0.92f, 0.92f, 0.92f));
 
             float xt = row.x + 107f * k;
             float right = row.xMax - 14f * k;
@@ -461,6 +464,17 @@ namespace WorkingVehicles
         public static float FontFit(float size, float k) { return Fit(size, k); }
 
         /// <summary>Key hints in a centered line just below a panel: (key, action) pairs.</summary>
+        /// <summary>The key prompts centered on 'cx' (screen), at height 'y'.</summary>
+        public static void KeysAt(float cx, float y, params string[] pairs)
+        {
+            float e = Sc;
+            float total = 0f;
+            for (int i = 0; i + 1 < pairs.Length; i += 2)
+                total += 14f * e + Width(pairs[i], 15f, true) + 12f * e + Width(Upper(pairs[i + 1]), 15f, false) + 14f * e + 8f * e;
+            float x = cx - (total - 8f * e) * 0.5f;
+            for (int i = 0; i + 1 < pairs.Length; i += 2) Key(ref x, y, pairs[i], pairs[i + 1]);
+        }
+
         public static void KeysBelow(Rect panel, params string[] pairs)
         {
             float e = Sc;

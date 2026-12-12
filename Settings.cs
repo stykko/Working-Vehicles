@@ -18,6 +18,10 @@ namespace WorkingVehicles
         [Choice("WV.wear.Brutal", "WV.wear.Hard", "WV.wear.Normal", "WV.wear.Easy", "WV.wear.VeryEasy", "WV.wear.NoWear", Localize = true)]
         public int wear = 2;
 
+        [Name("WV.easyMode.Name", Localize = true)]
+        [Description("WV.easyMode.Description", Localize = true)]
+        public bool easyMode = false;
+
         [Name("WV.menuKey.Name", Localize = true)]
         [Description("WV.menuKey.Description", Localize = true)]
         public KeyCode menuKey = KeyCode.F2;
@@ -55,6 +59,10 @@ namespace WorkingVehicles
         [Name("WV.jerryAtPumps.Name", Localize = true)]
         [Description("WV.jerryAtPumps.Description", Localize = true)]
         public bool jerryAtPumps = true;
+
+        [Name("WV.pumpKey.Name", Localize = true)]
+        [Description("WV.pumpKey.Description", Localize = true)]
+        public KeyCode pumpKey = KeyCode.G;
 
         [Name("WV.pumpsAurora.Name", Localize = true)]
         [Description("WV.pumpsAurora.Description", Localize = true)]
@@ -166,12 +174,12 @@ namespace WorkingVehicles
         [Name("WV.cameraX.Name", Localize = true)]
         [Description("WV.cameraX.Description", Localize = true)]
         [Slider(-0.8f, 0.8f)]
-        public float cameraX = -0.13091224f;
+        public float cameraX = CameraDefault.TruckX;
 
         [Name("WV.cameraY.Name", Localize = true)]
         [Description("WV.cameraY.Description", Localize = true)]
         [Slider(-0.4f, 0.4f)]
-        public float cameraY = 0.0012105405f;
+        public float cameraY = CameraDefault.TruckY;
 
         [Name("WV.cameraZ.Name", Localize = true)]
         [Description("WV.cameraZ.Description", Localize = true)]
@@ -199,12 +207,12 @@ namespace WorkingVehicles
         [Name("WV.carCameraX.Name", Localize = true)]
         [Description("WV.carCameraX.Description", Localize = true)]
         [Slider(-0.8f, 0.8f)]
-        public float carCameraX = -0.13091224f;
+        public float carCameraX = CameraDefault.CarX;
 
         [Name("WV.carCameraY.Name", Localize = true)]
         [Description("WV.carCameraY.Description", Localize = true)]
         [Slider(-0.4f, 0.4f)]
-        public float carCameraY = 0.0012105405f;
+        public float carCameraY = CameraDefault.CarY;
 
         [Name("WV.carCameraZ.Name", Localize = true)]
         [Description("WV.carCameraZ.Description", Localize = true)]
@@ -257,12 +265,30 @@ namespace WorkingVehicles
     }
 
     /// <summary>
+    /// The driver's camera the mod comes with (x = left/right, y = up/down, metres from the seat; forward/back is 0), tuned in game.
+    /// Used both as the built-in value (debug mode off) and as the default of the options.
+    /// </summary>
+    internal static class CameraDefault
+    {
+        public const float TruckX = -0.13091224f, TruckY = 0.095655054f;
+        public const float CarX = -0.014245629f, CarY = 0.0012105405f;
+
+        // default of both up to 1.8.2
+        const float OldX = -0.13091224f, OldY = 0.0012105405f;
+        /// <summary>Is this camera the old default, never adjusted by the player?</summary>
+        public static bool IsOld(float x, float y, float z)
+        {
+            return Mathf.Abs(x - OldX) < 0.0001f && Mathf.Abs(y - OldY) < 0.0001f && Mathf.Abs(z) < 0.0001f;
+        }
+    }
+
+    /// <summary>
     /// Built-in values for CARS when debug mode is off. They start equal to the truck's; once the car has been tuned in game,
     /// the values printed by the log ([Options] ... CAR ...) are pasted here so the mod always ships with them.
     /// </summary>
     internal static class CarDefault
     {
-        public static readonly Vector3 Camera = new Vector3(-0.13091224f, 0.0012105405f, 0f);
+        public static readonly Vector3 Camera = new Vector3(CameraDefault.CarX, CameraDefault.CarY, 0f);
         public const float EngineHeight = -0.213f;      // tuned in game (log: engine height -0.213)
         public const float EngineSize = 0.977f;          // tuned in game (log: size 0.977)
         public const float DashboardSize = 1f;
@@ -411,12 +437,30 @@ namespace WorkingVehicles
             catch (Exception) { }
         }
 
+        /// <summary>A settings file saved by an older version keeps the old default camera: it gets the new one, unless the player had adjusted it.</summary>
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void UpdateOldCamera()
+        {
+            try
+            {
+                var o = Options.I;
+                bool truck = CameraDefault.IsOld(o.cameraX, o.cameraY, o.cameraZ), car = CameraDefault.IsOld(o.carCameraX, o.carCameraY, o.carCameraZ);
+                if (!truck && !car) return;
+                if (truck) { o.cameraX = CameraDefault.TruckX; o.cameraY = CameraDefault.TruckY; }
+                if (car) { o.carCameraX = CameraDefault.CarX; o.carCameraY = CameraDefault.CarY; }
+                o.Save();
+                MelonLoader.MelonLogger.Msg("[Options] driver camera updated to the new default:" + (truck ? " truck" : "") + (car ? " car" : ""));
+            }
+            catch (Exception e) { MelonLoader.MelonLogger.Warning("[Options] could not update the camera: " + e.Message); }
+        }
+
         [MethodImpl(MethodImplOptions.NoInlining)]
         static void Register()
         {
             MigrateOptionsFile();
             Options.I = new Options();
             Options.I.AddToModSettings("Working Vehicles");
+            UpdateOldCamera();
             ApplyVisibility(Options.I.debugMode);
         }
 
@@ -450,6 +494,8 @@ namespace WorkingVehicles
         [MethodImpl(MethodImplOptions.NoInlining)] static bool LJerry() { return Options.I.jerryAtPumps; }
         [MethodImpl(MethodImplOptions.NoInlining)] static bool LCarTrunk() { return Options.I.carTrunkButton; }
         [MethodImpl(MethodImplOptions.NoInlining)] static bool LLowRes() { return Options.I.lowResources; }
+        [MethodImpl(MethodImplOptions.NoInlining)] static bool LEasy() { return Options.I.easyMode; }
+        [MethodImpl(MethodImplOptions.NoInlining)] static KeyCode LPumpKey() { return Options.I.pumpKey; }
         [MethodImpl(MethodImplOptions.NoInlining)] static bool LAurora() { return Options.I.auroraOnly; }
         [MethodImpl(MethodImplOptions.NoInlining)] static bool LPumpsAurora() { return Options.I.pumpsAurora; }
         [MethodImpl(MethodImplOptions.NoInlining)] static float LHill() { return Options.I.hillPenalty; }
@@ -486,7 +532,7 @@ namespace WorkingVehicles
             if (car) return Debug() ? new Vector3(Mathf.Clamp(LCCX(), -0.8f, 0.8f), Mathf.Clamp(LCCY(), -0.4f, 0.4f), Mathf.Clamp(LCCZ(), -0.6f, 0.6f)) : CarDefault.Camera;
             return CamTruck();
         }
-        static Vector3 CamTruck() { return Debug() ? new Vector3(Mathf.Clamp(LCX(), -0.8f, 0.8f), Mathf.Clamp(LCY(), -0.4f, 0.4f), Mathf.Clamp(LCZ(), -0.6f, 0.6f)) : new Vector3(-0.13091224f, 0.0012105405f, 0f); }
+        static Vector3 CamTruck() { return Debug() ? new Vector3(Mathf.Clamp(LCX(), -0.8f, 0.8f), Mathf.Clamp(LCY(), -0.4f, 0.4f), Mathf.Clamp(LCZ(), -0.6f, 0.6f)) : new Vector3(CameraDefault.TruckX, CameraDefault.TruckY, 0f); }
         public static KeyCode KeyDashboard() { return Debug() ? LTab() : KeyCode.None; }
         public static float SizeDashboard(bool car = false) { if (car) return Debug() ? Mathf.Clamp(LCTT(), 0.5f, 2f) : CarDefault.DashboardSize; return Debug() ? Mathf.Clamp(LTT(), 0.5f, 2f) : 1f; }
         public static float VolumeAc() { return exists ? Mathf.Clamp(LVA(), 0f, 0.6f) : 0.12f; }
@@ -497,9 +543,13 @@ namespace WorkingVehicles
         public static float KmPerLiter(bool car = false) { if (car) return Debug() ? Mathf.Clamp(LCKm(), 3f, 30f) : CarDefault.KmPerLiter; return Debug() ? Mathf.Clamp(LCC(), 3f, 30f) : 11f; }
         /// <summary>Vehicles only work during an aurora (option).</summary>
         public static bool JerryAtPumps() { return exists ? LJerry() : true; }
+        /// <summary>Key that turns the gas stations on (one search for pumps around the player).</summary>
+        public static KeyCode KeyPumps() { return exists ? LPumpKey() : KeyCode.G; }
         public static bool CarTrunkButton() { return exists ? LCarTrunk() : true; }
         /// <summary>Low-resource mode: the background scans run much less often (for weak computers).</summary>
         public static bool LowResources() { return exists ? LLowRes() : false; }
+        /// <summary>Easy mode: engine parts come off and go on from the engine menu, without the bolts (as before 1.4.0).</summary>
+        public static bool EasyMode() { return exists && LEasy(); }
         /// <summary>Multiplier for the interval of the background scans.</summary>
         public static float ScanScale() { return LowResources() ? 5f : 1f; }
         public static bool AuroraOnly() { return exists && LAurora(); }

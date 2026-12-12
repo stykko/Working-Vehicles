@@ -128,6 +128,8 @@
     <EmbeddedResource Include="dashboard_speed.png" LogicalName="WorkingVehicles.dashboard_speed.png" />
     <!-- translations of the Mod Options texts -->
     <EmbeddedResource Include="localization.json" LogicalName="WorkingVehicles.localization.json" />
+    <!-- what each truck of the game is made of (names and positions only), to build it in regions that do not have it -->
+    <EmbeddedResource Include="trucks.txt" LogicalName="WorkingVehicles.trucks.txt" />
     <!-- engine screen art: part icons, painted panel frame, rough strip for bars and buttons -->
     <EmbeddedResource Include="ui_icons.png" LogicalName="WorkingVehicles.ui_icons.png" />
     <EmbeddedResource Include="ui_frame.png" LogicalName="WorkingVehicles.ui_frame.png" />
@@ -139,6 +141,7 @@
     <EmbeddedResource Include="camper_icon.png" LogicalName="WorkingVehicles.camper_icon.png" />
     <EmbeddedResource Include="camper_nails.png" LogicalName="WorkingVehicles.camper_nails.png" />
     <EmbeddedResource Include="nails_icon.png" LogicalName="WorkingVehicles.nails_icon.png" />
+    <EmbeddedResource Include="snd_part_out.bin" LogicalName="WorkingVehicles.snd_part_out.bin" />
   </ItemGroup>
 
 </Project>

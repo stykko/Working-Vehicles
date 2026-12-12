@@ -1,0 +1,587 @@
+V	CarTruck_Blackrock
+N					-	-	-
+N	AuroraField_trigger	aurorafield_trigger	0	0 0 0 0 0 -0 1 -0.04104 -0.04104 -0.04104	-	-	-
+N	AuroraElectrolizer_Interiorlight (2)	auroraelectrolizer_interiorlight	0	0 0.301 -0.309 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Interiorlight (2)/Light	auroraelectrolizer_interiorlight/light	0	0.005 1.645 0.337 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Left (2)	auroraelectrolizer_headlight_left	0	0 0.198 -0.116 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Left (2)/Light	auroraelectrolizer_headlight_left/light	0	-0.789 0.921 2.904 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Left (2)/Lightshaft	auroraelectrolizer_headlight_left/lightshaft	0	-0.789 0.921 2.90399 0.08716 0 0 0.99619 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Right (2)	auroraelectrolizer_taillight_right	0	0 -0.174 -0.397 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Right (2)/Light	auroraelectrolizer_taillight_right/light	0	0.858 1.4 -2.584 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Left (2)	auroraelectrolizer_taillight_left	0	0 -0.174 -0.397 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Left (2)/Light	auroraelectrolizer_taillight_left/light	0	-0.858 1.4 -2.584 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Right (2)	auroraelectrolizer_headlight_right	0	0 0.198 -0.116 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Right (2)/Light	auroraelectrolizer_headlight_right/light	0	0.809 0.921 2.904 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Right (2)/Lightshaft	auroraelectrolizer_headlight_right/lightshaft	0	0.809 0.921 2.904 0.08716 0 0 0.99619 1 1 1	-	-	-
+N	ParticleKiller	particlekiller	13	0 1.29 0.479 0 0 0 1 0.93431 0.91521 0.49355	-	-	-
+N	VehicleBed	vehiclebed	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	SprayCan_random	spraycan_random	0	0.4899 0.686 1.172 0.0865 0.63843 0.648 0.40623 1 1 1	-	-	-
+N	CarRailwayTruckLeftVisor_Prefab	truckleftvisor_prefab	24	-0.401 1.995 0.708 0 0 0 1 1 1 1	-	-	-
+N	CarRailwayTruckLeftVisor_Prefab/CarTruckLeftVisorHinge	truckleftvisor_prefab/truckleftvisorhinge	24	-0.01699 0.01117 0.10041 0 0 0 1 1 1 1	-	-	-
+N	CarRailwayTruckLeftVisor_Prefab/CarTruckLeftVisorHinge/OBJ_CarTruckLeftVisor	truckleftvisor_prefab/truckleftvisorhinge/obj_truckleftvisor	24	0.06399 -0.00447 -0.08391 0 0 0 1 1 1 1	CarRailwayTruckLeftVisorMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckLeftVisor.fbx	!OBJ_RailwayTruck_A01.mat	CarRailwayTruckLeftVisorMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckLeftVisor.fbx
+N	CarRailwayTruckRightVisor_Prefab	truckrightvisor_prefab	24	0.399 1.995 0.708 0 0 0 1 1 1 1	-	-	-
+N	CarRailwayTruckRightVisor_Prefab/CarTruckRightVisorHinge	truckrightvisor_prefab/truckrightvisorhinge	24	0.02694 0.01117 0.10041 0 0 0 1 1 1 1	-	-	-
+N	CarRailwayTruckRightVisor_Prefab/CarTruckRightVisorHinge/OBJ_CarTruckRightVisor	truckrightvisor_prefab/truckrightvisorhinge/obj_truckrightvisor	24	-0.03294 -0.00447 -0.08391 0 0 0 1 1 1 1	CarRailwayTruckRightVisorMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckRightVisor.fbx	!OBJ_RailwayTruck_A01.mat	CarRailwayTruckRightVisorMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckRightVisor.fbx
+N	CarRailwayTruckHoodDoor_WithSnow_Prefab	truckhooddoor_prefab	19	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	CarRailwayTruckHoodDoor_WithSnow_Prefab/CarTruckHoodHinge	truckhooddoor_prefab/truckhoodhinge	19	0.0005 1.4402 1.419 0 0 0 1 1 1 1	-	-	-
+N	CarRailwayTruckHoodDoor_WithSnow_Prefab/CarTruckHoodHinge/OBJ_SnowCarTruckHood_Prefab	truckhooddoor_prefab/truckhoodhinge/obj_snowtruckhood_prefab	19	-0.0003 -0.071 0.59999 -0 -0 -0 1 0.95 0.95 0.95	-	-	-
+N	CarRailwayTruckHoodDoor_WithSnow_Prefab/CarTruckHoodHinge/OBJ_SnowCarTruckHood_Prefab/Obj_SnowCarTruckHood_LOD0	truckhooddoor_prefab/truckhoodhinge/obj_snowtruckhood_prefab/obj_snowtruckhood_lod0	19	-0 0.04238 0.05077 0 -0 -0 1 1 1 1	Obj_SnowCarTruckHood_LOD0@~OBJ_CarTruck/OBJ_SnowCarTruckHood.fbx	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	Obj_SnowCarTruckHood_LOD0@~OBJ_CarTruck/OBJ_SnowCarTruckHood.fbx
+N	CarRailwayTruckHoodDoor_WithSnow_Prefab/CarTruckHoodHinge/OBJ_CarTruckHood	truckhooddoor_prefab/truckhoodhinge/obj_truckhood	19	0.01 -0.08397 0.632 0 0 0 1 1 1 1	CarRailwayTruckHoodMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckHood.fbx	!OBJ_RailwayTruck_A01.mat	CarRailwayTruckHoodMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckHood.fbx
+N	CarRailwayTruckGloveBox_Prefab	truckglovebox_prefab	18	0.5077 1.4049 1.1157 0.00142 0.04616 0.03072 -0.99846 1 1 1	-	-	-
+N	CarRailwayTruckGloveBox_Prefab/CarTruckGloveBoxLidHinge	truckglovebox_prefab/truckgloveboxlidhinge	18	0 -0.0524 -0.041 -0.00389 0.99999 -0 -0 1 1 1	-	-	-
+N	CarRailwayTruckGloveBox_Prefab/CarTruckGloveBoxLidHinge/OBJ_CarTruckGloveBoxLid	truckglovebox_prefab/truckgloveboxlidhinge/obj_truckgloveboxlid	18	-0.0311 0.05468 -0.02157 -0.02684 -0.99857 0.0016 0.04615 1 1.0477 1	CarSedanGloveBoxLidMesh@~OBJ_CarSedan/OBJ_CarSedanGloveBoxLid.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	CarRailwayTruckFuelCover_Prefab	truckfuelcover_prefab	24	0.984 1.3508 -0.143 0.00409 -0.02611 -0.0763 -0.99673 1 1 1	-	-	-
+N	CarRailwayTruckFuelCover_Prefab/CarTruckFuelCoverHinge	truckfuelcover_prefab/truckfuelcoverhinge	24	-0.0296 0.0552 -0.0039 0.00409 -0.02611 -0.0763 0.99673 1 1 1	-	-	-
+N	CarRailwayTruckFuelCover_Prefab/CarTruckFuelCoverHinge/OBJ_CarTruckFuelCover	truckfuelcover_prefab/truckfuelcoverhinge/obj_truckfuelcover	24	0.01592 -0.05191 -0.00544 0 0 0 1 1 1 1	CarRailwayTruckFuelCoverMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckFuelCover.fbx	!OBJ_RailwayTruck_A01.mat	CarRailwayTruckFuelCoverMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckFuelCover.fbx
+N	OBJ_CarTruck_BlackrockBase_Prefab	obj_truckbase_prefab	9	0 0 0 0 -0 -0 1 1 1 1	-	-	-
+N	OBJ_CarTruck_BlackrockBase_Prefab/OBJ_CarTruck_BlackrockBase_Prefab	obj_truckbase_prefab/obj_truckbase_prefab	9	0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruck_BlackrockBase@~OBJ_CarTruck_Blackrock/OBJ_CarTruck_BlackrockBase.fbx	!OBJ_CarTruck_Blackrock_A01.mat|!OBJ_CarTruckWheels_A01.mat	OBJ_CarTruck_BlackrockBase@~OBJ_CarTruck_Blackrock/OBJ_CarTruck_BlackrockBase.fbx
+N	OBJ_CarRailwayTruckFrontGlass_Prefab	obj_truckfrontglass_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	OBJ_CarRailwayTruckFrontGlass_Prefab/OBJ_CarRailwayTruckFrontGlass_LOD0	obj_truckfrontglass_prefab/obj_truckfrontglass_lod0	0	0 0 0 -0 -0 -0 1 1 1 1	CarTruckFrontGlassMesh@~OBJ_CarTruck/OBJ_CarTruckFrontGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckFrontGlassMesh@~OBJ_CarTruck/OBJ_CarTruckFrontGlass.fbx
+N	OBJ_CarRailwayTruckRearGlass_Prefab	obj_truckrearglass_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	OBJ_CarRailwayTruckRearGlass_Prefab/OBJ_CarRailwayTruckRearGlass_LOD0	obj_truckrearglass_prefab/obj_truckrearglass_lod0	0	0 0 0 -0 -0 -0 1 1 1 1	CarTruckRearGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRearGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckRearGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRearGlass.fbx
+N	CarRailwayTruckRadio_Prefab	truckradio_prefab	19	0.012 1.313 1.068 0 0 0 1 0.30392 0.12292 0.13763	-	-	-
+N	TRN_CarRailwayTruckSnow_Prefab	obj_trucksnow_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	TRN_CarRailwayTruckSnow_Prefab/TRN_CarRailwayTruckSnow_LOD0	obj_trucksnow_prefab/obj_trucksnow_lod0	0	0 0 0 -0 -0 -0 1 1 1 1	TRN_CarRailwayTruckSnow@~OBJ_CarRailwayTruck/TRN_CarRailwayTruckSnow.fbx	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	TRN_CarRailwayTruckSnow@~OBJ_CarRailwayTruck/TRN_CarRailwayTruckSnow.fbx
+N	OBJ_CarTruck_BlackrockTopSnow_Prefab	obj_trucktopsnow_prefab	9	0 0 0 0 -0 -0 1 1 1 1	-	-	-
+N	OBJ_CarTruck_BlackrockTopSnow_Prefab/OBJ_CarTruck_BlackrockTopSnow_Prefab	obj_trucktopsnow_prefab/obj_trucktopsnow_prefab	9	0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruck_BlackrockTopSnow@~OBJ_CarTruck_Blackrock/OBJ_CarTruck_BlackrockTopSnow.fbx	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	OBJ_CarTruck_BlackrockTopSnow@~OBJ_CarTruck_Blackrock/OBJ_CarTruck_BlackrockTopSnow.fbx
+N	Blackrock_CarTruckRightFrontDoor_Prefab	truckrightfrontdoor_prefab	19	0 0 0 -0 -0 -0 1 1 1 1	-	-	-
+N	Blackrock_CarTruckRightFrontDoor_Prefab/ExitPointRightFront	truckrightfrontdoor_prefab/exitpointrightfront	0	1.783 0.81 0.501 0 0 0 1 1 1 1	-	-	-
+N	Blackrock_CarTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge	truckrightfrontdoor_prefab/truckrightfrontdoorhinge	19	1.013 1.065 1.2446 0 0 0 1 1 1 1	-	-	-
+N	Blackrock_CarTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge/Obj_CarTruckRightDoorMesh_B	truckrightfrontdoor_prefab/truckrightfrontdoorhinge/obj_truckrightdoormesh_b	19	-0.005 0.124 0.003 -0 -0 -0 1 1 1 1	-	-	CarTruckRightDoorMesh_B_LOD2@~OBJ_CarTruck/Obj_CarTruckRightDoorMesh_B.fbx
+N	Blackrock_CarTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge/Obj_CarTruckRightDoorMesh_B/CarTruckRightDoorMesh_B_LOD0	truckrightfrontdoor_prefab/truckrightfrontdoorhinge/obj_truckrightdoormesh_b/truckrightdoormesh_b_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	-	-	-
+N	Blackrock_CarTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge/OBJ_CarTruckRightDoorGlass	truckrightfrontdoor_prefab/truckrightfrontdoorhinge/obj_truckrightdoorglass	19	-0.005 0.122 0.01142 -0 -0 -0 1 1 1.0001 1.0127	CarTruckRightDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRightDoorGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckRightDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRightDoorGlass.fbx
+N	Blackrock_CarTruckRightFrontDoor_Prefab/FrontRightCameraDummy	truckrightfrontdoor_prefab/frontrightcameradummy	0	0.445 1.648 0.284 0 0 0 1 1 1 1	-	-	-
+N	Blackrock_CarTruckRightFrontDoor_Prefab/ItemDropArea	truckrightfrontdoor_prefab/itemdroparea	2	0.47696 0.85796 0.888 0 0 0 1 0.67084 0.39907 0.88	-	-	-
+N	Blackrock_CarTruckRightFrontDoor_Prefab/OBJ_Blackrock_TruckdoorRight	truckrightfrontdoor_prefab/obj_truckdoorright	9	1.011 1.189 1.251 0 0 0 1 1 1 1	-	-	-
+N	Blackrock_CarTruckRightFrontDoor_Prefab/OBJ_Blackrock_TruckdoorRight/OBJ_Blackrock_TruckDoorRightEXT_LOD0	truckrightfrontdoor_prefab/obj_truckdoorright/obj_truckdoorrightext_lod0	9	-0 0 0 0 -0 -0 1 1 1 1	OBJ_Blackrock_TruckDoorRightEXT_LOD0@~OBJ_CarTruck_Blackrock/OBJ_Blackrock_TruckdoorRight.fbx	!OBJ_CarTruck_Blackrock_A01.mat	-
+N	Blackrock_CarTruckRightFrontDoor_Prefab/OBJ_Blackrock_TruckdoorRight/Obj_CarTrucktDoorRightINT_LOD0	truckrightfrontdoor_prefab/obj_truckdoorright/obj_trucktdoorrightint_lod0	9	-0 0 0 0 -0 -0 1 1 1 1	Obj_CarTrucktDoorRightINT_LOD0@~OBJ_CarTruck_Blackrock/OBJ_Blackrock_TruckdoorRight.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	BlackrockCarTruckLeftFrontDoor_Prefab	truckleftfrontdoor_prefab	19	0 0 0 -0 -0 -0 1 1 1 1	-	-	-
+N	BlackrockCarTruckLeftFrontDoor_Prefab/ExitPointLeftFront	truckleftfrontdoor_prefab/exitpointleftfront	19	-1.81913 0.81144 0.63751 0 0 0 1 1 1 1	-	-	-
+N	BlackrockCarTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge	truckleftfrontdoor_prefab/truckleftfrontdoorhinge	19	-0.997 1.014 1.246 0 0 0 1 1 1 1	-	-	-
+N	BlackrockCarTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge/Obj_CarTruckLeftDoorMesh_B	truckleftfrontdoor_prefab/truckleftfrontdoorhinge/obj_truckleftdoormesh_b	19	0.0028 0.175 0.003 -0 -0 -0 1 1 1 1	-	-	Obj_CarTruckLeftDoorMesh_B_LOD2@~OBJ_CarTruck/Obj_CarTruckLeftDoorMesh_B.fbx
+N	BlackrockCarTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge/Obj_CarTruckLeftDoorMesh_B/Obj_CarTruckLeftDoorMesh_B_LOD0	truckleftfrontdoor_prefab/truckleftfrontdoorhinge/obj_truckleftdoormesh_b/obj_truckleftdoormesh_b_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	-	-	-
+N	BlackrockCarTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge/OBJ_CarTruckLeftDoorGlass	truckleftfrontdoor_prefab/truckleftfrontdoorhinge/obj_truckleftdoorglass	19	0.0028 0.16317 0.01 -0 -0 -0 1 1 1.014 1.0131	CarTruckLeftDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckLeftDoorGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckLeftDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckLeftDoorGlass.fbx
+N	BlackrockCarTruckLeftFrontDoor_Prefab/FrontLeftCameraDummy	truckleftfrontdoor_prefab/frontleftcameradummy	0	-0.429 1.648 0.277 0 0 0 1 1 1 1	-	-	-
+N	BlackrockCarTruckLeftFrontDoor_Prefab/ItemDropArea	truckleftfrontdoor_prefab/itemdroparea	2	-0.55667 0.89338 0.889 0 0 0 1 0.70389 0.47878 0.88	-	-	-
+N	BlackrockCarTruckLeftFrontDoor_Prefab/OBJ_Blackrock_TruckdoorLeft	truckleftfrontdoor_prefab/obj_truckdoorleft	9	-0.99424 1.189 1.249 0 0 0 1 1 1 1	-	-	-
+N	BlackrockCarTruckLeftFrontDoor_Prefab/OBJ_Blackrock_TruckdoorLeft/OBJ_Blackrock_TruckDoorLeftEXT_LOD0	truckleftfrontdoor_prefab/obj_truckdoorleft/obj_truckdoorleftext_lod0	9	-0 0 0 0 -0 -0 1 1 1 1	OBJ_Blackrock_TruckDoorLeftEXT_LOD0@~OBJ_CarTruck_Blackrock/OBJ_Blackrock_TruckdoorLeft.fbx	!OBJ_CarTruck_Blackrock_A01.mat	-
+N	BlackrockCarTruckLeftFrontDoor_Prefab/OBJ_Blackrock_TruckdoorLeft/Obj_CarTrucktDooreightINT_LOD0	truckleftfrontdoor_prefab/obj_truckdoorleft/obj_trucktdooreightint_lod0	9	-0 0 0 0 -0 -0 1 1 1 1	Obj_CarTrucktDooreightINT_LOD0@~OBJ_CarTruck_Blackrock/OBJ_Blackrock_TruckdoorLeft.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	OBJ_CarTruckInteriorDetail_Prefab	obj_truckinteriordetail_prefab	0	0 0 0 -0 -0 -0 1 1 1 1	-	-	-
+N	OBJ_CarTruckInteriorDetail_Prefab/OBJ_CarTruckInterior_A_Prefab	obj_truckinteriordetail_prefab/obj_truckinterior_a_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	_OBJ_TruckInterior_A_LOD2@~OBJ_CarTruck/OBJ_CarTruckInterior_A.fbx
+N	OBJ_CarTruckInteriorDetail_Prefab/OBJ_CarTruckInterior_A_Prefab/_OBJ_TruckInterior_A_LOD0	obj_truckinteriordetail_prefab/obj_truckinterior_a_prefab/_obj_truckinterior_a_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	_OBJ_TruckInterior_A_LOD0@~OBJ_CarTruck/OBJ_CarTruckInterior_A.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	OBJ_CarTruckEngine_Prefab	obj_truckengine_prefab	9	0 0 0 0 0 0 1 1 1 1	-	-	OBJ_TruckEngine_LOD2@~OBJ_CarTruck/OBJ_CarTruckEngine.fbx
+N	OBJ_CarTruckEngine_Prefab/OBJ_TruckEngine_LOD0	obj_truckengine_prefab/obj_truckengine_lod0	9	-0 0 0 0 -0 -0 1 1 1 1	OBJ_TruckEngine_LOD0@~OBJ_CarTruck/OBJ_CarTruckEngine.fbx	!OBJ_CarTruck_A01.mat	-
+V	RailwayTruck
+N					-	-	CarRailwayTruckBaseMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckBase.fbx
+N	AuroraField_trigger	aurorafield_trigger	0	0 0 0 0 0 -0 1 -0.04104 -0.04104 -0.04104	-	-	-
+N	AuroraElectrolizer_Interiorlight (2)	auroraelectrolizer_interiorlight	0	0 0.301 -0.309 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Interiorlight (2)/Light	auroraelectrolizer_interiorlight/light	0	0.005 1.645 0.337 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Left (2)	auroraelectrolizer_headlight_left	0	0 0.198 -0.116 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Left (2)/Light	auroraelectrolizer_headlight_left/light	0	-0.789 0.921 2.904 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Left (2)/Lightshaft	auroraelectrolizer_headlight_left/lightshaft	0	-0.789 0.921 2.90399 0.08716 0 0 0.99619 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Right (2)	auroraelectrolizer_taillight_right	0	0 -0.174 -0.397 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Right (2)/Light	auroraelectrolizer_taillight_right/light	0	0.858 1.4 -2.584 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Left (2)	auroraelectrolizer_taillight_left	0	0 -0.174 -0.397 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Left (2)/Light	auroraelectrolizer_taillight_left/light	0	-0.858 1.4 -2.584 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Right (2)	auroraelectrolizer_headlight_right	0	0 0.198 -0.116 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Right (2)/Light	auroraelectrolizer_headlight_right/light	0	0.809 0.921 2.904 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Right (2)/Lightshaft	auroraelectrolizer_headlight_right/lightshaft	0	0.809 0.921 2.904 0.08716 0 0 0.99619 1 1 1	-	-	-
+N	ParticleKiller	particlekiller	13	0 1.29 0.479 0 0 0 1 0.93431 0.91521 0.49355	-	-	-
+N	VehicleBed	vehiclebed	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	SpawnPrefab_TruckLoot	spawnprefab_truckloot	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	CarRailwayTruckLeftVisor_Prefab	truckleftvisor_prefab	24	-0.401 1.995 0.708 0 0 0 1 1 1 1	-	-	-
+N	CarRailwayTruckLeftVisor_Prefab/CarTruckLeftVisorHinge	truckleftvisor_prefab/truckleftvisorhinge	24	-0.01699 0.01117 0.10041 0 0 0 1 1 1 1	-	-	-
+N	CarRailwayTruckLeftVisor_Prefab/CarTruckLeftVisorHinge/OBJ_CarTruckLeftVisor	truckleftvisor_prefab/truckleftvisorhinge/obj_truckleftvisor	24	0.06399 -0.00447 -0.08391 0 0 0 1 1 1 1	CarRailwayTruckLeftVisorMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckLeftVisor.fbx	!OBJ_RailwayTruck_A01.mat	CarRailwayTruckLeftVisorMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckLeftVisor.fbx
+N	CarRailwayTruckRightVisor_Prefab	truckrightvisor_prefab	24	0.399 1.995 0.708 0 0 0 1 1 1 1	-	-	-
+N	CarRailwayTruckRightVisor_Prefab/CarTruckRightVisorHinge	truckrightvisor_prefab/truckrightvisorhinge	24	0.02694 0.01117 0.10041 0 0 0 1 1 1 1	-	-	-
+N	CarRailwayTruckRightVisor_Prefab/CarTruckRightVisorHinge/OBJ_CarTruckRightVisor	truckrightvisor_prefab/truckrightvisorhinge/obj_truckrightvisor	24	-0.03294 -0.00447 -0.08391 0 0 0 1 1 1 1	CarRailwayTruckRightVisorMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckRightVisor.fbx	!OBJ_RailwayTruck_A01.mat	CarRailwayTruckRightVisorMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckRightVisor.fbx
+N	CarRailwayTruckHoodDoor_WithSnow_Prefab	truckhooddoor_prefab	19	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	CarRailwayTruckHoodDoor_WithSnow_Prefab/CarTruckHoodHinge	truckhooddoor_prefab/truckhoodhinge	19	0.0005 1.4402 1.419 0 0 0 1 1 1 1	-	-	-
+N	CarRailwayTruckHoodDoor_WithSnow_Prefab/CarTruckHoodHinge/OBJ_SnowCarTruckHood_Prefab	truckhooddoor_prefab/truckhoodhinge/obj_snowtruckhood_prefab	19	-0.0003 -0.071 0.59999 -0 -0 -0 1 0.95 0.95 0.95	-	-	-
+N	CarRailwayTruckHoodDoor_WithSnow_Prefab/CarTruckHoodHinge/OBJ_SnowCarTruckHood_Prefab/Obj_SnowCarTruckHood_LOD0	truckhooddoor_prefab/truckhoodhinge/obj_snowtruckhood_prefab/obj_snowtruckhood_lod0	19	-0 0.04238 0.05077 0 -0 -0 1 1 1 1	Obj_SnowCarTruckHood_LOD0@~OBJ_CarTruck/OBJ_SnowCarTruckHood.fbx	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	Obj_SnowCarTruckHood_LOD0@~OBJ_CarTruck/OBJ_SnowCarTruckHood.fbx
+N	CarRailwayTruckHoodDoor_WithSnow_Prefab/CarTruckHoodHinge/OBJ_CarTruckHood	truckhooddoor_prefab/truckhoodhinge/obj_truckhood	19	0.01 -0.08397 0.632 0 0 0 1 1 1 1	CarRailwayTruckHoodMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckHood.fbx	!OBJ_RailwayTruck_A01.mat	CarRailwayTruckHoodMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckHood.fbx
+N	CarRailwayTruckGloveBox_Prefab	truckglovebox_prefab	18	0.5077 1.4049 1.1157 0.00142 0.04616 0.03072 -0.99846 1 1 1	-	-	-
+N	CarRailwayTruckGloveBox_Prefab/CarTruckGloveBoxLidHinge	truckglovebox_prefab/truckgloveboxlidhinge	18	0 -0.0524 -0.041 -0.00389 0.99999 -0 -0 1 1 1	-	-	-
+N	CarRailwayTruckGloveBox_Prefab/CarTruckGloveBoxLidHinge/OBJ_CarTruckGloveBoxLid	truckglovebox_prefab/truckgloveboxlidhinge/obj_truckgloveboxlid	18	-0.0311 0.05468 -0.02157 -0.02684 -0.99857 0.0016 0.04615 1 1.0477 1	CarSedanGloveBoxLidMesh@~OBJ_CarSedan/OBJ_CarSedanGloveBoxLid.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	CarRailwayTruckFuelCover_Prefab	truckfuelcover_prefab	24	0.984 1.3508 -0.143 0.00409 -0.02611 -0.0763 -0.99673 1 1 1	-	-	-
+N	CarRailwayTruckFuelCover_Prefab/CarTruckFuelCoverHinge	truckfuelcover_prefab/truckfuelcoverhinge	24	-0.0296 0.0552 -0.0039 0.00409 -0.02611 -0.0763 0.99673 1 1 1	-	-	-
+N	CarRailwayTruckFuelCover_Prefab/CarTruckFuelCoverHinge/OBJ_CarTruckFuelCover	truckfuelcover_prefab/truckfuelcoverhinge/obj_truckfuelcover	24	0.01592 -0.05191 -0.00544 0 0 0 1 1 1 1	CarRailwayTruckFuelCoverMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckFuelCover.fbx	!OBJ_RailwayTruck_A01.mat	CarRailwayTruckFuelCoverMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckFuelCover.fbx
+N	OBJ_CarRailwayTruckBase_Prefab	obj_truckbase_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	OBJ_CarRailwayTruckBase_Prefab/OBJ_CarRailwayTruckBase_LOD0	obj_truckbase_prefab/obj_truckbase_lod0	0	0 0 0 -0 -0 -0 1 1 1 1	CarRailwayTruckBaseMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckBase.fbx	!OBJ_RailwayTruck_A01.mat|!OBJ_CarTruckWheels_A01.mat	CarRailwayTruckBaseMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckBase.fbx
+N	OBJ_CarRailwayTruckFrontGlass_Prefab	obj_truckfrontglass_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	OBJ_CarRailwayTruckFrontGlass_Prefab/OBJ_CarRailwayTruckFrontGlass_LOD0	obj_truckfrontglass_prefab/obj_truckfrontglass_lod0	0	0 0 0 -0 -0 -0 1 1 1 1	CarTruckFrontGlassMesh@~OBJ_CarTruck/OBJ_CarTruckFrontGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckFrontGlassMesh@~OBJ_CarTruck/OBJ_CarTruckFrontGlass.fbx
+N	OBJ_CarRailwayTruckRearGlass_Prefab	obj_truckrearglass_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	OBJ_CarRailwayTruckRearGlass_Prefab/OBJ_CarRailwayTruckRearGlass_LOD0	obj_truckrearglass_prefab/obj_truckrearglass_lod0	0	0 0 0 -0 -0 -0 1 1 1 1	CarTruckRearGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRearGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckRearGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRearGlass.fbx
+N	CarRailwayTruckRadio_Prefab	truckradio_prefab	19	0.012 1.313 1.068 0 0 0 1 0.30392 0.12292 0.13763	-	-	-
+N	TRN_CarRailwayTruckSnow_Prefab	obj_trucksnow_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	TRN_CarRailwayTruckSnow_Prefab/TRN_CarRailwayTruckSnow_LOD0	obj_trucksnow_prefab/obj_trucksnow_lod0	0	0 0 0 -0 -0 -0 1 1 1 1	TRN_CarRailwayTruckSnow@~OBJ_CarRailwayTruck/TRN_CarRailwayTruckSnow.fbx	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	TRN_CarRailwayTruckSnow@~OBJ_CarRailwayTruck/TRN_CarRailwayTruckSnow.fbx
+N	TRN_CarRailwayTruckSnow_Top_Prefab	obj_trucktopsnow_prefab	9	-0.00283 -0.0261 0.00589 0 0 0 1 1.48017 1.48017 1.48017	-	-	-
+N	TRN_CarRailwayTruckSnow_Top_Prefab/Obj_SnowCarRailTruckTop_LOD0	obj_trucktopsnow_prefab/obj_snowtrucktop_lod0	9	-0.02561 1.54109 0.17155 0 -0 -0 1 1 1 1	Obj_SnowCarRailTruckTop_LOD0@~OBJ_CarRailwayTruck/TRN_CarRailwayTruckSnow_Top.fbx	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	-
+N	OBJ_CarTruckInteriorDetail_Prefab	obj_truckinteriordetail_prefab	0	0 0 0 -0 -0 -0 1 1 1 1	-	-	-
+N	OBJ_CarTruckInteriorDetail_Prefab/OBJ_CarTruckInterior_A_Prefab	obj_truckinteriordetail_prefab/obj_truckinterior_a_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	_OBJ_TruckInterior_A_LOD2@~OBJ_CarTruck/OBJ_CarTruckInterior_A.fbx
+N	OBJ_CarTruckInteriorDetail_Prefab/OBJ_CarTruckInterior_A_Prefab/_OBJ_TruckInterior_A_LOD0	obj_truckinteriordetail_prefab/obj_truckinterior_a_prefab/_obj_truckinterior_a_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	_OBJ_TruckInterior_A_LOD0@~OBJ_CarTruck/OBJ_CarTruckInterior_A.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	RailTruckRightFrontDoor_Prefab	truckrightfrontdoor_prefab	19	0 0 0 -0 -0 -0 1 1 1 1	-	-	-
+N	RailTruckRightFrontDoor_Prefab/ExitPointRightFront	truckrightfrontdoor_prefab/exitpointrightfront	0	1.783 0.81 0.501 0 0 0 1 1 1 1	-	-	-
+N	RailTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge	truckrightfrontdoor_prefab/truckrightfrontdoorhinge	19	1.013 1.065 1.2446 0 0 0 1 1 1 1	-	-	-
+N	RailTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge/Obj_CarTruckRightDoorMesh_B	truckrightfrontdoor_prefab/truckrightfrontdoorhinge/obj_truckrightdoormesh_b	19	-0.005 0.124 0.003 -0 -0 -0 1 1 1 1	-	-	CarTruckRightDoorMesh_B_LOD2@~OBJ_CarTruck/Obj_CarTruckRightDoorMesh_B.fbx
+N	RailTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge/Obj_CarTruckRightDoorMesh_B/CarTruckRightDoorMesh_B_LOD0	truckrightfrontdoor_prefab/truckrightfrontdoorhinge/obj_truckrightdoormesh_b/truckrightdoormesh_b_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	-	-	-
+N	RailTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge/OBJ_CarTruckRightDoorGlass	truckrightfrontdoor_prefab/truckrightfrontdoorhinge/obj_truckrightdoorglass	19	-0.005 0.113 0.01252 -0 -0 -0 1 1 1.01211 1.0145	CarTruckRightDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRightDoorGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckRightDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRightDoorGlass.fbx
+N	RailTruckRightFrontDoor_Prefab/FrontRightCameraDummy	truckrightfrontdoor_prefab/frontrightcameradummy	0	0.445 1.648 0.284 0 0 0 1 1 1 1	-	-	-
+N	RailTruckRightFrontDoor_Prefab/ItemDropArea	truckrightfrontdoor_prefab/itemdroparea	2	0.47696 0.85796 0.888 0 0 0 1 0.67084 0.39907 0.88	-	-	-
+N	RailTruckRightFrontDoor_Prefab/OBJ_CarTruckDoor	truckrightfrontdoor_prefab/obj_truckdoor	0	0.99663 1.189 1.2562 0 0 0 1 -1 1 1	-	-	-
+N	RailTruckRightFrontDoor_Prefab/OBJ_CarTruckDoor/OBJ_CarTruckDoorEXT_LOD0	truckrightfrontdoor_prefab/obj_truckdoor/obj_truckdoorext_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruckDoorEXT_LOD0@~OBJ_CarTruck/OBJ_CarTruckDoor.fbx	!OBJ_RailwayTruck_A01.mat	-
+N	RailTruckRightFrontDoor_Prefab/OBJ_CarTruckDoor/Obj_CarTrucktDoorINT_LOD0	truckrightfrontdoor_prefab/obj_truckdoor/obj_trucktdoorint_lod0	0	0.14355 0.22655 -1.22507 0 -0 -0 1 1 1 1	Obj_CarTrucktDoorINT_LOD0@~OBJ_CarTruck/OBJ_CarTruckDoor.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	RailTruckLeftFrontDoor_Prefab	truckleftfrontdoor_prefab	19	0 0 0 -0 -0 -0 1 1 1 1	-	-	-
+N	RailTruckLeftFrontDoor_Prefab/ExitPointLeftFront	truckleftfrontdoor_prefab/exitpointleftfront	19	-1.81913 0.81144 0.63751 0 0 0 1 1 1 1	-	-	-
+N	RailTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge	truckleftfrontdoor_prefab/truckleftfrontdoorhinge	19	-0.997 1.014 1.246 0 0 0 1 1 1 1	-	-	-
+N	RailTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge/Obj_CarTruckLeftDoorMesh_B	truckleftfrontdoor_prefab/truckleftfrontdoorhinge/obj_truckleftdoormesh_b	19	0.0028 0.175 0.003 -0 -0 -0 1 1 1 1	-	-	Obj_CarTruckLeftDoorMesh_B_LOD2@~OBJ_CarTruck/Obj_CarTruckLeftDoorMesh_B.fbx
+N	RailTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge/Obj_CarTruckLeftDoorMesh_B/Obj_CarTruckLeftDoorMesh_B_LOD0	truckleftfrontdoor_prefab/truckleftfrontdoorhinge/obj_truckleftdoormesh_b/obj_truckleftdoormesh_b_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	-	-	-
+N	RailTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge/OBJ_CarTruckLeftDoorGlass	truckleftfrontdoor_prefab/truckleftfrontdoorhinge/obj_truckleftdoorglass	19	0.0028 0.167 0.008 -0 -0 -0 1 1 1.0129 1.0129	CarTruckLeftDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckLeftDoorGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckLeftDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckLeftDoorGlass.fbx
+N	RailTruckLeftFrontDoor_Prefab/FrontLeftCameraDummy	truckleftfrontdoor_prefab/frontleftcameradummy	0	-0.429 1.648 0.277 0 0 0 1 1 1 1	-	-	-
+N	RailTruckLeftFrontDoor_Prefab/ItemDropArea	truckleftfrontdoor_prefab/itemdroparea	2	-0.55667 0.89338 0.889 0 0 0 1 0.70389 0.47878 0.88	-	-	-
+N	RailTruckLeftFrontDoor_Prefab/OBJ_RailTruckDoor_Left	truckleftfrontdoor_prefab/obj_truckdoor_left	0	-0.99424 1.189 1.249 0 0 0 1 1 1 1	-	-	-
+N	RailTruckLeftFrontDoor_Prefab/OBJ_RailTruckDoor_Left/OBJ_CarTruckDoorLeftEXT_LOD0	truckleftfrontdoor_prefab/obj_truckdoor_left/obj_truckdoorleftext_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruckDoorLeftEXT_LOD0@~OBJ_RailTruck/OBJ_RailTruckDoor_Left.fbx	!OBJ_RailwayTruck_A01.mat	-
+N	RailTruckLeftFrontDoor_Prefab/OBJ_RailTruckDoor_Left/Obj_CarTrucktDoorINT_LOD0	truckleftfrontdoor_prefab/obj_truckdoor_left/obj_trucktdoorint_lod0	0	0.14355 0.22655 -1.22507 0 -0 -0 1 1 1 1	Obj_CarTrucktDoorINT_LOD0@~OBJ_RailTruck/OBJ_RailTruckDoor_Left.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	OBJ_CarTruckEngine_Prefab	obj_truckengine_prefab	9	0 0 0 -0 -0 -0 1 1 1 1	-	-	OBJ_TruckEngine_LOD2@~OBJ_CarTruck/OBJ_CarTruckEngine.fbx
+N	OBJ_CarTruckEngine_Prefab/OBJ_TruckEngine_LOD0	obj_truckengine_prefab/obj_truckengine_lod0	9	-0 0 0 0 -0 -0 1 1 1 1	OBJ_TruckEngine_LOD0@~OBJ_CarTruck/OBJ_CarTruckEngine.fbx	!OBJ_CarTruck_A01.mat	-
+V	CarTruck
+N					-	-	-
+N	ParticleKiller	particlekiller	13	0 1.29 0.479 0 0 0 1 0.93431 0.91521 0.49355	-	-	-
+N	VehicleBed	vehiclebed	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	SpawnPrefab_TruckLoot	spawnprefab_truckloot	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	Reverb	reverb	31	0 0 0 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraField_trigger	aurorafield_trigger	0	0 0 0 -0 0 -0 1 -0.04104 -0.04104 -0.04104	-	-	-
+N	AuroraElectrolizer_Interiorlight (2)	auroraelectrolizer_interiorlight	0	0 0.301 -0.309 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Interiorlight (2)/Light	auroraelectrolizer_interiorlight/light	0	0.005 1.645 0.337 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Left (2)	auroraelectrolizer_headlight_left	0	0 0.198 -0.116 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Left (2)/Light	auroraelectrolizer_headlight_left/light	0	-0.789 0.921 2.904 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Left (2)/Lightshaft	auroraelectrolizer_headlight_left/lightshaft	0	-0.789 0.921 2.90399 0.08716 0 0 0.99619 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Right (2)	auroraelectrolizer_taillight_right	0	0 -0.174 -0.397 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Right (2)/Light	auroraelectrolizer_taillight_right/light	0	0.673 0.903 -2.584 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Left (2)	auroraelectrolizer_taillight_left	0	0 -0.174 -0.397 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Left (2)/Light	auroraelectrolizer_taillight_left/light	0	-0.662 0.903 -2.584 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Right (2)	auroraelectrolizer_headlight_right	0	0 0.198 -0.116 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Right (2)/Light	auroraelectrolizer_headlight_right/light	0	0.809 0.921 2.904 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Right (2)/Lightshaft	auroraelectrolizer_headlight_right/lightshaft	0	0.809 0.921 2.904 0.08716 0 0 0.99619 1 1 1	-	-	-
+N	CarTruckLeftVisor_Prefab	truckleftvisor_prefab	24	-0.401 1.995 0.708 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftVisor_Prefab/CarTruckLeftVisorHinge	truckleftvisor_prefab/truckleftvisorhinge	24	-0.01699 0.01117 0.10041 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftVisor_Prefab/CarTruckLeftVisorHinge/OBJ_CarTruckLeftVisor	truckleftvisor_prefab/truckleftvisorhinge/obj_truckleftvisor	24	0.06399 -0.00447 -0.08391 0 0 0 1 1 1 1	CarTruckLeftVisorMesh@~OBJ_CarTruck/OBJ_CarTruckLeftVisor.fbx	!OBJ_CarTruck_A01.mat	CarTruckLeftVisorMesh@~OBJ_CarTruck/OBJ_CarTruckLeftVisor.fbx
+N	CarTruckRightVisor_Prefab	truckrightvisor_prefab	24	0.399 1.995 0.708 0 0 0 1 1 1 1	-	-	-
+N	CarTruckRightVisor_Prefab/CarTruckRightVisorHinge	truckrightvisor_prefab/truckrightvisorhinge	24	0.02694 0.01117 0.10041 0 0 0 1 1 1 1	-	-	-
+N	CarTruckRightVisor_Prefab/CarTruckRightVisorHinge/OBJ_CarTruckRightVisor	truckrightvisor_prefab/truckrightvisorhinge/obj_truckrightvisor	24	-0.03294 -0.00447 -0.08391 0 0 0 1 1 1 1	CarTruckRightVisorMesh@~OBJ_CarTruck/OBJ_CarTruckRightVisor.fbx	!OBJ_CarTruck_A01.mat	CarTruckRightVisorMesh@~OBJ_CarTruck/OBJ_CarTruckRightVisor.fbx
+N	CarTruckLeftFrontDoor_Prefab	truckleftfrontdoor_prefab	19	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/ExitPointLeftFront	truckleftfrontdoor_prefab/exitpointleftfront	19	-1.81913 0.81144 0.63751 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge	truckleftfrontdoor_prefab/truckleftfrontdoorhinge	19	-0.997 1.014 1.246 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge/Obj_CarTruckLeftDoorMesh_B	truckleftfrontdoor_prefab/truckleftfrontdoorhinge/obj_truckleftdoormesh_b	19	0.0028 0.175 0.003 -0 -0 -0 1 1 1 1	-	-	Obj_CarTruckLeftDoorMesh_B_LOD2@~OBJ_CarTruck/Obj_CarTruckLeftDoorMesh_B.fbx
+N	CarTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge/Obj_CarTruckLeftDoorMesh_B/Obj_CarTruckLeftDoorMesh_B_LOD0	truckleftfrontdoor_prefab/truckleftfrontdoorhinge/obj_truckleftdoormesh_b/obj_truckleftdoormesh_b_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge/OBJ_CarTruckLeftDoorGlass	truckleftfrontdoor_prefab/truckleftfrontdoorhinge/obj_truckleftdoorglass	19	0.0028 0.17 0.009 -0 -0 -0 1 1 1 1.0148	CarTruckLeftDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckLeftDoorGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckLeftDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckLeftDoorGlass.fbx
+N	CarTruckLeftFrontDoor_Prefab/FrontLeftCameraDummy	truckleftfrontdoor_prefab/frontleftcameradummy	0	-0.429 1.648 0.277 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/ItemDropArea	truckleftfrontdoor_prefab/itemdroparea	2	-0.55667 0.89338 0.889 0 0 0 1 0.70389 0.47878 0.88	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/OBJ_CarTruckDoor	truckleftfrontdoor_prefab/obj_truckdoor	0	-0.99424 1.189 1.249 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/OBJ_CarTruckDoor/OBJ_CarTruckDoorEXT_LOD0	truckleftfrontdoor_prefab/obj_truckdoor/obj_truckdoorext_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruckDoorEXT_LOD0@~OBJ_CarTruck/OBJ_CarTruckDoor.fbx	!OBJ_CarTruck_A01.mat	-
+N	CarTruckLeftFrontDoor_Prefab/OBJ_CarTruckDoor/Obj_CarTrucktDoorINT_LOD0	truckleftfrontdoor_prefab/obj_truckdoor/obj_trucktdoorint_lod0	0	0.14355 0.22655 -1.22507 0 -0 -0 1 1 1 1	Obj_CarTrucktDoorINT_LOD0@~OBJ_CarTruck/OBJ_CarTruckDoor.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	CarTruckHoodDoorAndSnow_Prefab	truckhooddoor_prefab	19	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	CarTruckHoodDoorAndSnow_Prefab/CarTruckHoodHinge	truckhooddoor_prefab/truckhoodhinge	19	0.0005 1.4402 1.419 0 0 0 1 1 1 1	-	-	-
+N	CarTruckHoodDoorAndSnow_Prefab/CarTruckHoodHinge/OBJ_SnowCarTruckHood_Prefab	truckhooddoor_prefab/truckhoodhinge/obj_snowtruckhood_prefab	19	0.026 -0.087 0.62809 -0 -0 -0 1 0.96162 0.96162 0.96162	-	-	-
+N	CarTruckHoodDoorAndSnow_Prefab/CarTruckHoodHinge/OBJ_SnowCarTruckHood_Prefab/Obj_SnowCarTruckHood_LOD0	truckhooddoor_prefab/truckhoodhinge/obj_snowtruckhood_prefab/obj_snowtruckhood_lod0	19	-0.00007 0.06993 0.04876 0 -0 -0 1 1 1 1	Obj_SnowCarTruckHood_LOD0@~OBJ_CarTruck/OBJ_SnowCarTruckHood.fbx	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	Obj_SnowCarTruckHood_LOD0@~OBJ_CarTruck/OBJ_SnowCarTruckHood.fbx
+N	CarTruckHoodDoorAndSnow_Prefab/CarTruckHoodHinge/OBJ_CarTruckHood_A	truckhooddoor_prefab/truckhoodhinge/obj_truckhood_a	19	0.01 -0.08397 0.632 -0 -0 -0 1 1 1 1	-	-	OBJ_CarTruckHood_LOD2@~OBJ_CarTruck/OBJ_CarTruckHood_A.fbx
+N	CarTruckHoodDoorAndSnow_Prefab/CarTruckHoodHinge/OBJ_CarTruckHood_A/OBJ_CarTruckHood_LOD0	truckhooddoor_prefab/truckhoodhinge/obj_truckhood_a/obj_truckhood_lod0	19	-0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruckHood_LOD0@~OBJ_CarTruck/OBJ_CarTruckHood_A.fbx	!OBJ_CarTruck_B.mat	-
+N	CarTruckGloveBox_Prefab	truckglovebox_prefab	18	0.5077 1.4049 1.1157 0.00142 0.04616 0.03072 -0.99846 1 1 1	-	-	-
+N	CarTruckGloveBox_Prefab/CarTruckGloveBoxLidHinge	truckglovebox_prefab/truckgloveboxlidhinge	18	0 -0.0569 -0.0441 -0.0096 0.99995 -0 -0 1 1 1	-	-	-
+N	CarTruckGloveBox_Prefab/CarTruckGloveBoxLidHinge/OBJ_CarTruckGloveBoxLid	truckglovebox_prefab/truckgloveboxlidhinge/obj_truckgloveboxlid	18	-0.02483 0.05079 -0.01645 -0.02114 -0.99871 0.00186 0.04614 1 1 1	CarTruckGloveBoxLidMesh@~OBJ_CarTruck/OBJ_CarTruckGloveBoxLid.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	CarTruckFuelCover_Prefab	truckfuelcover_prefab	24	0.984 1.3508 -0.143 0.00409 -0.02611 -0.0763 -0.99673 1 1 1	-	-	-
+N	CarTruckFuelCover_Prefab/CarTruckFuelCoverHinge	truckfuelcover_prefab/truckfuelcoverhinge	24	-0.0296 0.0552 -0.0039 0.00409 -0.02611 -0.0763 0.99673 1 1 1	-	-	-
+N	CarTruckFuelCover_Prefab/CarTruckFuelCoverHinge/OBJ_CarTruckFuelCover	truckfuelcover_prefab/truckfuelcoverhinge/obj_truckfuelcover	24	0.01592 -0.05191 -0.00544 0 0 0 1 1 1 1	CarTruckFuelCoverMesh@~OBJ_CarTruck/OBJ_CarTruckFuelCover.fbx	!OBJ_CarTruck_A01.mat	CarTruckFuelCoverMesh@~OBJ_CarTruck/OBJ_CarTruckFuelCover.fbx
+N	OBJ_CarTruckBase_Prefab	obj_truckbase_prefab	9	0 0 0 0 0 0 1 1 1 1	-	-	OBJ_CarTruckBaseMesh_A_LOD2@~OBJ_CarTruck/OBJ_CarTruckBaseMesh_A.fbx
+N	OBJ_CarTruckBase_Prefab/OBJ_CarTruckBaseMesh_A	obj_truckbase_prefab/obj_truckbasemesh_a	9	0 0 0 -0 -0 -0 1 1 1 1	-	-	-
+N	OBJ_CarTruckBase_Prefab/OBJ_CarTruckBaseMesh_A/OBJ_CarTruckBaseMesh_A_LOD0	obj_truckbase_prefab/obj_truckbasemesh_a/obj_truckbasemesh_a_lod0	9	-0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruckBaseMesh_A_LOD0@~OBJ_CarTruck/OBJ_CarTruckBaseMesh_A.fbx	!OBJ_CarTruck_A01.mat|!OBJ_CarTruckWheels_A01.mat	-
+N	OBJ_CarTruckBase_Prefab/OBJ_CarTruckEngine_Prefab	obj_truckbase_prefab/obj_truckengine_prefab	9	0 0 0 0 0 0 1 1 1 1	-	-	OBJ_TruckEngine_LOD2@~OBJ_CarTruck/OBJ_CarTruckEngine.fbx
+N	OBJ_CarTruckBase_Prefab/OBJ_CarTruckEngine_Prefab/OBJ_TruckEngine_LOD0	obj_truckbase_prefab/obj_truckengine_prefab/obj_truckengine_lod0	9	-0 0 0 0 -0 -0 1 1 1 1	OBJ_TruckEngine_LOD0@~OBJ_CarTruck/OBJ_CarTruckEngine.fbx	!OBJ_CarTruck_A01.mat	-
+N	OBJ_CarTruckInteriorDetail_Prefab	obj_truckinteriordetail_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	OBJ_CarTruckInteriorDetail_Prefab/OBJ_CarTruckInterior_A_Prefab	obj_truckinteriordetail_prefab/obj_truckinterior_a_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	_OBJ_TruckInterior_A_LOD2@~OBJ_CarTruck/OBJ_CarTruckInterior_A.fbx
+N	OBJ_CarTruckInteriorDetail_Prefab/OBJ_CarTruckInterior_A_Prefab/_OBJ_TruckInterior_A_LOD0	obj_truckinteriordetail_prefab/obj_truckinterior_a_prefab/_obj_truckinterior_a_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	_OBJ_TruckInterior_A_LOD0@~OBJ_CarTruck/OBJ_CarTruckInterior_A.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	OBJ_CarTruckFrontGlass_Prefab	obj_truckfrontglass_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	OBJ_CarTruckFrontGlass_Prefab/OBJ_CarTruckFrontGlass_LOD0	obj_truckfrontglass_prefab/obj_truckfrontglass_lod0	0	0 0 0 -0 -0 -0 1 1 1 1	CarTruckFrontGlassMesh@~OBJ_CarTruck/OBJ_CarTruckFrontGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckFrontGlassMesh@~OBJ_CarTruck/OBJ_CarTruckFrontGlass.fbx
+N	OBJ_CarTruckRearGlass_Prefab	obj_truckrearglass_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	OBJ_CarTruckRearGlass_Prefab/OBJ_CarTruckRearGlass_LOD0	obj_truckrearglass_prefab/obj_truckrearglass_lod0	0	0 0 0 -0 -0 -0 1 1 1 1	CarTruckRearGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRearGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckRearGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRearGlass.fbx
+N	CarTruckRadio_Prefab	truckradio_prefab	19	0.012 1.313 1.068 0 0 0 1 0.30392 0.12292 0.13763	-	-	-
+N	Obj_SnowCarTRuckTrunk_Prefab	obj_snowtrucktrunk_prefab	9	0.0006 0.06979 -0.06918 0 0 0 1 1.4 1.4 1.4	-	-	-
+N	Obj_SnowCarTRuckTrunk_Prefab/Obj_SnowCarTRuckTrunk_LOD0	obj_snowtrucktrunk_prefab/obj_snowtrucktrunk_lod0	9	0.00412 0.68224 -1.10061 0 -0 -0 1 1 1 1	Obj_SnowCarTRuckTrunk_LOD0@~OBJ_CarTruck/Obj_SnowCarTRuckTrunk.fbx	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	-
+N	OBJ_SnowCarTruckTop_Prefab	obj_snowtrucktop_prefab	9	0 -0.042 0 0 0 0 1 1.48763 1.48763 1.48763	-	-	-
+N	OBJ_SnowCarTruckTop_Prefab/Obj_SnowCarTruckTop_LOD0	obj_snowtrucktop_prefab/obj_snowtrucktop_lod0	9	-0 1.44059 0.10005 0 -0 -0 1 1 1 1	Obj_SnowCarTruckTop_LOD0@~OBJ_CarTruck/OBJ_SnowCarTruckTop.fbx	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	-
+N	OBJ_CarTruckTires_B_Prefab	obj_trucktires_b_prefab	9	0 0 0 0 0 0 1 1 1 1	-	-	OBJ_CarTruckTires_B_LOD2@~OBJ_CarTruck/OBJ_CarTruckTires_B.fbx
+N	OBJ_CarTruckTires_B_Prefab/OBJ_CarTruckTires_B_LOD0	obj_trucktires_b_prefab/obj_trucktires_b_lod0	9	-0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruckTires_B_LOD0@~OBJ_CarTruck/OBJ_CarTruckTires_B.fbx	!OBJ_CarTruckWheels_A01.mat	-
+N	CarTruckRightFrontDoor_Prefab	truckrightfrontdoor_prefab	19	0 0 0 -0 -0 -0 1 1 1 1	-	-	-
+N	CarTruckRightFrontDoor_Prefab/ExitPointRightFront	truckrightfrontdoor_prefab/exitpointrightfront	0	1.783 0.81 0.501 0 0 0 1 1 1 1	-	-	-
+N	CarTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge	truckrightfrontdoor_prefab/truckrightfrontdoorhinge	19	1.013 1.065 1.2446 0 0 0 1 1 1 1	-	-	-
+N	CarTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge/Obj_CarTruckRightDoorMesh_B	truckrightfrontdoor_prefab/truckrightfrontdoorhinge/obj_truckrightdoormesh_b	19	-0.005 0.124 0.003 -0 -0 -0 1 1 1 1	-	-	CarTruckRightDoorMesh_B_LOD2@~OBJ_CarTruck/Obj_CarTruckRightDoorMesh_B.fbx
+N	CarTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge/Obj_CarTruckRightDoorMesh_B/CarTruckRightDoorMesh_B_LOD0	truckrightfrontdoor_prefab/truckrightfrontdoorhinge/obj_truckrightdoormesh_b/truckrightdoormesh_b_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	-	-	-
+N	CarTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge/OBJ_CarTruckRightDoorGlass	truckrightfrontdoor_prefab/truckrightfrontdoorhinge/obj_truckrightdoorglass	19	-0.005 0.113 0.01252 -0 -0 -0 1 1 1.01211 1.0145	CarTruckRightDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRightDoorGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckRightDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRightDoorGlass.fbx
+N	CarTruckRightFrontDoor_Prefab/FrontRightCameraDummy	truckrightfrontdoor_prefab/frontrightcameradummy	0	0.445 1.648 0.284 0 0 0 1 1 1 1	-	-	-
+N	CarTruckRightFrontDoor_Prefab/ItemDropArea	truckrightfrontdoor_prefab/itemdroparea	2	0.47696 0.85796 0.888 0 0 0 1 0.67084 0.39907 0.88	-	-	-
+N	CarTruckRightFrontDoor_Prefab/OBJ_CarTruckDoor	truckrightfrontdoor_prefab/obj_truckdoor	0	0.99663 1.189 1.2562 0 0 0 1 -1 1 1	-	-	-
+N	CarTruckRightFrontDoor_Prefab/OBJ_CarTruckDoor/OBJ_CarTruckDoorEXT_LOD0	truckrightfrontdoor_prefab/obj_truckdoor/obj_truckdoorext_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruckDoorEXT_LOD0@~OBJ_CarTruck/OBJ_CarTruckDoor.fbx	!OBJ_CarTruck_A01.mat	-
+N	CarTruckRightFrontDoor_Prefab/OBJ_CarTruckDoor/Obj_CarTrucktDoorINT_LOD0	truckrightfrontdoor_prefab/obj_truckdoor/obj_trucktdoorint_lod0	0	0.14355 0.22655 -1.22507 0 -0 -0 1 1 1 1	Obj_CarTrucktDoorINT_LOD0@~OBJ_CarTruck/OBJ_CarTruckDoor.fbx	!OBJ_CarSedanInterior_A.mat	-
+V	CarTruck_B
+N					-	-	-
+N	ParticleKiller	particlekiller	13	0 1.29 0.479 0 0 0 1 0.93431 0.91521 0.49355	-	-	-
+N	VehicleBed	vehiclebed	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	SpawnPrefab_TruckLoot	spawnprefab_truckloot	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	Reverb	reverb	31	0.00002 0 -0.00003 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraField_trigger	aurorafield_trigger	0	0 0 0 -0 0 -0 1 -0.04104 -0.04104 -0.04104	-	-	-
+N	AuroraElectrolizer_Interiorlight (2)	auroraelectrolizer_interiorlight	0	0 0.301 -0.309 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Interiorlight (2)/Light	auroraelectrolizer_interiorlight/light	0	0.005 1.645 0.337 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Left (2)	auroraelectrolizer_headlight_left	0	0 0.198 -0.116 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Left (2)/Light	auroraelectrolizer_headlight_left/light	0	-0.767 0.796 3.105 -0.54819 0.01208 0.01208 0.83618 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Left (2)/Light (1)	auroraelectrolizer_headlight_left/light#1	0	-0.8 1 2 0.01719 0.17362 -0.98466 0.00303 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Right (2)	auroraelectrolizer_taillight_right	0	0 -0.174 -0.397 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Right (2)/Light	auroraelectrolizer_taillight_right/light	0	0.631 0.865 -2.64 0.38246 -0.01319 0.0275 0.92347 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Left (2)	auroraelectrolizer_taillight_left	0	0 -0.174 -0.397 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Left (2)/Light	auroraelectrolizer_taillight_left/light	0	-0.55878 0.898 -2.64 0.46282 -0.00032 -0.00338 0.88644 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Right (2)	auroraelectrolizer_headlight_right	0	0 0.198 -0.116 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Right (2)/Light	auroraelectrolizer_headlight_right/light	0	0.782 0.797 3.116 -0.54819 0.01208 0.01208 0.83618 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Right (2)/Light (1)	auroraelectrolizer_headlight_right/light#1	0	0.8 1 2 0.01719 0.17362 -0.98466 0.00303 1 1 1	-	-	-
+N	CarTruckLeftVisor_Prefab	truckleftvisor_prefab	24	-0.401 1.995 0.708 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftVisor_Prefab/CarTruckLeftVisorHinge	truckleftvisor_prefab/truckleftvisorhinge	24	-0.01699 0.01117 0.10041 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftVisor_Prefab/CarTruckLeftVisorHinge/OBJ_CarTruckLeftVisor	truckleftvisor_prefab/truckleftvisorhinge/obj_truckleftvisor	24	0.06399 -0.00447 -0.08391 0 0 0 1 1 1 1	CarTruckLeftVisorMesh@~OBJ_CarTruck/OBJ_CarTruckLeftVisor.fbx	!OBJ_CarTruck_A01.mat	CarTruckLeftVisorMesh@~OBJ_CarTruck/OBJ_CarTruckLeftVisor.fbx
+N	CarTruckRightVisor_Prefab	truckrightvisor_prefab	24	0.399 1.995 0.708 0 0 0 1 1 1 1	-	-	-
+N	CarTruckRightVisor_Prefab/CarTruckRightVisorHinge	truckrightvisor_prefab/truckrightvisorhinge	24	0.02694 0.01117 0.10041 0 0 0 1 1 1 1	-	-	-
+N	CarTruckRightVisor_Prefab/CarTruckRightVisorHinge/OBJ_CarTruckRightVisor	truckrightvisor_prefab/truckrightvisorhinge/obj_truckrightvisor	24	-0.03294 -0.00447 -0.08391 0 0 0 1 1 1 1	CarTruckRightVisorMesh@~OBJ_CarTruck/OBJ_CarTruckRightVisor.fbx	!OBJ_CarTruck_A01.mat	CarTruckRightVisorMesh@~OBJ_CarTruck/OBJ_CarTruckRightVisor.fbx
+N	CarTruckRightFrontDoor_Prefab	truckrightfrontdoor_prefab	19	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	CarTruckRightFrontDoor_Prefab/ExitPointRightFront	truckrightfrontdoor_prefab/exitpointrightfront	0	1.783 0.81 0.501 0 0 0 1 1 1 1	-	-	-
+N	CarTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge	truckrightfrontdoor_prefab/truckrightfrontdoorhinge	19	1.013 1.065 1.2446 0 0 0 1 1 1 1	-	-	-
+N	CarTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge/Obj_CarTruckRightDoorMesh_B	truckrightfrontdoor_prefab/truckrightfrontdoorhinge/obj_truckrightdoormesh_b	19	-0.005 0.124 0.003 -0 -0 -0 1 1 1 1	-	-	CarTruckRightDoorMesh_B_LOD2@~OBJ_CarTruck/Obj_CarTruckRightDoorMesh_B.fbx
+N	CarTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge/Obj_CarTruckRightDoorMesh_B/CarTruckRightDoorMesh_B_LOD0	truckrightfrontdoor_prefab/truckrightfrontdoorhinge/obj_truckrightdoormesh_b/truckrightdoormesh_b_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	-	-	-
+N	CarTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge/OBJ_CarTruckRightDoorGlass	truckrightfrontdoor_prefab/truckrightfrontdoorhinge/obj_truckrightdoorglass	19	-0.005 0.113 0.01252 -0 -0 -0 1 1 1.01211 1.0145	CarTruckRightDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRightDoorGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckRightDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRightDoorGlass.fbx
+N	CarTruckRightFrontDoor_Prefab/FrontRightCameraDummy	truckrightfrontdoor_prefab/frontrightcameradummy	0	0.445 1.648 0.284 0 0 0 1 1 1 1	-	-	-
+N	CarTruckRightFrontDoor_Prefab/ItemDropArea	truckrightfrontdoor_prefab/itemdroparea	2	0.47696 0.85796 0.888 0 0 0 1 0.67084 0.39907 0.88	-	-	-
+N	CarTruckRightFrontDoor_Prefab/OBJ_CarTruckDoor	truckrightfrontdoor_prefab/obj_truckdoor	0	0.99663 1.189 1.2562 0 0 0 1 -1 1 1	-	-	-
+N	CarTruckRightFrontDoor_Prefab/OBJ_CarTruckDoor/OBJ_CarTruckDoorEXT_LOD0	truckrightfrontdoor_prefab/obj_truckdoor/obj_truckdoorext_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruckDoorEXT_LOD0@~OBJ_CarTruck/OBJ_CarTruckDoor.fbx	!OBJ_CarTruck_A01.mat	-
+N	CarTruckRightFrontDoor_Prefab/OBJ_CarTruckDoor/Obj_CarTrucktDoorINT_LOD0	truckrightfrontdoor_prefab/obj_truckdoor/obj_trucktdoorint_lod0	0	0.14355 0.22655 -1.22507 0 -0 -0 1 1 1 1	Obj_CarTrucktDoorINT_LOD0@~OBJ_CarTruck/OBJ_CarTruckDoor.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	CarTruckLeftFrontDoor_Prefab	truckleftfrontdoor_prefab	19	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/ExitPointLeftFront	truckleftfrontdoor_prefab/exitpointleftfront	19	-1.81913 0.81144 0.63751 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge	truckleftfrontdoor_prefab/truckleftfrontdoorhinge	19	-0.997 1.014 1.246 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge/Obj_CarTruckLeftDoorMesh_B	truckleftfrontdoor_prefab/truckleftfrontdoorhinge/obj_truckleftdoormesh_b	19	0.0028 0.175 0.003 -0 -0 -0 1 1 1 1	-	-	Obj_CarTruckLeftDoorMesh_B_LOD2@~OBJ_CarTruck/Obj_CarTruckLeftDoorMesh_B.fbx
+N	CarTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge/Obj_CarTruckLeftDoorMesh_B/Obj_CarTruckLeftDoorMesh_B_LOD0	truckleftfrontdoor_prefab/truckleftfrontdoorhinge/obj_truckleftdoormesh_b/obj_truckleftdoormesh_b_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge/OBJ_CarTruckLeftDoorGlass	truckleftfrontdoor_prefab/truckleftfrontdoorhinge/obj_truckleftdoorglass	19	0.0028 0.17 0.009 -0 -0 -0 1 1 1 1.0148	CarTruckLeftDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckLeftDoorGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckLeftDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckLeftDoorGlass.fbx
+N	CarTruckLeftFrontDoor_Prefab/FrontLeftCameraDummy	truckleftfrontdoor_prefab/frontleftcameradummy	0	-0.429 1.648 0.277 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/ItemDropArea	truckleftfrontdoor_prefab/itemdroparea	2	-0.55667 0.89338 0.889 0 0 0 1 0.70389 0.47878 0.88	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/OBJ_CarTruckDoor	truckleftfrontdoor_prefab/obj_truckdoor	0	-0.99424 1.189 1.249 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/OBJ_CarTruckDoor/OBJ_CarTruckDoorEXT_LOD0	truckleftfrontdoor_prefab/obj_truckdoor/obj_truckdoorext_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruckDoorEXT_LOD0@~OBJ_CarTruck/OBJ_CarTruckDoor.fbx	!OBJ_CarTruck_A01.mat	-
+N	CarTruckLeftFrontDoor_Prefab/OBJ_CarTruckDoor/Obj_CarTrucktDoorINT_LOD0	truckleftfrontdoor_prefab/obj_truckdoor/obj_trucktdoorint_lod0	0	0.14355 0.22655 -1.22507 0 -0 -0 1 1 1 1	Obj_CarTrucktDoorINT_LOD0@~OBJ_CarTruck/OBJ_CarTruckDoor.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	CarTruckHoodDoorAndSnow_Prefab	truckhooddoor_prefab	19	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	CarTruckHoodDoorAndSnow_Prefab/CarTruckHoodHinge	truckhooddoor_prefab/truckhoodhinge	19	0.0005 1.4402 1.419 0 0 0 1 1 1 1	-	-	-
+N	CarTruckHoodDoorAndSnow_Prefab/CarTruckHoodHinge/OBJ_SnowCarTruckHood_Prefab	truckhooddoor_prefab/truckhoodhinge/obj_snowtruckhood_prefab	19	0.00086 -0.084 0.63 -0 -0 -0 1 1 1 1	-	-	-
+N	CarTruckHoodDoorAndSnow_Prefab/CarTruckHoodHinge/OBJ_SnowCarTruckHood_Prefab/Obj_SnowCarTruckHood_LOD0	truckhooddoor_prefab/truckhoodhinge/obj_snowtruckhood_prefab/obj_snowtruckhood_lod0	19	-0.00007 0.06993 0.04876 0 -0 -0 1 1 1 1	Obj_SnowCarTruckHood_LOD0@~OBJ_CarTruck/OBJ_SnowCarTruckHood.fbx	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	Obj_SnowCarTruckHood_LOD0@~OBJ_CarTruck/OBJ_SnowCarTruckHood.fbx
+N	CarTruckHoodDoorAndSnow_Prefab/CarTruckHoodHinge/OBJ_CarTruckHood_A	truckhooddoor_prefab/truckhoodhinge/obj_truckhood_a	19	0.01 -0.08397 0.632 -0 -0 -0 1 1 1 1	-	-	OBJ_CarTruckHood_LOD2@~OBJ_CarTruck/OBJ_CarTruckHood_A.fbx
+N	CarTruckHoodDoorAndSnow_Prefab/CarTruckHoodHinge/OBJ_CarTruckHood_A/OBJ_CarTruckHood_LOD0	truckhooddoor_prefab/truckhoodhinge/obj_truckhood_a/obj_truckhood_lod0	19	-0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruckHood_LOD0@~OBJ_CarTruck/OBJ_CarTruckHood_A.fbx	!OBJ_CarTruck_B.mat	-
+N	CarTruckGloveBox_Prefab	truckglovebox_prefab	18	0.5077 1.4049 1.1157 0.00142 0.04616 0.03072 -0.99846 1 1 1	-	-	-
+N	CarTruckGloveBox_Prefab/CarTruckGloveBoxLidHinge	truckglovebox_prefab/truckgloveboxlidhinge	18	0 -0.0569 -0.0441 -0.0096 0.99995 -0 -0 1 1 1	-	-	-
+N	CarTruckGloveBox_Prefab/CarTruckGloveBoxLidHinge/OBJ_CarTruckGloveBoxLid	truckglovebox_prefab/truckgloveboxlidhinge/obj_truckgloveboxlid	18	-0.02483 0.05079 -0.01645 -0.02114 -0.99871 0.00186 0.04614 1 1 1	CarTruckGloveBoxLidMesh@~OBJ_CarTruck/OBJ_CarTruckGloveBoxLid.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	CarTruckFuelCover_Prefab	truckfuelcover_prefab	24	0.984 1.3508 -0.143 0.00409 -0.02611 -0.0763 -0.99673 1 1 1	-	-	-
+N	CarTruckFuelCover_Prefab/CarTruckFuelCoverHinge	truckfuelcover_prefab/truckfuelcoverhinge	24	-0.0296 0.0552 -0.0039 0.00409 -0.02611 -0.0763 0.99673 1 1 1	-	-	-
+N	CarTruckFuelCover_Prefab/CarTruckFuelCoverHinge/OBJ_CarTruckFuelCover	truckfuelcover_prefab/truckfuelcoverhinge/obj_truckfuelcover	24	0.01592 -0.05191 -0.00544 0 0 0 1 1 1 1	CarTruckFuelCoverMesh@~OBJ_CarTruck/OBJ_CarTruckFuelCover.fbx	!OBJ_CarTruck_A01.mat	CarTruckFuelCoverMesh@~OBJ_CarTruck/OBJ_CarTruckFuelCover.fbx
+N	OBJ_CarTruckInteriorDetail_Prefab	obj_truckinteriordetail_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	OBJ_CarTruckInteriorDetail_Prefab/OBJ_CarTruckInterior_A_Prefab	obj_truckinteriordetail_prefab/obj_truckinterior_a_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	_OBJ_TruckInterior_A_LOD2@~OBJ_CarTruck/OBJ_CarTruckInterior_A.fbx
+N	OBJ_CarTruckInteriorDetail_Prefab/OBJ_CarTruckInterior_A_Prefab/_OBJ_TruckInterior_A_LOD0	obj_truckinteriordetail_prefab/obj_truckinterior_a_prefab/_obj_truckinterior_a_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	_OBJ_TruckInterior_A_LOD0@~OBJ_CarTruck/OBJ_CarTruckInterior_A.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	OBJ_CarTruckFrontGlass_Prefab	obj_truckfrontglass_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	OBJ_CarTruckFrontGlass_Prefab/OBJ_CarTruckFrontGlass_LOD0	obj_truckfrontglass_prefab/obj_truckfrontglass_lod0	0	0 0 0 -0 -0 -0 1 1 1 1	CarTruckFrontGlassMesh@~OBJ_CarTruck/OBJ_CarTruckFrontGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckFrontGlassMesh@~OBJ_CarTruck/OBJ_CarTruckFrontGlass.fbx
+N	OBJ_CarTruckRearGlass_Prefab	obj_truckrearglass_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	OBJ_CarTruckRearGlass_Prefab/OBJ_CarTruckRearGlass_LOD0	obj_truckrearglass_prefab/obj_truckrearglass_lod0	0	0 0 0 -0 -0 -0 1 1 1 1	CarTruckRearGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRearGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckRearGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRearGlass.fbx
+N	CarTruckRadio_Prefab	truckradio_prefab	19	0.012 1.313 1.068 0 0 0 1 0.30392 0.12292 0.13763	-	-	-
+N	Obj_SnowCarTRuckTrunk_Prefab	obj_snowtrucktrunk_prefab	9	0 0.03 -0.005 0 0 0 1 1.43975 1.45792 1.45792	-	-	-
+N	Obj_SnowCarTRuckTrunk_Prefab/Obj_SnowCarTRuckTrunk_LOD0	obj_snowtrucktrunk_prefab/obj_snowtrucktrunk_lod0	9	0.00412 0.68224 -1.10061 0 -0 -0 1 1 1 1	Obj_SnowCarTRuckTrunk_LOD0@~OBJ_CarTruck/Obj_SnowCarTRuckTrunk.fbx	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	-
+N	OBJ_SnowCarTruckTop_Prefab	obj_snowtrucktop_prefab	9	0 -0.042 0 0 0 0 1 1.48763 1.48763 1.48763	-	-	-
+N	OBJ_SnowCarTruckTop_Prefab/Obj_SnowCarTruckTop_LOD0	obj_snowtrucktop_prefab/obj_snowtrucktop_lod0	9	-0 1.44059 0.10005 0 -0 -0 1 1 1 1	Obj_SnowCarTruckTop_LOD0@~OBJ_CarTruck/OBJ_SnowCarTruckTop.fbx	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	-
+N	OBJ_CarTruckTires_B_Prefab	obj_trucktires_b_prefab	9	0 0 0 0 0 0 1 1 1 1	-	-	OBJ_CarTruckTires_B_LOD2@~OBJ_CarTruck/OBJ_CarTruckTires_B.fbx
+N	OBJ_CarTruckTires_B_Prefab/OBJ_CarTruckTires_B_LOD0	obj_trucktires_b_prefab/obj_trucktires_b_lod0	9	-0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruckTires_B_LOD0@~OBJ_CarTruck/OBJ_CarTruckTires_B.fbx	!OBJ_CarTruckWheels_A01.mat	-
+N	OBJ_CarTruckBase_B_Prefab	obj_truckbase_b_prefab	0	0 0 0 -0 -0 -0 1 1 1 1	-	-	OBJ_CarTruckBaseMesh_B_LOD2@~OBJ_CarTruck/OBJ_CarTruckBase_B.fbx
+N	OBJ_CarTruckBase_B_Prefab/OBJ_CarTruckBaseMesh_B_LOD0	obj_truckbase_b_prefab/obj_truckbasemesh_b_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruckBaseMesh_B_LOD0@~OBJ_CarTruck/OBJ_CarTruckBase_B.fbx	!OBJ_CarTruck_A01.mat|!OBJ_CarTruckWheels_A01.mat	-
+N	OBJ_CarTruckEngine_Prefab	obj_truckengine_prefab	9	0 0 0 0 0 0 1 1 1 1	-	-	OBJ_TruckEngine_LOD2@~OBJ_CarTruck/OBJ_CarTruckEngine.fbx
+N	OBJ_CarTruckEngine_Prefab/OBJ_TruckEngine_LOD0	obj_truckengine_prefab/obj_truckengine_lod0	9	-0 0 0 0 -0 -0 1 1 1 1	OBJ_TruckEngine_LOD0@~OBJ_CarTruck/OBJ_CarTruckEngine.fbx	!OBJ_CarTruck_A01.mat	-
+V	CarTruck Variant_A
+N					-	-	-
+N	ParticleKiller	particlekiller	13	0 1.29 0.479 0 0 0 1 0.93431 0.91521 0.49355	-	-	-
+N	VehicleBed	vehiclebed	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	SpawnPrefab_TruckLoot	spawnprefab_truckloot	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	Reverb	reverb	31	-0.00006 0 0.00002 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraField_trigger	aurorafield_trigger	0	0 0 0 -0 0 -0 1 -0.04104 -0.04104 -0.04104	-	-	-
+N	AuroraElectrolizer_Interiorlight (2)	auroraelectrolizer_interiorlight	0	0 0.301 -0.309 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Interiorlight (2)/Light	auroraelectrolizer_interiorlight/light	0	0.005 1.645 0.337 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Left (2)	auroraelectrolizer_headlight_left	0	0 0.198 -0.116 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Left (2)/Light	auroraelectrolizer_headlight_left/light	0	-0.8 0.93 2.889 0.63438 0 0 -0.77302 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Left (2)/Lightshaft	auroraelectrolizer_headlight_left/lightshaft	0	-0.647 1.114 1.813 -0 -0.11979 0.9928 -0 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Right (2)	auroraelectrolizer_taillight_right	0	0 -0.174 -0.397 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Right (2)/Light	auroraelectrolizer_taillight_right/light	0	0.873 1.248 -2.481 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Left (2)	auroraelectrolizer_taillight_left	0	0 -0.174 -0.397 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Left (2)/Light	auroraelectrolizer_taillight_left/light	0	-0.873 1.244 -2.481 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Right (2)	auroraelectrolizer_headlight_right	0	0 0.198 -0.116 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Right (2)/Light	auroraelectrolizer_headlight_right/light	0	0.8 0.93 2.889 -0.63438 0 0 0.77302 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Right (2)/Lightshaft	auroraelectrolizer_headlight_right/lightshaft	0	0.749 1.114 1.813 -0 -0.11729 0.9931 -0 1 1 1	-	-	-
+N	CarTruckLeftVisor_Prefab	truckleftvisor_prefab	24	-0.401 1.995 0.708 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftVisor_Prefab/CarTruckLeftVisorHinge	truckleftvisor_prefab/truckleftvisorhinge	24	-0.01699 0.01117 0.10041 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftVisor_Prefab/CarTruckLeftVisorHinge/OBJ_CarTruckLeftVisor	truckleftvisor_prefab/truckleftvisorhinge/obj_truckleftvisor	24	0.06399 -0.00447 -0.08391 0 0 0 1 1 1 1	CarTruckLeftVisorMesh@~OBJ_CarTruck/OBJ_CarTruckLeftVisor.fbx	!OBJ_CarTruck_A01.mat	CarTruckLeftVisorMesh@~OBJ_CarTruck/OBJ_CarTruckLeftVisor.fbx
+N	CarTruckRightVisor_Prefab	truckrightvisor_prefab	24	0.399 1.995 0.708 0 0 0 1 1 1 1	-	-	-
+N	CarTruckRightVisor_Prefab/CarTruckRightVisorHinge	truckrightvisor_prefab/truckrightvisorhinge	24	0.02694 0.01117 0.10041 0 0 0 1 1 1 1	-	-	-
+N	CarTruckRightVisor_Prefab/CarTruckRightVisorHinge/OBJ_CarTruckRightVisor	truckrightvisor_prefab/truckrightvisorhinge/obj_truckrightvisor	24	-0.03294 -0.00447 -0.08391 0 0 0 1 1 1 1	CarTruckRightVisorMesh@~OBJ_CarTruck/OBJ_CarTruckRightVisor.fbx	!OBJ_CarTruck_A01.mat	CarTruckRightVisorMesh@~OBJ_CarTruck/OBJ_CarTruckRightVisor.fbx
+N	CarTruckLeftFrontDoor_Prefab	truckleftfrontdoor_prefab	19	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/ExitPointLeftFront	truckleftfrontdoor_prefab/exitpointleftfront	19	-1.81913 0.81144 0.63751 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge	truckleftfrontdoor_prefab/truckleftfrontdoorhinge	19	-0.997 1.014 1.246 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge/Obj_CarTruckLeftDoorMesh_B	truckleftfrontdoor_prefab/truckleftfrontdoorhinge/obj_truckleftdoormesh_b	19	0.0028 0.175 0.003 -0 -0 -0 1 1 1 1	-	-	Obj_CarTruckLeftDoorMesh_B_LOD2@~OBJ_CarTruck/Obj_CarTruckLeftDoorMesh_B.fbx
+N	CarTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge/Obj_CarTruckLeftDoorMesh_B/Obj_CarTruckLeftDoorMesh_B_LOD0	truckleftfrontdoor_prefab/truckleftfrontdoorhinge/obj_truckleftdoormesh_b/obj_truckleftdoormesh_b_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge/OBJ_CarTruckLeftDoorGlass	truckleftfrontdoor_prefab/truckleftfrontdoorhinge/obj_truckleftdoorglass	19	0.0028 0.17 0.009 -0 -0 -0 1 1 1 1.0148	CarTruckLeftDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckLeftDoorGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckLeftDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckLeftDoorGlass.fbx
+N	CarTruckLeftFrontDoor_Prefab/FrontLeftCameraDummy	truckleftfrontdoor_prefab/frontleftcameradummy	0	-0.429 1.648 0.277 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/ItemDropArea	truckleftfrontdoor_prefab/itemdroparea	2	-0.55667 0.89338 0.889 0 0 0 1 0.70389 0.47878 0.88	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/OBJ_CarTruckDoor	truckleftfrontdoor_prefab/obj_truckdoor	0	-0.99424 1.189 1.249 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/OBJ_CarTruckDoor/OBJ_CarTruckDoorEXT_LOD0	truckleftfrontdoor_prefab/obj_truckdoor/obj_truckdoorext_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruckDoorEXT_LOD0@~OBJ_CarTruck/OBJ_CarTruckDoor.fbx	!OBJ_CarTruck_C.mat	-
+N	CarTruckLeftFrontDoor_Prefab/OBJ_CarTruckDoor/Obj_CarTrucktDoorINT_LOD0	truckleftfrontdoor_prefab/obj_truckdoor/obj_trucktdoorint_lod0	0	0.14355 0.22655 -1.22507 0 -0 -0 1 1 1 1	Obj_CarTrucktDoorINT_LOD0@~OBJ_CarTruck/OBJ_CarTruckDoor.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	CarTruckHoodDoorAndSnow_Prefab	truckhooddoor_prefab	19	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	CarTruckHoodDoorAndSnow_Prefab/CarTruckHoodHinge	truckhooddoor_prefab/truckhoodhinge	19	0.0005 1.4402 1.419 0 0 0 1 1 1 1	-	-	-
+N	CarTruckHoodDoorAndSnow_Prefab/CarTruckHoodHinge/OBJ_SnowCarTruckHood_Prefab	truckhooddoor_prefab/truckhoodhinge/obj_snowtruckhood_prefab	19	0.026 -0.087 0.62809 -0 -0 -0 1 0.96162 0.96162 0.96162	-	-	-
+N	CarTruckHoodDoorAndSnow_Prefab/CarTruckHoodHinge/OBJ_SnowCarTruckHood_Prefab/Obj_SnowCarTruckHood_LOD0	truckhooddoor_prefab/truckhoodhinge/obj_snowtruckhood_prefab/obj_snowtruckhood_lod0	19	-0.00007 0.06993 0.04876 0 -0 -0 1 1 1 1	Obj_SnowCarTruckHood_LOD0@~OBJ_CarTruck/OBJ_SnowCarTruckHood.fbx	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	Obj_SnowCarTruckHood_LOD0@~OBJ_CarTruck/OBJ_SnowCarTruckHood.fbx
+N	CarTruckHoodDoorAndSnow_Prefab/CarTruckHoodHinge/OBJ_CarTruckHood_A	truckhooddoor_prefab/truckhoodhinge/obj_truckhood_a	19	0.01 -0.08397 0.632 -0 -0 -0 1 1 1 1	-	-	OBJ_CarTruckHood_LOD2@~OBJ_CarTruck/OBJ_CarTruckHood_A.fbx
+N	CarTruckHoodDoorAndSnow_Prefab/CarTruckHoodHinge/OBJ_CarTruckHood_A/OBJ_CarTruckHood_LOD0	truckhooddoor_prefab/truckhoodhinge/obj_truckhood_a/obj_truckhood_lod0	19	-0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruckHood_LOD0@~OBJ_CarTruck/OBJ_CarTruckHood_A.fbx	!OBJ_CarTruck_C.mat	-
+N	CarTruckGloveBox_Prefab	truckglovebox_prefab	18	0.5077 1.4049 1.1157 0.00142 0.04616 0.03072 -0.99846 1 1 1	-	-	-
+N	CarTruckGloveBox_Prefab/CarTruckGloveBoxLidHinge	truckglovebox_prefab/truckgloveboxlidhinge	18	0 -0.0569 -0.0441 -0.0096 0.99995 -0 -0 1 1 1	-	-	-
+N	CarTruckGloveBox_Prefab/CarTruckGloveBoxLidHinge/OBJ_CarTruckGloveBoxLid	truckglovebox_prefab/truckgloveboxlidhinge/obj_truckgloveboxlid	18	-0.02483 0.05079 -0.01645 -0.02114 -0.99871 0.00186 0.04614 1 1 1	CarTruckGloveBoxLidMesh@~OBJ_CarTruck/OBJ_CarTruckGloveBoxLid.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	CarTruckFuelCover_Prefab	truckfuelcover_prefab	24	0.984 1.3508 -0.143 0.00409 -0.02611 -0.0763 -0.99673 1 1 1	-	-	-
+N	CarTruckFuelCover_Prefab/CarTruckFuelCoverHinge	truckfuelcover_prefab/truckfuelcoverhinge	24	-0.0296 0.0552 -0.0039 0.00409 -0.02611 -0.0763 0.99673 1 1 1	-	-	-
+N	CarTruckFuelCover_Prefab/CarTruckFuelCoverHinge/OBJ_CarTruckFuelCover	truckfuelcover_prefab/truckfuelcoverhinge/obj_truckfuelcover	24	0.01592 -0.05191 -0.00544 0 0 0 1 1 1 1	CarTruckFuelCoverMesh@~OBJ_CarTruck/OBJ_CarTruckFuelCover.fbx	!OBJ_CarTruck_C.mat	CarTruckFuelCoverMesh@~OBJ_CarTruck/OBJ_CarTruckFuelCover.fbx
+N	OBJ_CarTruckBase_Prefab	obj_truckbase_prefab	9	0 0 0 0 0 0 1 1 1 1	-	-	OBJ_CarTruckBaseMesh_A_LOD2@~OBJ_CarTruck/OBJ_CarTruckBaseMesh_A.fbx
+N	OBJ_CarTruckBase_Prefab/OBJ_CarTruckBaseMesh_A	obj_truckbase_prefab/obj_truckbasemesh_a	9	0 0 0 -0 -0 -0 1 1 1 1	-	-	-
+N	OBJ_CarTruckBase_Prefab/OBJ_CarTruckBaseMesh_A/OBJ_CarTruckBaseMesh_A_LOD0	obj_truckbase_prefab/obj_truckbasemesh_a/obj_truckbasemesh_a_lod0	9	-0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruckBaseMesh_A_LOD0@~OBJ_CarTruck/OBJ_CarTruckBaseMesh_A.fbx	Assets/ArtAssets/Textures/Unique/Materials/OBJ_CarTruck_C.mat|!OBJ_CarTruckWheels_A01.mat	-
+N	OBJ_CarTruckBase_Prefab/OBJ_CarTruckEngine_Prefab	obj_truckbase_prefab/obj_truckengine_prefab	9	0 0 0 0 0 0 1 1 1 1	-	-	OBJ_TruckEngine_LOD2@~OBJ_CarTruck/OBJ_CarTruckEngine.fbx
+N	OBJ_CarTruckBase_Prefab/OBJ_CarTruckEngine_Prefab/OBJ_TruckEngine_LOD0	obj_truckbase_prefab/obj_truckengine_prefab/obj_truckengine_lod0	9	-0 0 0 0 -0 -0 1 1 1 1	OBJ_TruckEngine_LOD0@~OBJ_CarTruck/OBJ_CarTruckEngine.fbx	!OBJ_CarTruck_A01.mat	-
+N	OBJ_CarTruckInteriorDetail_Prefab	obj_truckinteriordetail_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	OBJ_CarTruckInteriorDetail_Prefab/OBJ_CarTruckInterior_A_Prefab	obj_truckinteriordetail_prefab/obj_truckinterior_a_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	_OBJ_TruckInterior_A_LOD2@~OBJ_CarTruck/OBJ_CarTruckInterior_A.fbx
+N	OBJ_CarTruckInteriorDetail_Prefab/OBJ_CarTruckInterior_A_Prefab/_OBJ_TruckInterior_A_LOD0	obj_truckinteriordetail_prefab/obj_truckinterior_a_prefab/_obj_truckinterior_a_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	_OBJ_TruckInterior_A_LOD0@~OBJ_CarTruck/OBJ_CarTruckInterior_A.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	OBJ_CarTruckFrontGlass_Prefab	obj_truckfrontglass_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	OBJ_CarTruckFrontGlass_Prefab/OBJ_CarTruckFrontGlass_LOD0	obj_truckfrontglass_prefab/obj_truckfrontglass_lod0	0	0 0 0 -0 -0 -0 1 1 1 1	CarTruckFrontGlassMesh@~OBJ_CarTruck/OBJ_CarTruckFrontGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckFrontGlassMesh@~OBJ_CarTruck/OBJ_CarTruckFrontGlass.fbx
+N	OBJ_CarTruckRearGlass_Prefab	obj_truckrearglass_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	OBJ_CarTruckRearGlass_Prefab/OBJ_CarTruckRearGlass_LOD0	obj_truckrearglass_prefab/obj_truckrearglass_lod0	0	0 0 0 -0 -0 -0 1 1 1 1	CarTruckRearGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRearGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckRearGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRearGlass.fbx
+N	CarTruckRadio_Prefab	truckradio_prefab	19	0.012 1.313 1.068 0 0 0 1 0.30392 0.12292 0.13763	-	-	-
+N	Obj_SnowCarTRuckTrunk_Prefab	obj_snowtrucktrunk_prefab	9	0.0006 0.06979 -0.06918 0 0 0 1 1.4 1.4 1.4	-	-	-
+N	Obj_SnowCarTRuckTrunk_Prefab/Obj_SnowCarTRuckTrunk_LOD0	obj_snowtrucktrunk_prefab/obj_snowtrucktrunk_lod0	9	0.00412 0.68224 -1.10061 0 -0 -0 1 1 1 1	Obj_SnowCarTRuckTrunk_LOD0@~OBJ_CarTruck/Obj_SnowCarTRuckTrunk.fbx	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	-
+N	OBJ_SnowCarTruckTop_Prefab	obj_snowtrucktop_prefab	9	0 -0.042 0 0 0 0 1 1.48763 1.48763 1.48763	-	-	-
+N	OBJ_SnowCarTruckTop_Prefab/Obj_SnowCarTruckTop_LOD0	obj_snowtrucktop_prefab/obj_snowtrucktop_lod0	9	-0 1.44059 0.10005 0 -0 -0 1 1 1 1	Obj_SnowCarTruckTop_LOD0@~OBJ_CarTruck/OBJ_SnowCarTruckTop.fbx	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	-
+N	OBJ_CarTruckTires_B_Prefab	obj_trucktires_b_prefab	9	0 0 0 0 0 0 1 1 1 1	-	-	OBJ_CarTruckTires_B_LOD2@~OBJ_CarTruck/OBJ_CarTruckTires_B.fbx
+N	OBJ_CarTruckTires_B_Prefab/OBJ_CarTruckTires_B_LOD0	obj_trucktires_b_prefab/obj_trucktires_b_lod0	9	-0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruckTires_B_LOD0@~OBJ_CarTruck/OBJ_CarTruckTires_B.fbx	!OBJ_CarTruckWheels_A01.mat	-
+N	CarTruckRightFrontDoor_Prefab	truckrightfrontdoor_prefab	19	0 0 0 -0 -0 -0 1 1 1 1	-	-	-
+N	CarTruckRightFrontDoor_Prefab/ExitPointRightFront	truckrightfrontdoor_prefab/exitpointrightfront	0	1.783 0.81 0.501 0 0 0 1 1 1 1	-	-	-
+N	CarTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge	truckrightfrontdoor_prefab/truckrightfrontdoorhinge	19	1.013 1.065 1.2446 0 0 0 1 1 1 1	-	-	-
+N	CarTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge/Obj_CarTruckRightDoorMesh_B	truckrightfrontdoor_prefab/truckrightfrontdoorhinge/obj_truckrightdoormesh_b	19	-0.005 0.124 0.003 -0 -0 -0 1 1 1 1	-	-	CarTruckRightDoorMesh_B_LOD2@~OBJ_CarTruck/Obj_CarTruckRightDoorMesh_B.fbx
+N	CarTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge/Obj_CarTruckRightDoorMesh_B/CarTruckRightDoorMesh_B_LOD0	truckrightfrontdoor_prefab/truckrightfrontdoorhinge/obj_truckrightdoormesh_b/truckrightdoormesh_b_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	-	-	-
+N	CarTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge/OBJ_CarTruckRightDoorGlass	truckrightfrontdoor_prefab/truckrightfrontdoorhinge/obj_truckrightdoorglass	19	-0.005 0.113 0.01252 -0 -0 -0 1 1 1.01211 1.0145	CarTruckRightDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRightDoorGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckRightDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRightDoorGlass.fbx
+N	CarTruckRightFrontDoor_Prefab/FrontRightCameraDummy	truckrightfrontdoor_prefab/frontrightcameradummy	0	0.445 1.648 0.284 0 0 0 1 1 1 1	-	-	-
+N	CarTruckRightFrontDoor_Prefab/ItemDropArea	truckrightfrontdoor_prefab/itemdroparea	2	0.47696 0.85796 0.888 0 0 0 1 0.67084 0.39907 0.88	-	-	-
+N	CarTruckRightFrontDoor_Prefab/OBJ_CarTruckDoor	truckrightfrontdoor_prefab/obj_truckdoor	0	0.99663 1.189 1.2562 0 0 0 1 -1 1 1	-	-	-
+N	CarTruckRightFrontDoor_Prefab/OBJ_CarTruckDoor/OBJ_CarTruckDoorEXT_LOD0	truckrightfrontdoor_prefab/obj_truckdoor/obj_truckdoorext_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruckDoorEXT_LOD0@~OBJ_CarTruck/OBJ_CarTruckDoor.fbx	!OBJ_CarTruck_C.mat	-
+N	CarTruckRightFrontDoor_Prefab/OBJ_CarTruckDoor/Obj_CarTrucktDoorINT_LOD0	truckrightfrontdoor_prefab/obj_truckdoor/obj_trucktdoorint_lod0	0	0.14355 0.22655 -1.22507 0 -0 -0 1 1 1 1	Obj_CarTrucktDoorINT_LOD0@~OBJ_CarTruck/OBJ_CarTruckDoor.fbx	!OBJ_CarSedanInterior_A.mat	-
+V	CarTruck Variant
+N					-	-	-
+N	ParticleKiller	particlekiller	13	0 1.29 0.479 0 0 0 1 0.93431 0.91521 0.49355	-	-	-
+N	VehicleBed	vehiclebed	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	SpawnPrefab_TruckLoot	spawnprefab_truckloot	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	Reverb	reverb	31	0 0 0 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraField_trigger	aurorafield_trigger	0	0 0 0 -0 0 -0 1 -0.04104 -0.04104 -0.04104	-	-	-
+N	AuroraElectrolizer_Interiorlight (2)	auroraelectrolizer_interiorlight	0	0 0.301 -0.309 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Interiorlight (2)/Light	auroraelectrolizer_interiorlight/light	0	0.005 1.645 0.337 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Left (2)	auroraelectrolizer_headlight_left	0	0 0.198 -0.116 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Left (2)/Light	auroraelectrolizer_headlight_left/light	0	-0.789 0.921 2.904 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Left (2)/Lightshaft	auroraelectrolizer_headlight_left/lightshaft	0	-0.789 0.921 2.58 0.08716 0 0 0.99619 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Right (2)	auroraelectrolizer_taillight_right	0	0 -0.174 -0.397 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Right (2)/Light	auroraelectrolizer_taillight_right/light	0	0.673 0.903 -2.584 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Left (2)	auroraelectrolizer_taillight_left	0	0 -0.174 -0.397 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Left (2)/Light	auroraelectrolizer_taillight_left/light	0	-0.662 0.903 -2.584 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Right (2)	auroraelectrolizer_headlight_right	0	0 0.198 -0.116 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Right (2)/Light	auroraelectrolizer_headlight_right/light	0	0.809 0.921 2.904 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Right (2)/Lightshaft	auroraelectrolizer_headlight_right/lightshaft	0	0.809 0.921 2.58 0.08716 0 0 0.99619 1 1 1	-	-	-
+N	CarTruckLeftVisor_Prefab	truckleftvisor_prefab	24	-0.401 1.995 0.708 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftVisor_Prefab/CarTruckLeftVisorHinge	truckleftvisor_prefab/truckleftvisorhinge	24	-0.01699 0.01117 0.10041 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftVisor_Prefab/CarTruckLeftVisorHinge/OBJ_CarTruckLeftVisor	truckleftvisor_prefab/truckleftvisorhinge/obj_truckleftvisor	24	0.06399 -0.00447 -0.08391 0 0 0 1 1 1 1	CarTruckLeftVisorMesh@~OBJ_CarTruck/OBJ_CarTruckLeftVisor.fbx	!OBJ_CarTruck_A01.mat	CarTruckLeftVisorMesh@~OBJ_CarTruck/OBJ_CarTruckLeftVisor.fbx
+N	CarTruckRightVisor_Prefab	truckrightvisor_prefab	24	0.399 1.995 0.708 0 0 0 1 1 1 1	-	-	-
+N	CarTruckRightVisor_Prefab/CarTruckRightVisorHinge	truckrightvisor_prefab/truckrightvisorhinge	24	0.02694 0.01117 0.10041 0 0 0 1 1 1 1	-	-	-
+N	CarTruckRightVisor_Prefab/CarTruckRightVisorHinge/OBJ_CarTruckRightVisor	truckrightvisor_prefab/truckrightvisorhinge/obj_truckrightvisor	24	-0.03294 -0.00447 -0.08391 0 0 0 1 1 1 1	CarTruckRightVisorMesh@~OBJ_CarTruck/OBJ_CarTruckRightVisor.fbx	!OBJ_CarTruck_A01.mat	CarTruckRightVisorMesh@~OBJ_CarTruck/OBJ_CarTruckRightVisor.fbx
+N	CarTruckLeftFrontDoor_Prefab	truckleftfrontdoor_prefab	19	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/ExitPointLeftFront	truckleftfrontdoor_prefab/exitpointleftfront	19	-1.81913 0.81144 0.63751 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge	truckleftfrontdoor_prefab/truckleftfrontdoorhinge	19	-0.997 1.014 1.246 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge/Obj_CarTruckLeftDoorMesh_B	truckleftfrontdoor_prefab/truckleftfrontdoorhinge/obj_truckleftdoormesh_b	19	0.0028 0.175 0.003 -0 -0 -0 1 1 1 1	-	-	Obj_CarTruckLeftDoorMesh_B_LOD2@~OBJ_CarTruck/Obj_CarTruckLeftDoorMesh_B.fbx
+N	CarTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge/Obj_CarTruckLeftDoorMesh_B/Obj_CarTruckLeftDoorMesh_B_LOD0	truckleftfrontdoor_prefab/truckleftfrontdoorhinge/obj_truckleftdoormesh_b/obj_truckleftdoormesh_b_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge/OBJ_CarTruckLeftDoorGlass	truckleftfrontdoor_prefab/truckleftfrontdoorhinge/obj_truckleftdoorglass	19	0.0028 0.17 0.009 -0 -0 -0 1 1 1 1.0148	CarTruckLeftDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckLeftDoorGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckLeftDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckLeftDoorGlass.fbx
+N	CarTruckLeftFrontDoor_Prefab/FrontLeftCameraDummy	truckleftfrontdoor_prefab/frontleftcameradummy	0	-0.429 1.648 0.277 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/ItemDropArea	truckleftfrontdoor_prefab/itemdroparea	2	-0.55667 0.89338 0.889 0 0 0 1 0.70389 0.47878 0.88	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/OBJ_CarTruckDoor	truckleftfrontdoor_prefab/obj_truckdoor	0	-0.99424 1.189 1.249 0 0 0 1 1 1 1	-	-	-
+N	CarTruckLeftFrontDoor_Prefab/OBJ_CarTruckDoor/OBJ_CarTruckDoorEXT_LOD0	truckleftfrontdoor_prefab/obj_truckdoor/obj_truckdoorext_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruckDoorEXT_LOD0@~OBJ_CarTruck/OBJ_CarTruckDoor.fbx	!OBJ_CarTruck_B.mat	-
+N	CarTruckLeftFrontDoor_Prefab/OBJ_CarTruckDoor/Obj_CarTrucktDoorINT_LOD0	truckleftfrontdoor_prefab/obj_truckdoor/obj_trucktdoorint_lod0	0	0.14355 0.22655 -1.22507 0 -0 -0 1 1 1 1	Obj_CarTrucktDoorINT_LOD0@~OBJ_CarTruck/OBJ_CarTruckDoor.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	CarTruckHoodDoorAndSnow_Prefab	truckhooddoor_prefab	19	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	CarTruckHoodDoorAndSnow_Prefab/CarTruckHoodHinge	truckhooddoor_prefab/truckhoodhinge	19	0.0005 1.4402 1.419 0 0 0 1 1 1 1	-	-	-
+N	CarTruckHoodDoorAndSnow_Prefab/CarTruckHoodHinge/OBJ_SnowCarTruckHood_Prefab	truckhooddoor_prefab/truckhoodhinge/obj_snowtruckhood_prefab	19	0.026 -0.087 0.62809 -0 -0 -0 1 0.96162 0.96162 0.96162	-	-	-
+N	CarTruckHoodDoorAndSnow_Prefab/CarTruckHoodHinge/OBJ_SnowCarTruckHood_Prefab/Obj_SnowCarTruckHood_LOD0	truckhooddoor_prefab/truckhoodhinge/obj_snowtruckhood_prefab/obj_snowtruckhood_lod0	19	-0.00007 0.06993 0.04876 0 -0 -0 1 1 1 1	Obj_SnowCarTruckHood_LOD0@~OBJ_CarTruck/OBJ_SnowCarTruckHood.fbx	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	Obj_SnowCarTruckHood_LOD0@~OBJ_CarTruck/OBJ_SnowCarTruckHood.fbx
+N	CarTruckHoodDoorAndSnow_Prefab/CarTruckHoodHinge/OBJ_CarTruckHood_A	truckhooddoor_prefab/truckhoodhinge/obj_truckhood_a	19	0.01 -0.08397 0.632 -0 -0 -0 1 1 1 1	-	-	OBJ_CarTruckHood_LOD2@~OBJ_CarTruck/OBJ_CarTruckHood_A.fbx
+N	CarTruckHoodDoorAndSnow_Prefab/CarTruckHoodHinge/OBJ_CarTruckHood_A/OBJ_CarTruckHood_LOD0	truckhooddoor_prefab/truckhoodhinge/obj_truckhood_a/obj_truckhood_lod0	19	-0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruckHood_LOD0@~OBJ_CarTruck/OBJ_CarTruckHood_A.fbx	!OBJ_CarTruck_B.mat	-
+N	CarTruckGloveBox_Prefab	truckglovebox_prefab	18	0.5077 1.4049 1.1157 0.00142 0.04616 0.03072 -0.99846 1 1 1	-	-	-
+N	CarTruckGloveBox_Prefab/CarTruckGloveBoxLidHinge	truckglovebox_prefab/truckgloveboxlidhinge	18	0 -0.0569 -0.0441 -0.0096 0.99995 -0 -0 1 1 1	-	-	-
+N	CarTruckGloveBox_Prefab/CarTruckGloveBoxLidHinge/OBJ_CarTruckGloveBoxLid	truckglovebox_prefab/truckgloveboxlidhinge/obj_truckgloveboxlid	18	-0.02483 0.05079 -0.01645 -0.02114 -0.99871 0.00186 0.04614 1 1 1	CarTruckGloveBoxLidMesh@~OBJ_CarTruck/OBJ_CarTruckGloveBoxLid.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	CarTruckFuelCover_Prefab	truckfuelcover_prefab	24	0.984 1.3508 -0.143 0.00409 -0.02611 -0.0763 -0.99673 1 1 1	-	-	-
+N	CarTruckFuelCover_Prefab/CarTruckFuelCoverHinge	truckfuelcover_prefab/truckfuelcoverhinge	24	-0.0296 0.0552 -0.0039 0.00409 -0.02611 -0.0763 0.99673 1 1 1	-	-	-
+N	CarTruckFuelCover_Prefab/CarTruckFuelCoverHinge/OBJ_CarTruckFuelCover	truckfuelcover_prefab/truckfuelcoverhinge/obj_truckfuelcover	24	0.01592 -0.05191 -0.00544 0 0 0 1 1 1 1	CarTruckFuelCoverMesh@~OBJ_CarTruck/OBJ_CarTruckFuelCover.fbx	!OBJ_CarTruck_B.mat	CarTruckFuelCoverMesh@~OBJ_CarTruck/OBJ_CarTruckFuelCover.fbx
+N	OBJ_CarTruckBase_Prefab	obj_truckbase_prefab	9	0 0 0 0 0 0 1 1 1 1	-	-	OBJ_CarTruckBaseMesh_A_LOD2@~OBJ_CarTruck/OBJ_CarTruckBaseMesh_A.fbx
+N	OBJ_CarTruckBase_Prefab/OBJ_CarTruckBaseMesh_A	obj_truckbase_prefab/obj_truckbasemesh_a	9	0 0 0 -0 -0 -0 1 1 1 1	-	-	-
+N	OBJ_CarTruckBase_Prefab/OBJ_CarTruckBaseMesh_A/OBJ_CarTruckBaseMesh_A_LOD0	obj_truckbase_prefab/obj_truckbasemesh_a/obj_truckbasemesh_a_lod0	9	-0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruckBaseMesh_A_LOD0@~OBJ_CarTruck/OBJ_CarTruckBaseMesh_A.fbx	!OBJ_CarTruck_B.mat|!OBJ_CarTruckWheels_A01.mat	-
+N	OBJ_CarTruckBase_Prefab/OBJ_CarTruckEngine_Prefab	obj_truckbase_prefab/obj_truckengine_prefab	9	0 0 0 0 0 0 1 1 1 1	-	-	OBJ_TruckEngine_LOD2@~OBJ_CarTruck/OBJ_CarTruckEngine.fbx
+N	OBJ_CarTruckBase_Prefab/OBJ_CarTruckEngine_Prefab/OBJ_TruckEngine_LOD0	obj_truckbase_prefab/obj_truckengine_prefab/obj_truckengine_lod0	9	-0 0 0 0 -0 -0 1 1 1 1	OBJ_TruckEngine_LOD0@~OBJ_CarTruck/OBJ_CarTruckEngine.fbx	!OBJ_CarTruck_A01.mat	-
+N	OBJ_CarTruckInteriorDetail_Prefab	obj_truckinteriordetail_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	OBJ_CarTruckInteriorDetail_Prefab/OBJ_CarTruckInterior_A_Prefab	obj_truckinteriordetail_prefab/obj_truckinterior_a_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	_OBJ_TruckInterior_A_LOD2@~OBJ_CarTruck/OBJ_CarTruckInterior_A.fbx
+N	OBJ_CarTruckInteriorDetail_Prefab/OBJ_CarTruckInterior_A_Prefab/_OBJ_TruckInterior_A_LOD0	obj_truckinteriordetail_prefab/obj_truckinterior_a_prefab/_obj_truckinterior_a_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	_OBJ_TruckInterior_A_LOD0@~OBJ_CarTruck/OBJ_CarTruckInterior_A.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	OBJ_CarTruckFrontGlass_Prefab	obj_truckfrontglass_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	OBJ_CarTruckFrontGlass_Prefab/OBJ_CarTruckFrontGlass_LOD0	obj_truckfrontglass_prefab/obj_truckfrontglass_lod0	0	0 0 0 -0 -0 -0 1 1 1 1	CarTruckFrontGlassMesh@~OBJ_CarTruck/OBJ_CarTruckFrontGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckFrontGlassMesh@~OBJ_CarTruck/OBJ_CarTruckFrontGlass.fbx
+N	OBJ_CarTruckRearGlass_Prefab	obj_truckrearglass_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	OBJ_CarTruckRearGlass_Prefab/OBJ_CarTruckRearGlass_LOD0	obj_truckrearglass_prefab/obj_truckrearglass_lod0	0	0 0 0 -0 -0 -0 1 1 1 1	CarTruckRearGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRearGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckRearGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRearGlass.fbx
+N	CarTruckRadio_Prefab	truckradio_prefab	19	0.012 1.313 1.068 0 0 0 1 0.30392 0.12292 0.13763	-	-	-
+N	Obj_SnowCarTRuckTrunk_Prefab	obj_snowtrucktrunk_prefab	9	0.0006 0.06979 -0.06918 0 0 0 1 1.4 1.4 1.4	-	-	-
+N	Obj_SnowCarTRuckTrunk_Prefab/Obj_SnowCarTRuckTrunk_LOD0	obj_snowtrucktrunk_prefab/obj_snowtrucktrunk_lod0	9	0.00412 0.68224 -1.10061 0 -0 -0 1 1 1 1	Obj_SnowCarTRuckTrunk_LOD0@~OBJ_CarTruck/Obj_SnowCarTRuckTrunk.fbx	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	-
+N	OBJ_SnowCarTruckTop_Prefab	obj_snowtrucktop_prefab	9	0 -0.042 0 0 0 0 1 1.48763 1.48763 1.48763	-	-	-
+N	OBJ_SnowCarTruckTop_Prefab/Obj_SnowCarTruckTop_LOD0	obj_snowtrucktop_prefab/obj_snowtrucktop_lod0	9	-0 1.44059 0.10005 0 -0 -0 1 1 1 1	Obj_SnowCarTruckTop_LOD0@~OBJ_CarTruck/OBJ_SnowCarTruckTop.fbx	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	-
+N	OBJ_CarTruckTires_B_Prefab	obj_trucktires_b_prefab	9	0 0 0 0 0 0 1 1 1 1	-	-	OBJ_CarTruckTires_B_LOD2@~OBJ_CarTruck/OBJ_CarTruckTires_B.fbx
+N	OBJ_CarTruckTires_B_Prefab/OBJ_CarTruckTires_B_LOD0	obj_trucktires_b_prefab/obj_trucktires_b_lod0	9	-0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruckTires_B_LOD0@~OBJ_CarTruck/OBJ_CarTruckTires_B.fbx	!OBJ_CarTruckWheels_A01.mat	-
+N	CarTruckRightFrontDoor_Prefab	truckrightfrontdoor_prefab	19	0 0 0 -0 -0 -0 1 1 1 1	-	-	-
+N	CarTruckRightFrontDoor_Prefab/ExitPointRightFront	truckrightfrontdoor_prefab/exitpointrightfront	0	1.783 0.81 0.501 0 0 0 1 1 1 1	-	-	-
+N	CarTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge	truckrightfrontdoor_prefab/truckrightfrontdoorhinge	19	1.013 1.065 1.2446 0 0 0 1 1 1 1	-	-	-
+N	CarTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge/Obj_CarTruckRightDoorMesh_B	truckrightfrontdoor_prefab/truckrightfrontdoorhinge/obj_truckrightdoormesh_b	19	-0.005 0.124 0.003 -0 -0 -0 1 1 1 1	-	-	CarTruckRightDoorMesh_B_LOD2@~OBJ_CarTruck/Obj_CarTruckRightDoorMesh_B.fbx
+N	CarTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge/Obj_CarTruckRightDoorMesh_B/CarTruckRightDoorMesh_B_LOD0	truckrightfrontdoor_prefab/truckrightfrontdoorhinge/obj_truckrightdoormesh_b/truckrightdoormesh_b_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	-	-	-
+N	CarTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge/OBJ_CarTruckRightDoorGlass	truckrightfrontdoor_prefab/truckrightfrontdoorhinge/obj_truckrightdoorglass	19	-0.005 0.113 0.01252 -0 -0 -0 1 1 1.01211 1.0145	CarTruckRightDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRightDoorGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckRightDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRightDoorGlass.fbx
+N	CarTruckRightFrontDoor_Prefab/FrontRightCameraDummy	truckrightfrontdoor_prefab/frontrightcameradummy	0	0.445 1.648 0.284 0 0 0 1 1 1 1	-	-	-
+N	CarTruckRightFrontDoor_Prefab/ItemDropArea	truckrightfrontdoor_prefab/itemdroparea	2	0.47696 0.85796 0.888 0 0 0 1 0.67084 0.39907 0.88	-	-	-
+N	CarTruckRightFrontDoor_Prefab/OBJ_CarTruckDoor	truckrightfrontdoor_prefab/obj_truckdoor	0	0.99663 1.189 1.2562 0 0 0 1 -1 1 1	-	-	-
+N	CarTruckRightFrontDoor_Prefab/OBJ_CarTruckDoor/OBJ_CarTruckDoorEXT_LOD0	truckrightfrontdoor_prefab/obj_truckdoor/obj_truckdoorext_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruckDoorEXT_LOD0@~OBJ_CarTruck/OBJ_CarTruckDoor.fbx	!OBJ_CarTruck_B.mat	-
+N	CarTruckRightFrontDoor_Prefab/OBJ_CarTruckDoor/Obj_CarTrucktDoorINT_LOD0	truckrightfrontdoor_prefab/obj_truckdoor/obj_trucktdoorint_lod0	0	0.14355 0.22655 -1.22507 0 -0 -0 1 1 1 1	Obj_CarTrucktDoorINT_LOD0@~OBJ_CarTruck/OBJ_CarTruckDoor.fbx	!OBJ_CarSedanInterior_A.mat	-
+V	CarTruck_Blackrock_RtDoorOFF
+N					-	-	-
+N	AuroraField_trigger	aurorafield_trigger	0	0 0 0 0 0 -0 1 -0.04104 -0.04104 -0.04104	-	-	-
+N	AuroraElectrolizer_Interiorlight (2)	auroraelectrolizer_interiorlight	0	0 0.301 -0.309 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Interiorlight (2)/Light	auroraelectrolizer_interiorlight/light	0	0.005 1.645 0.337 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Right (2)	auroraelectrolizer_taillight_right	0	0 -0.174 -0.397 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Right (2)/Light	auroraelectrolizer_taillight_right/light	0	0.858 1.4 -2.584 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Left (2)	auroraelectrolizer_taillight_left	0	0 -0.174 -0.397 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Left (2)/Light	auroraelectrolizer_taillight_left/light	0	-0.858 1.4 -2.584 0 0 0 1 1 1 1	-	-	-
+N	ParticleKiller	particlekiller	13	0 1.29 0.479 0 0 0 1 0.93431 0.91521 0.49355	-	-	-
+N	VehicleBed	vehiclebed	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	SpawnPrefab_TruckLoot	spawnprefab_truckloot	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	SprayCan_random	spraycan_random	0	0.4899 0.685 1.1887 0.0865 0.63843 0.648 0.40623 1 1 1	-	-	-
+N	CarRailwayTruckLeftVisor_Prefab	truckleftvisor_prefab	24	-0.401 1.995 0.708 0 0 0 1 1 1 1	-	-	-
+N	CarRailwayTruckLeftVisor_Prefab/CarTruckLeftVisorHinge	truckleftvisor_prefab/truckleftvisorhinge	24	-0.01699 0.01117 0.10041 0 0 0 1 1 1 1	-	-	-
+N	CarRailwayTruckLeftVisor_Prefab/CarTruckLeftVisorHinge/OBJ_CarTruckLeftVisor	truckleftvisor_prefab/truckleftvisorhinge/obj_truckleftvisor	24	0.06399 -0.00447 -0.08391 0 0 0 1 1 1 1	CarRailwayTruckLeftVisorMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckLeftVisor.fbx	!OBJ_RailwayTruck_A01.mat	CarRailwayTruckLeftVisorMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckLeftVisor.fbx
+N	CarRailwayTruckRightVisor_Prefab	truckrightvisor_prefab	24	0.399 1.995 0.708 0 0 0 1 1 1 1	-	-	-
+N	CarRailwayTruckRightVisor_Prefab/CarTruckRightVisorHinge	truckrightvisor_prefab/truckrightvisorhinge	24	0.02694 0.01117 0.10041 0 0 0 1 1 1 1	-	-	-
+N	CarRailwayTruckRightVisor_Prefab/CarTruckRightVisorHinge/OBJ_CarTruckRightVisor	truckrightvisor_prefab/truckrightvisorhinge/obj_truckrightvisor	24	-0.03294 -0.00447 -0.08391 0 0 0 1 1 1 1	CarRailwayTruckRightVisorMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckRightVisor.fbx	!OBJ_RailwayTruck_A01.mat	CarRailwayTruckRightVisorMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckRightVisor.fbx
+N	CarRailwayTruckHoodDoor_WithSnow_Prefab	truckhooddoor_prefab	19	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	CarRailwayTruckHoodDoor_WithSnow_Prefab/CarTruckHoodHinge	truckhooddoor_prefab/truckhoodhinge	19	0.0005 1.4402 1.419 0 0 0 1 1 1 1	-	-	-
+N	CarRailwayTruckHoodDoor_WithSnow_Prefab/CarTruckHoodHinge/OBJ_SnowCarTruckHood_Prefab	truckhooddoor_prefab/truckhoodhinge/obj_snowtruckhood_prefab	19	-0.0003 -0.071 0.59999 -0 -0 -0 1 0.95 0.95 0.95	-	-	-
+N	CarRailwayTruckHoodDoor_WithSnow_Prefab/CarTruckHoodHinge/OBJ_SnowCarTruckHood_Prefab/Obj_SnowCarTruckHood_LOD0	truckhooddoor_prefab/truckhoodhinge/obj_snowtruckhood_prefab/obj_snowtruckhood_lod0	19	-0 0.04238 0.05077 0 -0 -0 1 1 1 1	Obj_SnowCarTruckHood_LOD0@~OBJ_CarTruck/OBJ_SnowCarTruckHood.fbx	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	Obj_SnowCarTruckHood_LOD0@~OBJ_CarTruck/OBJ_SnowCarTruckHood.fbx
+N	CarRailwayTruckHoodDoor_WithSnow_Prefab/CarTruckHoodHinge/OBJ_CarTruckHood	truckhooddoor_prefab/truckhoodhinge/obj_truckhood	19	0.01 -0.08397 0.632 0 0 0 1 1 1 1	CarRailwayTruckHoodMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckHood.fbx	!OBJ_RailwayTruck_A01.mat	CarRailwayTruckHoodMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckHood.fbx
+N	CarRailwayTruckGloveBox_Prefab	truckglovebox_prefab	18	0.5077 1.4049 1.1157 0.00142 0.04616 0.03072 -0.99846 1 1 1	-	-	-
+N	CarRailwayTruckGloveBox_Prefab/CarTruckGloveBoxLidHinge	truckglovebox_prefab/truckgloveboxlidhinge	18	0 -0.0524 -0.041 -0.00389 0.99999 -0 -0 1 1 1	-	-	-
+N	CarRailwayTruckGloveBox_Prefab/CarTruckGloveBoxLidHinge/OBJ_CarTruckGloveBoxLid	truckglovebox_prefab/truckgloveboxlidhinge/obj_truckgloveboxlid	18	-0.0311 0.05468 -0.02157 -0.02684 -0.99857 0.0016 0.04615 1 1.0477 1	CarSedanGloveBoxLidMesh@~OBJ_CarSedan/OBJ_CarSedanGloveBoxLid.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	CarRailwayTruckFuelCover_Prefab	truckfuelcover_prefab	24	0.984 1.3508 -0.143 0.00409 -0.02611 -0.0763 -0.99673 1 1 1	-	-	-
+N	CarRailwayTruckFuelCover_Prefab/CarTruckFuelCoverHinge	truckfuelcover_prefab/truckfuelcoverhinge	24	-0.0296 0.0552 -0.0039 0.00409 -0.02611 -0.0763 0.99673 1 1 1	-	-	-
+N	CarRailwayTruckFuelCover_Prefab/CarTruckFuelCoverHinge/OBJ_CarTruckFuelCover	truckfuelcover_prefab/truckfuelcoverhinge/obj_truckfuelcover	24	0.01592 -0.05191 -0.00544 0 0 0 1 1 1 1	CarRailwayTruckFuelCoverMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckFuelCover.fbx	!OBJ_RailwayTruck_A01.mat	CarRailwayTruckFuelCoverMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckFuelCover.fbx
+N	OBJ_CarTruck_BlackrockBase_Prefab	obj_truckbase_prefab	9	0 0 0 0 -0 -0 1 1 1 1	-	-	-
+N	OBJ_CarTruck_BlackrockBase_Prefab/OBJ_CarTruck_BlackrockBase_Prefab	obj_truckbase_prefab/obj_truckbase_prefab	9	0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruck_BlackrockBase@~OBJ_CarTruck_Blackrock/OBJ_CarTruck_BlackrockBase.fbx	!OBJ_CarTruck_Blackrock_A01.mat|!OBJ_CarTruckWheels_A01.mat	OBJ_CarTruck_BlackrockBase@~OBJ_CarTruck_Blackrock/OBJ_CarTruck_BlackrockBase.fbx
+N	OBJ_CarRailwayTruckFrontGlass_Prefab	obj_truckfrontglass_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	OBJ_CarRailwayTruckFrontGlass_Prefab/OBJ_CarRailwayTruckFrontGlass_LOD0	obj_truckfrontglass_prefab/obj_truckfrontglass_lod0	0	0 0 0 -0 -0 -0 1 1 1 1	CarTruckFrontGlassMesh@~OBJ_CarTruck/OBJ_CarTruckFrontGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckFrontGlassMesh@~OBJ_CarTruck/OBJ_CarTruckFrontGlass.fbx
+N	OBJ_CarRailwayTruckRearGlass_Prefab	obj_truckrearglass_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	OBJ_CarRailwayTruckRearGlass_Prefab/OBJ_CarRailwayTruckRearGlass_LOD0	obj_truckrearglass_prefab/obj_truckrearglass_lod0	0	0 0 0 -0 -0 -0 1 1 1 1	CarTruckRearGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRearGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckRearGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRearGlass.fbx
+N	CarRailwayTruckRadio_Prefab	truckradio_prefab	19	0.012 1.313 1.068 0 0 0 1 0.30392 0.12292 0.13763	-	-	-
+N	TRN_CarRailwayTruckSnow_Prefab	obj_trucksnow_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	TRN_CarRailwayTruckSnow_Prefab/TRN_CarRailwayTruckSnow_LOD0	obj_trucksnow_prefab/obj_trucksnow_lod0	0	0 0 0 -0 -0 -0 1 1 1 1	TRN_CarRailwayTruckSnow@~OBJ_CarRailwayTruck/TRN_CarRailwayTruckSnow.fbx	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	TRN_CarRailwayTruckSnow@~OBJ_CarRailwayTruck/TRN_CarRailwayTruckSnow.fbx
+N	OBJ_CarTruck_BlackrockTopSnow_Prefab	obj_trucktopsnow_prefab	9	0 0 0 0 -0 -0 1 1 1 1	-	-	-
+N	OBJ_CarTruck_BlackrockTopSnow_Prefab/OBJ_CarTruck_BlackrockTopSnow_Prefab	obj_trucktopsnow_prefab/obj_trucktopsnow_prefab	9	0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruck_BlackrockTopSnow@~OBJ_CarTruck_Blackrock/OBJ_CarTruck_BlackrockTopSnow.fbx	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	OBJ_CarTruck_BlackrockTopSnow@~OBJ_CarTruck_Blackrock/OBJ_CarTruck_BlackrockTopSnow.fbx
+N	BlackrockCarTruckLeftFrontDoor_Prefab	truckleftfrontdoor_prefab	19	0 0.005 0 -0 -0 -0 1 1 1 1	-	-	-
+N	BlackrockCarTruckLeftFrontDoor_Prefab/ExitPointLeftFront	truckleftfrontdoor_prefab/exitpointleftfront	19	-1.81913 0.81144 0.63751 0 0 0 1 1 1 1	-	-	-
+N	BlackrockCarTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge	truckleftfrontdoor_prefab/truckleftfrontdoorhinge	19	-0.997 1.014 1.246 0 0 0 1 1 1 1	-	-	-
+N	BlackrockCarTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge/Obj_CarTruckLeftDoorMesh_B	truckleftfrontdoor_prefab/truckleftfrontdoorhinge/obj_truckleftdoormesh_b	19	0.0028 0.175 0.003 -0 -0 -0 1 1 1 1	-	-	Obj_CarTruckLeftDoorMesh_B_LOD2@~OBJ_CarTruck/Obj_CarTruckLeftDoorMesh_B.fbx
+N	BlackrockCarTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge/Obj_CarTruckLeftDoorMesh_B/Obj_CarTruckLeftDoorMesh_B_LOD0	truckleftfrontdoor_prefab/truckleftfrontdoorhinge/obj_truckleftdoormesh_b/obj_truckleftdoormesh_b_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	-	-	-
+N	BlackrockCarTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge/OBJ_CarTruckLeftDoorGlass	truckleftfrontdoor_prefab/truckleftfrontdoorhinge/obj_truckleftdoorglass	19	0.0028 0.16317 0.01 -0 -0 -0 1 1 1.014 1.0131	CarTruckLeftDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckLeftDoorGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckLeftDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckLeftDoorGlass.fbx
+N	BlackrockCarTruckLeftFrontDoor_Prefab/FrontLeftCameraDummy	truckleftfrontdoor_prefab/frontleftcameradummy	0	-0.429 1.648 0.277 0 0 0 1 1 1 1	-	-	-
+N	BlackrockCarTruckLeftFrontDoor_Prefab/ItemDropArea	truckleftfrontdoor_prefab/itemdroparea	2	-0.55667 0.89338 0.889 0 0 0 1 0.70389 0.47878 0.88	-	-	-
+N	BlackrockCarTruckLeftFrontDoor_Prefab/OBJ_Blackrock_TruckdoorLeft	truckleftfrontdoor_prefab/obj_truckdoorleft	9	-0.99424 1.189 1.249 0 0 0 1 1 1 1	-	-	-
+N	BlackrockCarTruckLeftFrontDoor_Prefab/OBJ_Blackrock_TruckdoorLeft/OBJ_Blackrock_TruckDoorLeftEXT_LOD0	truckleftfrontdoor_prefab/obj_truckdoorleft/obj_truckdoorleftext_lod0	9	-0 0 0 0 -0 -0 1 1 1 1	OBJ_Blackrock_TruckDoorLeftEXT_LOD0@~OBJ_CarTruck_Blackrock/OBJ_Blackrock_TruckdoorLeft.fbx	!OBJ_CarTruck_Blackrock_A01.mat	-
+N	BlackrockCarTruckLeftFrontDoor_Prefab/OBJ_Blackrock_TruckdoorLeft/Obj_CarTrucktDooreightINT_LOD0	truckleftfrontdoor_prefab/obj_truckdoorleft/obj_trucktdooreightint_lod0	9	-0 0 0 0 -0 -0 1 1 1 1	Obj_CarTrucktDooreightINT_LOD0@~OBJ_CarTruck_Blackrock/OBJ_Blackrock_TruckdoorLeft.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	OBJ_CarTruckInteriorDetail_Prefab	obj_truckinteriordetail_prefab	0	0 0 0 -0 -0 -0 1 1 1 1	-	-	-
+N	OBJ_CarTruckInteriorDetail_Prefab/OBJ_CarTruckInterior_A_Prefab	obj_truckinteriordetail_prefab/obj_truckinterior_a_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	_OBJ_TruckInterior_A_LOD2@~OBJ_CarTruck/OBJ_CarTruckInterior_A.fbx
+N	OBJ_CarTruckInteriorDetail_Prefab/OBJ_CarTruckInterior_A_Prefab/_OBJ_TruckInterior_A_LOD0	obj_truckinteriordetail_prefab/obj_truckinterior_a_prefab/_obj_truckinterior_a_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	_OBJ_TruckInterior_A_LOD0@~OBJ_CarTruck/OBJ_CarTruckInterior_A.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	OBJ_CarTruckEngine_Prefab	obj_truckengine_prefab	9	0 0 0 0 0 0 1 1 1 1	-	-	OBJ_TruckEngine_LOD2@~OBJ_CarTruck/OBJ_CarTruckEngine.fbx
+N	OBJ_CarTruckEngine_Prefab/OBJ_TruckEngine_LOD0	obj_truckengine_prefab/obj_truckengine_lod0	9	-0 0 0 0 -0 -0 1 1 1 1	OBJ_TruckEngine_LOD0@~OBJ_CarTruck/OBJ_CarTruckEngine.fbx	!OBJ_CarTruck_A01.mat	-
+V	RailwayTruckCannery
+N					-	-	CarRailwayTruckBaseMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckBase.fbx
+N	AuroraField_trigger	aurorafield_trigger	0	0 0 0 0 0 -0 1 -0.04104 -0.04104 -0.04104	-	-	-
+N	AuroraElectrolizer_Interiorlight (2)	auroraelectrolizer_interiorlight	0	0 0.301 -0.309 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Interiorlight (2)/Light	auroraelectrolizer_interiorlight/light	0	0.005 1.645 0.337 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Left (2)	auroraelectrolizer_headlight_left	0	0 0.198 -0.116 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Left (2)/Light	auroraelectrolizer_headlight_left/light	0	-0.789 0.921 2.904 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Left (2)/Lightshaft	auroraelectrolizer_headlight_left/lightshaft	0	-0.789 0.921 2.90399 0.08716 0 0 0.99619 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Right (2)	auroraelectrolizer_taillight_right	0	0 -0.174 -0.397 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Right (2)/Light	auroraelectrolizer_taillight_right/light	0	0.858 1.4 -2.584 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Left (2)	auroraelectrolizer_taillight_left	0	0 -0.174 -0.397 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Taillight_Left (2)/Light	auroraelectrolizer_taillight_left/light	0	-0.858 1.4 -2.584 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Right (2)	auroraelectrolizer_headlight_right	0	0 0.198 -0.116 -0 -0 -0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Right (2)/Light	auroraelectrolizer_headlight_right/light	0	0.809 0.921 2.904 0 0 0 1 1 1 1	-	-	-
+N	AuroraElectrolizer_Headlight_Right (2)/Lightshaft	auroraelectrolizer_headlight_right/lightshaft	0	0.809 0.921 2.904 0.08716 0 0 0.99619 1 1 1	-	-	-
+N	ParticleKiller	particlekiller	13	0 1.29 0.479 0 0 0 1 0.93431 0.91521 0.49355	-	-	-
+N	VehicleBed	vehiclebed	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	SpawnPrefab_TruckLoot	spawnprefab_truckloot	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	CarRailwayTruckLeftVisor_Prefab	truckleftvisor_prefab	24	-0.401 1.995 0.708 0 0 0 1 1 1 1	-	-	-
+N	CarRailwayTruckLeftVisor_Prefab/CarTruckLeftVisorHinge	truckleftvisor_prefab/truckleftvisorhinge	24	-0.01699 0.01117 0.10041 0 0 0 1 1 1 1	-	-	-
+N	CarRailwayTruckLeftVisor_Prefab/CarTruckLeftVisorHinge/OBJ_CarTruckLeftVisor	truckleftvisor_prefab/truckleftvisorhinge/obj_truckleftvisor	24	0.06399 -0.00447 -0.08391 0 0 0 1 1 1 1	CarRailwayTruckLeftVisorMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckLeftVisor.fbx	!OBJ_RailwayTruckCannery_A01.mat	CarRailwayTruckLeftVisorMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckLeftVisor.fbx
+N	CarRailwayTruckRightVisor_Prefab	truckrightvisor_prefab	24	0.399 1.995 0.708 0 0 0 1 1 1 1	-	-	-
+N	CarRailwayTruckRightVisor_Prefab/CarTruckRightVisorHinge	truckrightvisor_prefab/truckrightvisorhinge	24	0.02694 0.01117 0.10041 0 0 0 1 1 1 1	-	-	-
+N	CarRailwayTruckRightVisor_Prefab/CarTruckRightVisorHinge/OBJ_CarTruckRightVisor	truckrightvisor_prefab/truckrightvisorhinge/obj_truckrightvisor	24	-0.03294 -0.00447 -0.08391 0 0 0 1 1 1 1	CarRailwayTruckRightVisorMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckRightVisor.fbx	!OBJ_RailwayTruckCannery_A01.mat	CarRailwayTruckRightVisorMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckRightVisor.fbx
+N	CarRailwayTruckHoodDoor_WithSnow_Prefab	truckhooddoor_prefab	19	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	CarRailwayTruckHoodDoor_WithSnow_Prefab/CarTruckHoodHinge	truckhooddoor_prefab/truckhoodhinge	19	0.0005 1.4402 1.419 0 0 0 1 1 1 1	-	-	-
+N	CarRailwayTruckHoodDoor_WithSnow_Prefab/CarTruckHoodHinge/OBJ_SnowCarTruckHood_Prefab	truckhooddoor_prefab/truckhoodhinge/obj_snowtruckhood_prefab	19	-0.0003 -0.071 0.59999 -0 -0 -0 1 0.95 0.95 0.95	-	-	-
+N	CarRailwayTruckHoodDoor_WithSnow_Prefab/CarTruckHoodHinge/OBJ_SnowCarTruckHood_Prefab/Obj_SnowCarTruckHood_LOD0	truckhooddoor_prefab/truckhoodhinge/obj_snowtruckhood_prefab/obj_snowtruckhood_lod0	19	-0 0.04238 0.05077 0 -0 -0 1 1 1 1	Obj_SnowCarTruckHood_LOD0@~OBJ_CarTruck/OBJ_SnowCarTruckHood.fbx	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	Obj_SnowCarTruckHood_LOD0@~OBJ_CarTruck/OBJ_SnowCarTruckHood.fbx
+N	CarRailwayTruckHoodDoor_WithSnow_Prefab/CarTruckHoodHinge/OBJ_CarTruckHood	truckhooddoor_prefab/truckhoodhinge/obj_truckhood	19	0.01 -0.08397 0.632 0 0 0 1 1 1 1	CarRailwayTruckHoodMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckHood.fbx	!OBJ_RailwayTruck_A01.mat	CarRailwayTruckHoodMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckHood.fbx
+N	CarRailwayTruckGloveBox_Prefab	truckglovebox_prefab	18	0.5077 1.4049 1.1157 0.00142 0.04616 0.03072 -0.99846 1 1 1	-	-	-
+N	CarRailwayTruckGloveBox_Prefab/CarTruckGloveBoxLidHinge	truckglovebox_prefab/truckgloveboxlidhinge	18	0 -0.0524 -0.041 -0.00389 0.99999 -0 -0 1 1 1	-	-	-
+N	CarRailwayTruckGloveBox_Prefab/CarTruckGloveBoxLidHinge/OBJ_CarTruckGloveBoxLid	truckglovebox_prefab/truckgloveboxlidhinge/obj_truckgloveboxlid	18	-0.0311 0.05468 -0.02157 -0.02684 -0.99857 0.0016 0.04615 1 1.0477 1	CarSedanGloveBoxLidMesh@~OBJ_CarSedan/OBJ_CarSedanGloveBoxLid.fbx	!OBJ_RailwayTruckCannery_A01.mat	-
+N	CarRailwayTruckFuelCover_Prefab	truckfuelcover_prefab	24	0.984 1.3508 -0.143 0.00409 -0.02611 -0.0763 -0.99673 1 1 1	-	-	-
+N	CarRailwayTruckFuelCover_Prefab/CarTruckFuelCoverHinge	truckfuelcover_prefab/truckfuelcoverhinge	24	-0.0296 0.0552 -0.0039 0.00409 -0.02611 -0.0763 0.99673 1 1 1	-	-	-
+N	CarRailwayTruckFuelCover_Prefab/CarTruckFuelCoverHinge/OBJ_CarTruckFuelCover	truckfuelcover_prefab/truckfuelcoverhinge/obj_truckfuelcover	24	0.01592 -0.05191 -0.00544 0 0 0 1 1 1 1	CarRailwayTruckFuelCoverMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckFuelCover.fbx	!OBJ_RailwayTruckCannery_A01.mat	CarRailwayTruckFuelCoverMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckFuelCover.fbx
+N	OBJ_CarRailwayTruckBase_Prefab	obj_truckbase_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	OBJ_CarRailwayTruckBase_Prefab/OBJ_CarRailwayTruckBase_LOD0	obj_truckbase_prefab/obj_truckbase_lod0	0	0 0 0 -0 -0 -0 1 1 1 1	CarRailwayTruckBaseMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckBase.fbx	!OBJ_RailwayTruckCannery_A01.mat|!OBJ_CarTruckWheels_A01.mat	CarRailwayTruckBaseMesh@~OBJ_CarRailwayTruck/OBJ_CarRailwayTruckBase.fbx
+N	OBJ_CarRailwayTruckFrontGlass_Prefab	obj_truckfrontglass_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	OBJ_CarRailwayTruckFrontGlass_Prefab/OBJ_CarRailwayTruckFrontGlass_LOD0	obj_truckfrontglass_prefab/obj_truckfrontglass_lod0	0	0 0 0 -0 -0 -0 1 1 1 1	CarTruckFrontGlassMesh@~OBJ_CarTruck/OBJ_CarTruckFrontGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckFrontGlassMesh@~OBJ_CarTruck/OBJ_CarTruckFrontGlass.fbx
+N	OBJ_CarRailwayTruckRearGlass_Prefab	obj_truckrearglass_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	OBJ_CarRailwayTruckRearGlass_Prefab/OBJ_CarRailwayTruckRearGlass_LOD0	obj_truckrearglass_prefab/obj_truckrearglass_lod0	0	0 0 0 -0 -0 -0 1 1 1 1	CarTruckRearGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRearGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckRearGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRearGlass.fbx
+N	CarRailwayTruckRadio_Prefab	truckradio_prefab	19	0.012 1.313 1.068 0 0 0 1 0.30392 0.12292 0.13763	-	-	-
+N	TRN_CarRailwayTruckSnow_Prefab	obj_trucksnow_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	-
+N	TRN_CarRailwayTruckSnow_Prefab/TRN_CarRailwayTruckSnow_LOD0	obj_trucksnow_prefab/obj_trucksnow_lod0	0	0 0 0 -0 -0 -0 1 1 1 1	TRN_CarRailwayTruckSnow@~OBJ_CarRailwayTruck/TRN_CarRailwayTruckSnow.fbx	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	TRN_CarRailwayTruckSnow@~OBJ_CarRailwayTruck/TRN_CarRailwayTruckSnow.fbx
+N	TRN_CarRailwayTruckSnow_Top_Prefab	obj_trucktopsnow_prefab	9	-0.00283 -0.0261 0.00589 0 0 0 1 1.48017 1.48017 1.48017	-	-	-
+N	TRN_CarRailwayTruckSnow_Top_Prefab/Obj_SnowCarRailTruckTop_LOD0	obj_trucktopsnow_prefab/obj_snowtrucktop_lod0	9	-0.02561 1.54109 0.17155 0 -0 -0 1 1 1 1	Obj_SnowCarRailTruckTop_LOD0@~OBJ_CarRailwayTruck/TRN_CarRailwayTruckSnow_Top.fbx	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	-
+N	OBJ_CarTruckInteriorDetail_Prefab	obj_truckinteriordetail_prefab	0	0 0 0 -0 -0 -0 1 1 1 1	-	-	-
+N	OBJ_CarTruckInteriorDetail_Prefab/OBJ_CarTruckInterior_A_Prefab	obj_truckinteriordetail_prefab/obj_truckinterior_a_prefab	0	0 0 0 0 0 0 1 1 1 1	-	-	_OBJ_TruckInterior_A_LOD2@~OBJ_CarTruck/OBJ_CarTruckInterior_A.fbx
+N	OBJ_CarTruckInteriorDetail_Prefab/OBJ_CarTruckInterior_A_Prefab/_OBJ_TruckInterior_A_LOD0	obj_truckinteriordetail_prefab/obj_truckinterior_a_prefab/_obj_truckinterior_a_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	_OBJ_TruckInterior_A_LOD0@~OBJ_CarTruck/OBJ_CarTruckInterior_A.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	RailTruckRightFrontDoor_Prefab	truckrightfrontdoor_prefab	19	0 0 0 -0 -0 -0 1 1 1 1	-	-	-
+N	RailTruckRightFrontDoor_Prefab/ExitPointRightFront	truckrightfrontdoor_prefab/exitpointrightfront	0	1.783 0.81 0.501 0 0 0 1 1 1 1	-	-	-
+N	RailTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge	truckrightfrontdoor_prefab/truckrightfrontdoorhinge	19	1.013 1.065 1.2446 0 0 0 1 1 1 1	-	-	-
+N	RailTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge/Obj_CarTruckRightDoorMesh_B	truckrightfrontdoor_prefab/truckrightfrontdoorhinge/obj_truckrightdoormesh_b	19	-0.005 0.124 0.003 -0 -0 -0 1 1 1 1	-	-	CarTruckRightDoorMesh_B_LOD2@~OBJ_CarTruck/Obj_CarTruckRightDoorMesh_B.fbx
+N	RailTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge/Obj_CarTruckRightDoorMesh_B/CarTruckRightDoorMesh_B_LOD0	truckrightfrontdoor_prefab/truckrightfrontdoorhinge/obj_truckrightdoormesh_b/truckrightdoormesh_b_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	-	-	-
+N	RailTruckRightFrontDoor_Prefab/CarTruckRightFrontDoorHinge/OBJ_CarTruckRightDoorGlass	truckrightfrontdoor_prefab/truckrightfrontdoorhinge/obj_truckrightdoorglass	19	-0.005 0.113 0.01252 -0 -0 -0 1 1 1.01211 1.0145	CarTruckRightDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRightDoorGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckRightDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRightDoorGlass.fbx
+N	RailTruckRightFrontDoor_Prefab/FrontRightCameraDummy	truckrightfrontdoor_prefab/frontrightcameradummy	0	0.445 1.648 0.284 0 0 0 1 1 1 1	-	-	-
+N	RailTruckRightFrontDoor_Prefab/ItemDropArea	truckrightfrontdoor_prefab/itemdroparea	2	0.47696 0.85796 0.888 0 0 0 1 0.67084 0.39907 0.88	-	-	-
+N	RailTruckRightFrontDoor_Prefab/OBJ_CarTruckDoor	truckrightfrontdoor_prefab/obj_truckdoor	0	0.99663 1.189 1.2562 0 0 0 1 -1 1 1	-	-	-
+N	RailTruckRightFrontDoor_Prefab/OBJ_CarTruckDoor/OBJ_CarTruckDoorEXT_LOD0	truckrightfrontdoor_prefab/obj_truckdoor/obj_truckdoorext_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruckDoorEXT_LOD0@~OBJ_CarTruck/OBJ_CarTruckDoor.fbx	!OBJ_RailwayTruckCannery_A01.mat	-
+N	RailTruckRightFrontDoor_Prefab/OBJ_CarTruckDoor/Obj_CarTrucktDoorINT_LOD0	truckrightfrontdoor_prefab/obj_truckdoor/obj_trucktdoorint_lod0	0	0.14355 0.22655 -1.22507 0 -0 -0 1 1 1 1	Obj_CarTrucktDoorINT_LOD0@~OBJ_CarTruck/OBJ_CarTruckDoor.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	RailTruckLeftFrontDoor_Prefab	truckleftfrontdoor_prefab	19	0 0 0 -0 -0 -0 1 1 1 1	-	-	-
+N	RailTruckLeftFrontDoor_Prefab/ExitPointLeftFront	truckleftfrontdoor_prefab/exitpointleftfront	19	-1.81913 0.81144 0.63751 0 0 0 1 1 1 1	-	-	-
+N	RailTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge	truckleftfrontdoor_prefab/truckleftfrontdoorhinge	19	-0.997 1.014 1.246 0 0 0 1 1 1 1	-	-	-
+N	RailTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge/Obj_CarTruckLeftDoorMesh_B	truckleftfrontdoor_prefab/truckleftfrontdoorhinge/obj_truckleftdoormesh_b	19	0.0028 0.175 0.003 -0 -0 -0 1 1 1 1	-	-	Obj_CarTruckLeftDoorMesh_B_LOD2@~OBJ_CarTruck/Obj_CarTruckLeftDoorMesh_B.fbx
+N	RailTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge/Obj_CarTruckLeftDoorMesh_B/Obj_CarTruckLeftDoorMesh_B_LOD0	truckleftfrontdoor_prefab/truckleftfrontdoorhinge/obj_truckleftdoormesh_b/obj_truckleftdoormesh_b_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	-	-	-
+N	RailTruckLeftFrontDoor_Prefab/CarTruckLeftFrontDoorHinge/OBJ_CarTruckLeftDoorGlass	truckleftfrontdoor_prefab/truckleftfrontdoorhinge/obj_truckleftdoorglass	19	0.0028 0.167 0.008 -0 -0 -0 1 1 1.0129 1.0129	CarTruckLeftDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckLeftDoorGlass.fbx	!OBJ_CarTruckGlass_Mat.mat	CarTruckLeftDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckLeftDoorGlass.fbx
+N	RailTruckLeftFrontDoor_Prefab/FrontLeftCameraDummy	truckleftfrontdoor_prefab/frontleftcameradummy	0	-0.429 1.648 0.277 0 0 0 1 1 1 1	-	-	-
+N	RailTruckLeftFrontDoor_Prefab/ItemDropArea	truckleftfrontdoor_prefab/itemdroparea	2	-0.55667 0.89338 0.889 0 0 0 1 0.70389 0.47878 0.88	-	-	-
+N	RailTruckLeftFrontDoor_Prefab/OBJ_RailTruckDoor_Left	truckleftfrontdoor_prefab/obj_truckdoor_left	0	-0.99424 1.189 1.249 0 0 0 1 1 1 1	-	-	-
+N	RailTruckLeftFrontDoor_Prefab/OBJ_RailTruckDoor_Left/OBJ_CarTruckDoorLeftEXT_LOD0	truckleftfrontdoor_prefab/obj_truckdoor_left/obj_truckdoorleftext_lod0	0	-0 0 0 0 -0 -0 1 1 1 1	OBJ_CarTruckDoorLeftEXT_LOD0@~OBJ_RailTruck/OBJ_RailTruckDoor_Left.fbx	!OBJ_RailwayTruck_A01.mat	-
+N	RailTruckLeftFrontDoor_Prefab/OBJ_RailTruckDoor_Left/Obj_CarTrucktDoorINT_LOD0	truckleftfrontdoor_prefab/obj_truckdoor_left/obj_trucktdoorint_lod0	0	0.14355 0.22655 -1.22507 0 -0 -0 1 1 1 1	Obj_CarTrucktDoorINT_LOD0@~OBJ_RailTruck/OBJ_RailTruckDoor_Left.fbx	!OBJ_CarSedanInterior_A.mat	-
+N	OBJ_CarTruckEngine_Prefab	obj_truckengine_prefab	9	0 0 0 -0 -0 -0 1 1 1 1	-	-	OBJ_TruckEngine_LOD2@~OBJ_CarTruck/OBJ_CarTruckEngine.fbx
+N	OBJ_CarTruckEngine_Prefab/OBJ_TruckEngine_LOD0	obj_truckengine_prefab/obj_truckengine_lod0	9	-0 0 0 0 -0 -0 1 1 1 1	OBJ_TruckEngine_LOD0@~OBJ_CarTruck/OBJ_CarTruckEngine.fbx	!OBJ_CarTruck_A01.mat	-
