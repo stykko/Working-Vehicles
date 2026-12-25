@@ -44,6 +44,7 @@ namespace CamperTool
             }
             else Console.WriteLine("Brush not found (" + abr + "): round dabs");
 
+            if (args.Length > 2 && args[2] == "bus") { Bus(preview, mod); return 0; }      // only the bus's room: the other pictures are not written again
             Console.WriteLine("Painting textures...");
             Img ext = TexGen.Exterior(), intr = TexGen.Interior(), lights = TexGen.Lights();
             Png.Save(ext, Path.Combine(mod, "camper_ext.png"), false);
@@ -101,6 +102,23 @@ namespace CamperTool
             File.Copy(Path.Combine(mod, "nails_icon.png"), Path.Combine(preview, "nails_icon.png"), true);
             Console.WriteLine("Done: " + preview);
             return 0;
+        }
+
+        /// <summary>Paints camper_bus.png and draws the bus's room (without the bus's own ceiling, which only the game has).</summary>
+        static void Bus(string preview, string mod)
+        {
+            Img bus = TexGen.Bus(TexGen.Interior());
+            Png.Save(bus, Path.Combine(mod, "camper_bus.png"), false);
+            var tB = new Tex(bus); var tL = new Tex(TexGen.Lights());
+            var spots = new List<BoxSpec>();
+            var md = CamperGeo.BusInterior(spots, new CamperGeo.Alcove(), CamperGeo.BusRH, false);
+            Console.WriteLine("Bus room: " + md.v.Count + " verts, " + (md.sub[0].Count + md.sub[1].Count) / 3 + " tris, " + spots.Count + " spots");
+            var room = new Model { m = md, tex = new[] { tB, tL, tL }, unlit = new[] { false, true, true } };
+            Vector3 lamp = new Vector3(0f, 1.5f, 0f);
+            Shot(preview, "bus_back.png", 960, 640, new Vector3(0.3f, 1.65f, 4.1f), new Vector3(-0.1f, 1.2f, -3.0f), 72f, true, lamp, room);
+            Shot(preview, "bus_side.png", 960, 640, new Vector3(1.2f, 1.6f, 1.6f), new Vector3(-1.7f, 1.2f, -0.6f), 72f, true, lamp, room);
+            Shot(preview, "bus_front.png", 960, 640, new Vector3(-0.4f, 1.65f, -3.4f), new Vector3(0.1f, 1.2f, 4.0f), 72f, true, lamp, room);
+            Shot(preview, "bus_window.png", 960, 640, new Vector3(0.2f, 1.6f, 0.1f), new Vector3(1.7f, 1.35f, 0.0f), 62f, true, new Vector3(0f, 1.6f, 0.6f), room);
         }
 
         static void Shot(string dir, string name, int w, int h, Vector3 eye, Vector3 at, float fov, bool inside, params Model[] ms) { Shot(dir, name, w, h, eye, at, fov, inside, Vector3.zero, ms); }

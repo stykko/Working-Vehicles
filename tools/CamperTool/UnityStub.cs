@@ -35,6 +35,8 @@ namespace UnityEngine
     public static class Mathf
     {
         public static float Abs(float f) { return Math.Abs(f); }
+        public static float Cos(float f) { return (float)Math.Cos(f); }
+        public static float Sin(float f) { return (float)Math.Sin(f); }
         public static float Clamp01(float f) { return f < 0 ? 0 : f > 1 ? 1 : f; }
         public static float Max(float a, float b) { return Math.Max(a, b); }
         public static float Min(float a, float b) { return Math.Min(a, b); }

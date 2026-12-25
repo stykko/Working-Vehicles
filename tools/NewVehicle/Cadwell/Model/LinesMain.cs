@@ -1,0 +1,1 @@
+static class LinesMain { static void Main(string[] a) { for (int i = 2; i < a.Length; i++) Photo.Lines(a[0], a[i], a[1] + "\\l_" + a[i] + ".txt"); } }

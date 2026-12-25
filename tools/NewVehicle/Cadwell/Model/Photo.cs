@@ -1,0 +1,10 @@
+using System; using System.Collections.Generic; using System.IO; using static System.Math;
+/// <summary>The cameras of the photos, found with the marked points: to put the model on top of the real car.</summary>
+static class Photo
+{
+    public static double[] Cam(string file, string n) { foreach (string l in File.ReadAllLines(file)) { var t = l.Split(' '); if (t[0] == n) { var c = new double[7]; for (int i = 0; i < 7; i++) c[i] = double.Parse(t[i + 1], System.Globalization.CultureInfo.InvariantCulture); return c; } } return null; }
+    public static bool Project(double[] c, V3 p, out double u, out double v) { double dx = p.x - c[0], dy = p.y - c[1], dz = p.z - c[2], cy = Cos(c[3]), sy = Sin(c[3]), cp = Cos(c[4]), sp = Sin(c[4]), cr = Cos(c[5]), sr = Sin(c[5]); double x1 = cy * dx - sy * dz, z1 = sy * dx + cy * dz, y2 = cp * dy + sp * z1, z2 = -sp * dy + cp * z1, x3 = cr * x1 + sr * y2, y3 = -sr * x1 + cr * y2; u = 600 + c[6] * 1000 * x3 / z2; v = 400 - c[6] * 1000 * y3 / z2; return z2 > 0.3; }
+    public static V3 Ray(double[] c, double u, double v) { double x3 = (u - 600) / (c[6] * 1000), y3 = -(v - 400) / (c[6] * 1000), cr = Cos(c[5]), sr = Sin(c[5]), cp = Cos(c[4]), sp = Sin(c[4]), cy = Cos(c[3]), sy = Sin(c[3]); double x1 = cr * x3 - sr * y3, y2 = sr * x3 + cr * y3, z1 = sp * y2 + cp, dy = cp * y2 - sp; return new V3(cy * x1 + sy * z1, dy, -sy * x1 + cy * z1).Unit; }
+    /// <summary>Writes the lines of the model as they would be seen in the photo: name x0 y0 x1 y1.</summary>
+    public static void Lines(string cams, string photo, string file) { double[] c = Cam(cams, photo); using (var w = new StreamWriter(file)) foreach (var l in Cad.Lines()) for (int m = 0; m < 2; m++) for (int i = 0; i + 1 < l.Value.Count; i++) { V3 a = l.Value[i], b = l.Value[i + 1]; if (m == 1) { a.x = -a.x; b.x = -b.x; } double u0, v0, u1, v1; if (Project(c, a, out u0, out v0) && Project(c, b, out u1, out v1)) w.WriteLine(l.Key + " " + u0.ToString("0.0") + " " + v0.ToString("0.0") + " " + u1.ToString("0.0") + " " + v1.ToString("0.0")); } }
+}

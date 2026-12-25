@@ -113,7 +113,7 @@ namespace CamperTool
     }
 
     /// <summary>Paints the four motorhome images.</summary>
-    internal static class TexGen
+    internal static partial class TexGen
     {
         /// <summary>The painter's brush (the author's TLD brush, tools\CamperTool\assets\TLD_Brush.abr). Null: a soft round dab.</summary>
         public static BrushTip Tip;

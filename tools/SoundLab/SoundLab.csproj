@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Makes every generated sound of the mod (sounds.bin). It uses no recordings: engines are simulated (gas flow in cylinders, intake
+       and exhaust), tools and switches are struck metal and plastic (modal synthesis). Not part of the mod itself. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net6.0</TargetFramework>
+    <RollForward>LatestMajor</RollForward>
+    <AssemblyName>SoundLab</AssemblyName>
+    <RootNamespace>SoundLab</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Optimize>true</Optimize>
+    <TieredPGO>true</TieredPGO>
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ModDir>$(MSBuildProjectDirectory)\..\..\</ModDir>
+  </PropertyGroup>
+
+  <!-- the mod's own sound code and gearbox: the previews are made with what the game runs (FakeUnity.cs stands in for the game) -->
+  <ItemGroup>
+    <Compile Include="$(ModDir)SoundCodec.cs" Link="Mod\SoundCodec.cs" />
+    <Compile Include="$(ModDir)SoundBank.cs" Link="Mod\SoundBank.cs" />
+    <Compile Include="$(ModDir)EngineVoice.cs" Link="Mod\EngineVoice.cs" />
+    <Compile Include="$(ModDir)EngineSound.cs" Link="Mod\EngineSound.cs" />
+    <Compile Include="$(ModDir)Sounds.cs" Link="Mod\Sounds.cs" />
+    <Compile Include="$(ModDir)Gearbox.cs" Link="Mod\Gearbox.cs" />
+    <!-- the bank last made (build again after making a new one) and the author's recorded takes -->
+    <EmbeddedResource Include="$(ModDir)sounds.bin" LogicalName="WorkingVehicles.sounds.bin" Condition="Exists('$(ModDir)sounds.bin')" />
+    <EmbeddedResource Include="$(ModDir)snd_part_out.bin" LogicalName="WorkingVehicles.snd_part_out.bin" />
+  </ItemGroup>
+
+</Project>
