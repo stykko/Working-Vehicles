@@ -14,9 +14,9 @@ namespace WorkingVehicles
     /// and two buttons (lights, air conditioning). The game's dashboard is part of the interior mesh, with no loose parts:
     /// that's why custom faces and needles are placed on top, in the exact spot (calculated automatically and adjustable with the dashboard adjustment key).
     /// </summary>
-    internal class Dashboard
+    internal partial class Dashboard
     {
-        public const int Rpm = 0, Fuel = 1, Vel = 2, Lights = 3, Ac = 4, Trunk = 5;
+        public const int Rpm = 0, Fuel = 1, Vel = 2, Lights = 3, Ac = 4, Trunk = 5, Dome = 6;
         static readonly string[] nameList =
         {
             "indicador IZQUIERDO (RPM, el grande)", "indicador del MEDIO (combustible, el chico)", "indicador DERECHO (velocímetro, el grande)",
@@ -49,23 +49,65 @@ namespace WorkingVehicles
         bool childrenManual;
 
         public bool lights, ac, trunkOpen;
+        /// <summary>The bus: its second switch shuts the entry door (it has no A/C: the cab is open to the cold, the user).</summary>
+        public bool doorClosed;
         public bool inAdjust;
         int step;
         readonly Frame[] fresh = new Frame[5];
 
         float rpmM, velM, fuelM = 0.7f, rpmNoise;
+        /// <summary>The gearbox's revolutions per minute (set every frame while driving); below 0: worked out from the speed.</summary>
+        public float gearRpm = -1f;
+        /// <summary>The gearbox's label (N, R, 1..6, D1..D6) for the gear window on the dashboard; null hides it.</summary>
+        public string gearLabel;
+        Renderer gearR;
+        Mesh gearMesh;
+        int gearCell = -1;
+        static Texture2D gearTex;
+        static Material gearMat;
         public float fuel = 0.7f;          // 0..1 (used later, when there is fuel)
         int hover = -1;
         AudioSource srcAc, srcClick;
-        float volAc;
+        float spinAc, gainAc;              // the blower: 0 stopped .. 1 at speed
 
-        static AudioClip clipAc, clipClick;
-        static Texture2D[] faces = new Texture2D[3];
+        static Texture2D[] faces = new Texture2D[7];
         static Shader shWithoutLight, shColor;
         static bool shSearched;
         static readonly Dictionary<int, Material> matsColor = new Dictionary<int, Material>();
-        static readonly Material[] matsFace = new Material[3];
-        static readonly Material[] matsFaceLight = new Material[3];
+        static readonly Material[] matsFace = new Material[5];
+        static readonly Material[] matsFaceLight = new Material[5];
+        // the bus has its own faces (3 = revs up to 5000, 4 = speed up to 80 km/h): its diesel revs lower and it is slower
+        int FaceIdx(int i) { return bus && i == Rpm ? 3 : bus && i == Vel ? 4 : i; }
+        float RpmScale { get { return own != null ? own.revScale : bus ? 5000f : 6000f; } }
+        /// <summary>The snowmobile: no cabin, so no dome light, no A/C and no trunk button.</summary>
+        bool Sled { get { return own != null && own.sled; } }
+        /// <summary>The old pickup: a heater on that switch, not A/C.</summary>
+        bool Heater { get { return own != null && own.heater; } }
+        /// <summary>What the last mark of the speed dial means, in km/h.</summary>
+        float VelScale
+        {
+            get
+            {
+                if (!Settings.Mph()) return own != null ? own.speedScale : bus ? 80f : 100f;
+                return (own != null ? own.speedScaleMph : bus ? 50f : 80f) * KmPerMile;
+            }
+        }
+        const float KmPerMile = 1.609344f;
+        static bool mphShown;
+        /// <summary>Mod Options, km/h or mph: the dials of all vehicles change (they share their materials).</summary>
+        public static void Units()
+        {
+            if (Settings.Mph() == mphShown) return;
+            mphShown = Settings.Mph();
+            foreach (int i in new[] { Vel, 4 })
+            {
+                if (matsFace[i] != null) matsFace[i].mainTexture = Face(InUnit(i));
+                if (matsFaceLight[i] != null) matsFaceLight[i].mainTexture = Face(InUnit(i));
+            }
+            foreach (OwnCar o in OwnCar.All) foreach (CarLook l in o.looks) l.Units();
+        }
+        /// <summary>The picture of a face: 5 and 6 are the speed dials of the game's cars and of the bus in mph.</summary>
+        static int InUnit(int i) { return !Settings.Mph() ? i : i == Vel ? 5 : i == 4 ? 6 : i; }
         readonly Renderer[] facesR = new Renderer[3];
         readonly Renderer[] armsR = new Renderer[3];
         readonly Color[] colNeedle = new Color[3];
@@ -77,7 +119,7 @@ namespace WorkingVehicles
         {
             try
             {
-                var t = new Dashboard { root = root, car = car, fwdL = fwdLocal.sqrMagnitude > 0.001f ? fwdLocal.normalized : Vector3.forward };
+                var t = new Dashboard { root = root, car = car, bus = Bus.Is(root), own = OwnCar.Of(root), fwdL = fwdLocal.sqrMagnitude > 0.001f ? fwdLocal.normalized : Vector3.forward };
                 t.Prepare(root.InverseTransformPoint(eyeWorld));
                 return t;
             }
@@ -90,7 +132,7 @@ namespace WorkingVehicles
 
         void Prepare(Vector3 eyeL)
         {
-            if (!Load() && !LockedList())
+            if ((own != null || !Load()) && !LockedList())
             {
                 Values(eyeL);
                 MelonLoader.MelonLogger.Msg("[Dashboard] positions calculated automatically (if they don't match the gauges, use the dashboard adjustment key)");
@@ -98,6 +140,137 @@ namespace WorkingVehicles
             else MelonLoader.MelonLogger.Msg("[Dashboard] positions loaded from the adjustment file");
             Build();
             CreateHeadlights();
+            if (!Sled) CreateDome(eyeL);
+        }
+
+        // ------------------------------------------------------------------ dome light (1.8.16; model and button 1.8.17)
+
+        public bool dome;
+        Light domeLight;
+        GameObject domeGroup;
+        Transform domeKey;
+        Renderer domeLens, domeKeyR;
+        Vector3 domeEye;
+
+        /// <summary>
+        /// A small lamp on the roof, a bit ahead of the driver's head and toward the middle of the cabin, with its rocker switch beside it.
+        /// It sits on the real headliner (a ray against the interior model) unless the player placed it by hand.
+        /// </summary>
+        void CreateDome(Vector3 eyeL)
+        {
+            try
+            {
+                domeEye = eyeL;
+                if (domeGroup != null) UnityEngine.Object.Destroy(domeGroup);
+                Vector3 rgt = Vector3.Cross(Vector3.up, fwdL).normalized;
+                Vector3 p = Vector3.zero, n = Vector3.down;
+                bool placed = false;
+                foreach (Lamps.Mark m in Lamps.Of(Garage.Family(root.name)))
+                    if (m.kind == 'D') { p = m.p; n = m.n; placed = true; }
+                if (!placed)
+                {
+                    Vector3 target = eyeL - rgt * Vector3.Dot(eyeL, rgt) * 0.85f + Vector3.up * 0.5f + fwdL * 0.4f;
+                    Vector3 d = (target - eyeL).normalized, hp, hn;
+                    if (Ray(Geometry(root), eyeL, d, 1.4f, out hp, out hn) && hn.y < -0.4f) { p = hp; n = hn.normalized; placed = true; }
+                }
+                if (!placed && bus)
+                {
+                    // the bus: on its headliner, measured on the model (flat there, y 3.286). The ray up hit the collision at 3.05 and the
+                    // lamp hung under the roof (the user)
+                    p = new Vector3(-0.35f, 3.282f, 3.75f); n = Vector3.down; placed = true;
+                    MelonLoader.MelonLogger.Msg("[Dashboard] bus dome light on the headliner at " + p.ToString("F2"));
+                }
+                if (!placed)
+                {
+                    p = eyeL + Vector3.up * (car ? 0.16f : 0.22f) + fwdL * 0.22f; p -= rgt * Vector3.Dot(p, rgt) * 0.6f; n = Vector3.down;
+                    // the pickup's headliner is not part of its interior model: straight up to the roof of its collision, which has the same height
+                    // (the lamp hung 6 cm under it)
+                    try
+                    {
+                        float best = float.MaxValue;
+                        foreach (RaycastHit h in Physics.RaycastAll(root.TransformPoint(p - Vector3.up * 0.15f), root.up, 0.6f, ~0, QueryTriggerInteraction.Ignore))
+                        {
+                            if (h.collider == null || h.distance >= best || !h.collider.transform.IsChildOf(root) || h.collider.name.ToLowerInvariant().Contains("snow")) continue;
+                            best = h.distance; p = root.InverseTransformPoint(h.point); placed = true;
+                        }
+                    }
+                    catch (Exception) { }
+                }
+
+                domeGroup = new GameObject("WV_Dome");
+                domeGroup.transform.SetParent(root, false);
+                domeGroup.transform.localPosition = p;
+                domeGroup.transform.localRotation = Quaternion.LookRotation(-n, UpOf(n, fwdL));
+                Transform g = domeGroup.transform;
+                Box(g, "Carcasa", new Vector3(0f, 0f, -0.010f), new Vector3(0.17f, 0.075f, 0.020f), Hood.Mat(new Color(0.46f, 0.44f, 0.41f)));
+                Box(g, "Marco", new Vector3(0f, 0f, -0.0205f), new Vector3(0.142f, 0.056f, 0.003f), Hood.Mat(new Color(0.30f, 0.29f, 0.27f)));
+                domeLens = Box(g, "Lente", new Vector3(0f, 0f, -0.0225f), new Vector3(0.128f, 0.044f, 0.003f), Hood.Mat(new Color(0.78f, 0.76f, 0.70f))).GetComponent<Renderer>();
+                // rocker switch on the side of the lamp that faces the middle of the cabin... or the driver if the lamp is in the middle
+                Box(g, "BaseBoton", new Vector3(0.112f, 0f, -0.006f), new Vector3(0.036f, 0.028f, 0.012f), Hood.Mat(new Color(0.10f, 0.10f, 0.11f)));
+                domeKey = new GameObject("Tecla").transform;
+                domeKey.SetParent(g, false);
+                domeKey.localPosition = new Vector3(0.112f, 0f, -0.013f);
+                domeKeyR = Box(domeKey, "Tecla", new Vector3(0f, 0f, -0.003f), new Vector3(0.024f, 0.016f, 0.008f), Hood.Mat(new Color(0.20f, 0.20f, 0.21f))).GetComponent<Renderer>();
+
+                var lo = new GameObject("WV_DomeLight");
+                lo.transform.SetParent(root, false);
+                lo.transform.localPosition = p + n * 0.06f;
+                domeLight = lo.AddComponent<Light>();
+                lo.transform.SetParent(g, true);
+                domeLight.type = LightType.Point;
+                domeLight.range = 2.3f;
+                domeLight.intensity = 0.9f;
+                domeLight.color = new Color(1f, 0.86f, 0.62f);
+                domeLight.shadows = LightShadows.None;
+                domeLight.renderMode = LightRenderMode.ForcePixel;
+                RefreshDome(false);
+                MelonLoader.MelonLogger.Msg("[Dashboard] dome light " + (placed ? "on the roof" : "estimated (roof not found)") + " at " + p.ToString("F2"));
+            }
+            catch (Exception e) { MelonLoader.MelonLogger.Warning("[Dashboard] dome light: " + e.Message); }
+        }
+
+        bool domeHover;
+
+        void RefreshDome(bool hover)
+        {
+            domeHover = hover;
+            if (domeLight != null) domeLight.enabled = dome;
+            if (domeLens != null) domeLens.sharedMaterial = dome ? MatGloss(new Color(1f, 0.93f, 0.74f)) : Hood.Mat(new Color(0.78f, 0.76f, 0.70f));
+            if (domeKey != null) domeKey.localRotation = Quaternion.Euler(0f, dome ? 12f : -12f, 0f);
+            if (domeKeyR != null) domeKeyR.sharedMaterial = Hood.Mat(hover ? new Color(0.42f, 0.42f, 0.44f) : new Color(0.20f, 0.20f, 0.21f));
+        }
+
+        /// <summary>Is the crosshair on the dome light's switch (or the lamp itself)?</summary>
+        bool AimDome(Vector3 o, Vector3 f)
+        {
+            if (domeKey == null || domeGroup == null) return false;
+            foreach (Transform t in new[] { domeKey, domeGroup.transform })
+            {
+                Vector3 d = t.position - o;
+                float dist = d.magnitude;
+                if (dist < 0.05f || dist > 1.9f) continue;
+                float lim = Mathf.Atan2(t == domeKey ? 0.022f : 0.06f, dist) * Mathf.Rad2Deg + 1.3f;
+                if (Vector3.Angle(f, d / dist) < lim) return true;
+            }
+            return false;
+        }
+        /// <param name="power">the vehicle has a battery with charge</param>
+        public string ToggleDome(bool power)
+        {
+            if (Sled) { Click(true); return L.T("La moto de nieve no tiene luz de techo", "The snowmobile has no dome light"); }
+            if (!dome && !power) { Click(true); return L.T("Sin batería: la luz de techo no enciende", "No battery: the dome light won't turn on"); }
+            dome = !dome;
+            RefreshDome(domeHover);
+            Click(dome);
+            return dome ? L.T("Luz de techo encendida", "Dome light on") : L.T("Luz de techo apagada", "Dome light off");
+        }
+
+        /// <summary>The battery died or was taken out: the dome light goes off.</summary>
+        public void DomePower(bool power)
+        {
+            if (power || !dome) return;
+            dome = false;
+            RefreshDome(domeHover);
         }
 
         // ---- interior geometry (to find the dashboard with rays)
@@ -122,7 +295,8 @@ namespace WorkingVehicles
                 {
                     if (r == null) continue;
                     string n = r.gameObject.name.ToLowerInvariant();
-                    if (!n.Contains("interior") || n.Contains("door") || n.Contains("lod1") || n.Contains("lod2")) continue;
+                    bool busBody = n.EndsWith("mainbody") && Bus.Is(root);     // the bus's interior is part of its single body mesh
+                    if ((!n.Contains("interior") && !busBody) || n.Contains("door") || n.Contains("lod1") || n.Contains("lod2")) continue;
                     MeshFilter mf = r.GetComponent<MeshFilter>();
                     if (mf == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable) continue;
                     if (!seen.Add(mf.sharedMesh.name)) continue;
@@ -176,12 +350,13 @@ namespace WorkingVehicles
         }
 
         /// <summary>Buttons: lights, A/C and the trunk (cars: unlock; pickup: tailgate), placed right below the lights button.</summary>
-        int Buttons { get { return car && !Settings.CarTrunkButton() ? 2 : 3; } }
+        int Buttons { get { return bus || Sled ? 1 : car && (!Settings.CarTrunkButton() || own != null && own.bed) ? 2 : 3; } }     // the bus: only the lights (no A/C, no trunk; the door is opened on foot, the user)
 
         Frame BtnFrame(int j, float k)
         {
             if (j < 2) return frames[3 + j];
             Frame f = frames[3];
+            if (own != null) { f.p = own.trunkSwitch; return f; }       // one more in its row of switches
             f.p = f.p - UpOf(f.n, fwdL) * 0.062f * k;
             return f;
         }
@@ -194,6 +369,8 @@ namespace WorkingVehicles
             Vector3 rgt = Vector3.Cross(Vector3.up, fwdL).normalized;
             // (horizontal offset in degrees, vertical offset in degrees) of each element relative to looking straight ahead
             float[,] ang = { { -11.3f, 3.1f }, { -5.1f, 3.1f }, { 1.5f, 3.1f }, { 21.6f, -1.7f }, { 25.2f, -1.7f } };
+            // the bus: you sit high and the instrument panel is low, behind the (almost flat) steering wheel: gauges 15° down, switches 19° down
+            if (bus) ang = new float[,] { { -9f, -15f }, { -3.5f, -15f }, { 2f, -15f }, { 19f, -19f }, { 23f, -19f } };
             Vector3 nGroup = Vector3.zero;
             for (int i = 0; i < 5; i++)
             {
@@ -213,6 +390,7 @@ namespace WorkingVehicles
 
         // ---- already adjusted positions (they ship with the mod: nobody has to calibrate anything)
         public bool car;          // car: own adjustment file and own fixed positions
+        public bool bus;          // prison bus: own adjustment file, positions worked out on its own dashboard (no fixed set yet)
 
         // Fixed positions for CARS (tuned in game, from WorkingVehicles_dashboard_car.txt). Same format as the truck set.
         static readonly string[] lockedSetCar =
@@ -222,6 +400,16 @@ namespace WorkingVehicles
             "2|-0.3626445;1.2472494;1.147333|-1.3345952E-07;-0.0023747745;-0.9999972",
             "3|-0.03830439;1.2117085;1.0586061|0.023979045;-0.025487674;-0.99938756",
             "4|0.024502099;1.2169034;1.0586624|0.023984458;-0.025505256;-0.9993869"
+        };
+
+        // Fixed positions for the PRISON BUS (tuned in game by the user, from WorkingVehicles_dashboard_bus.txt, size 1.54).
+        static readonly string[] lockedSetBus =
+        {
+            "0|-0.79130155;1.9901032;4.2779956|0;0.31125268;-0.95032716",
+            "1|-1.1675336;2.0064323;4.2833433|0;0.31125268;-0.95032716",
+            "2|-1.0185721;1.9772016;4.27377|0;0.31125268;-0.95032716",
+            "3|-0.41762394;2.0084567;4.2840066|0;0.3112527;-0.9503272",
+            "4|-0.4156069;1.9269172;4.2573004|0;0.3112527;-0.9503272"
         };
 
         static readonly string[] lockedSetTruck =
@@ -237,7 +425,8 @@ namespace WorkingVehicles
         {
             try
             {
-                string[] lockedSet = car ? lockedSetCar : lockedSetTruck;
+                if (own != null) { OwnFrames(); return true; }
+                string[] lockedSet = bus ? lockedSetBus : car ? lockedSetCar : lockedSetTruck;
                 if (lockedSet.Length < 5) return false;
                 foreach (string l in lockedSet)
                 {
@@ -252,7 +441,7 @@ namespace WorkingVehicles
         }
 
         // ---- adjustment file
-        string FilePath() { return car ? Cfg.DataFile("WorkingVehicles_dashboard_car.txt", "WorkingVehicles_dashboard_car.txt") : Cfg.DataFile("WorkingVehicles_dashboard.txt", "CamionetaConducible_tablero.txt"); }
+        string FilePath() { if (bus) return Cfg.DataFile("WorkingVehicles_dashboard_bus.txt", "WorkingVehicles_dashboard_bus.txt"); return car ? Cfg.DataFile("WorkingVehicles_dashboard_car.txt", "WorkingVehicles_dashboard_car.txt") : Cfg.DataFile("WorkingVehicles_dashboard.txt", "CamionetaConducible_tablero.txt"); }
 
         bool Load()
         {
@@ -320,7 +509,7 @@ namespace WorkingVehicles
         static Texture2D Face(int i)
         {
             if (faces[i] != null) return faces[i];
-            string[] shortName = { "dashboard_rpm.png", "dashboard_fuel.png", "dashboard_speed.png" };
+            string[] shortName = { "dashboard_rpm.png", "dashboard_fuel.png", "dashboard_speed.png", "dashboard_rpm_bus.png", "dashboard_speed_bus.png", "dashboard_speed_mph.png", "dashboard_speed_bus_mph.png" };
             try
             {
                 using (Stream st = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("WorkingVehicles." + shortName[i]))
@@ -345,12 +534,71 @@ namespace WorkingVehicles
             return faces[i];
         }
 
+        /// <summary>The gear window's picture: a 4x4 sheet of N, R, 1..6, D1..D6 (amber digits on a black LCD).</summary>
+        static Material GearMat()
+        {
+            if (gearMat != null) return gearMat;
+            try
+            {
+                using (Stream st = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("WorkingVehicles.dashboard_gear.png"))
+                {
+                    if (st != null)
+                    {
+                        var ms = new MemoryStream();
+                        st.CopyTo(ms);
+                        var t = new Texture2D(2, 2, TextureFormat.RGBA32, true);
+                        if (ImageConversion.LoadImage(t, ms.ToArray()))
+                        {
+                            t.wrapMode = TextureWrapMode.Clamp; t.filterMode = FilterMode.Bilinear; t.anisoLevel = 4;
+                            t.hideFlags = HideFlags.DontUnloadUnusedAsset;
+                            gearTex = t;
+                        }
+                    }
+                }
+            }
+            catch (Exception e) { MelonLoader.MelonLogger.Warning("[Dashboard] gear window: " + e.Message); }
+            Shader sh = WithoutLight();
+            Material m = sh != null ? new Material(sh) : new Material(Hood.Mat(Color.white));
+            try { if (gearTex != null) m.mainTexture = gearTex; } catch (Exception) { }
+            try { m.color = Color.white; } catch (Exception) { }
+            m.hideFlags = HideFlags.DontUnloadUnusedAsset;
+            gearMat = m;
+            return m;
+        }
+
+        static int GearCell(string label)
+        {
+            if (string.IsNullOrEmpty(label)) return -1;
+            if (label == "N") return 0;
+            if (label == "R") return 1;
+            if (label == "D") return 14;
+            int n;
+            if (label[0] == 'D' && label.Length > 1 && int.TryParse(label.Substring(1), out n)) return n >= 1 && n <= 6 ? 7 + n : -1;
+            if (int.TryParse(label, out n)) return n >= 1 && n <= 6 ? 1 + n : -1;
+            return -1;
+        }
+
+        void SetGearCell(int cell)
+        {
+            if (gearMesh == null || cell == gearCell) return;
+            gearCell = cell;
+            if (cell < 0) return;
+            float u0 = (cell % 4) / 4f, u1 = u0 + 0.25f, v1 = 1f - (cell / 4) / 4f, v0 = v1 - 0.25f;
+            var uv = new Vector2[8];
+            for (int s = 0; s < 2; s++)
+            {
+                uv[s * 4 + 0] = new Vector2(u0, v0); uv[s * 4 + 1] = new Vector2(u1, v0);
+                uv[s * 4 + 2] = new Vector2(u1, v1); uv[s * 4 + 3] = new Vector2(u0, v1);
+            }
+            gearMesh.uv = uv;
+        }
+
         static Material MatFace(int i)
         {
             if (matsFace[i] != null) return matsFace[i];
             Shader sh = WithoutLight();
             Material m = sh != null ? new Material(sh) : new Material(Hood.Mat(Color.white));
-            try { m.mainTexture = Face(i); } catch (Exception) { }
+            try { m.mainTexture = Face(InUnit(i)); } catch (Exception) { }
             try { m.color = Color.white; } catch (Exception) { }
             m.hideFlags = HideFlags.DontUnloadUnusedAsset;
             matsFace[i] = m;
@@ -362,7 +610,7 @@ namespace WorkingVehicles
         {
             if (matsFaceLight[i] != null) return matsFaceLight[i];
             Material m = new Material(Hood.Mat(Color.white));
-            try { m.mainTexture = Face(i); } catch (Exception) { }
+            try { m.mainTexture = Face(InUnit(i)); } catch (Exception) { }
             try { m.color = new Color(0.85f, 0.85f, 0.85f); } catch (Exception) { }
             m.hideFlags = HideFlags.DontUnloadUnusedAsset;
             matsFaceLight[i] = m;
@@ -374,9 +622,10 @@ namespace WorkingVehicles
         {
             if (!force && on == lit) return;
             lit = on;
+            if (own != null) IlluminateOwn(on);
             for (int i = 0; i < 3; i++)
             {
-                if (facesR[i] != null) facesR[i].sharedMaterial = on ? MatFace(i) : MatFaceLight(i);
+                if (facesR[i] != null) facesR[i].sharedMaterial = on ? MatFace(FaceIdx(i)) : MatFaceLight(FaceIdx(i));
                 if (armsR[i] != null) armsR[i].sharedMaterial = on ? MatGloss(colNeedle[i]) : Hood.Mat(colNeedle[i] * 0.8f);
             }
         }
@@ -494,16 +743,21 @@ namespace WorkingVehicles
 
         // ------------------------------------------------------------------ assembly
 
+        /// <summary>Of the gauges and buttons (Mod Options); a car of the mod's own has its own ones, part of its model.</summary>
+        float Size() { return own != null ? 1f : Settings.Tune(bus ? VehKind.Bus : car ? VehKind.Car : VehKind.Truck).dashboardSize; }
+        float builtSize;
+
         void Build()
         {
             if (group != null) UnityEngine.Object.Destroy(group);
             group = new GameObject("WV_Dashboard");
             group.transform.SetParent(root, false);
-            float k = Settings.SizeDashboard(car);
+            float k = builtSize = Size();
 
             // gauges: 0 = RPM (large), 1 = fuel (small), 2 = speedometer (large)
             float[] diam = { 0.088f, 0.050f, 0.088f };
-            for (int i = 0; i < 3; i++)
+            if (own != null) BuildOwn();
+            else for (int i = 0; i < 3; i++)
             {
                 Frame m = frames[i];
                 float d = diam[i] * k;
@@ -511,7 +765,7 @@ namespace WorkingVehicles
                 frameT.SetParent(group.transform, false);
                 frameT.localPosition = m.p + m.n * 0.004f;
                 frameT.localRotation = Quaternion.LookRotation(-m.n, UpOf(m.n, fwdL));
-                facesR[i] = Part(frameT, "Cara", Disc(d * 0.5f, 48), MatFace(i), Vector3.zero).GetComponent<Renderer>();
+                facesR[i] = Part(frameT, "Cara", Disc(d * 0.5f, 48), MatFace(FaceIdx(i)), Vector3.zero).GetComponent<Renderer>();
                 var piv = new GameObject("Aguja").transform;
                 piv.SetParent(frameT, false);
                 piv.localPosition = new Vector3(0f, 0f, -0.0013f);
@@ -522,6 +776,33 @@ namespace WorkingVehicles
                 needles[i] = piv;
             }
 
+            // the gear window (the user: on the dashboard instead of on the screen): a small LCD under the fuel gauge
+            try
+            {
+                Frame fm = frames[1];
+                if (own != null) fm.n = own.gearN;
+                float side = own != null ? own.gearSide : 0.030f * k;
+                var gw = new GameObject("Marcha").transform;
+                gw.SetParent(group.transform, false);
+                Vector3 up = UpOf(fm.n, fwdL);
+                gw.localPosition = own != null ? own.gearAt + own.gearN * 0.0022f : fm.p + fm.n * 0.004f - up * (0.025f * k + 0.5f * side + 0.004f * k);
+                gw.localRotation = Quaternion.LookRotation(-fm.n, up);
+                float a = side * 0.5f;
+                gearMesh = new Mesh();
+                var v = new[] { new Vector3(-a, -a, 0f), new Vector3(a, -a, 0f), new Vector3(a, a, 0f), new Vector3(-a, a, 0f),
+                                new Vector3(-a, -a, 0f), new Vector3(a, -a, 0f), new Vector3(a, a, 0f), new Vector3(-a, a, 0f) };
+                var nr = new Vector3[8];
+                for (int q = 0; q < 8; q++) nr[q] = q < 4 ? -Vector3.forward : Vector3.forward;
+                gearMesh.vertices = v; gearMesh.normals = nr; gearMesh.uv = new Vector2[8];
+                gearMesh.SetTriangles(new[] { 0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7 }, 0);
+                gearMesh.RecalculateBounds();
+                gearR = Part(gw, "Visor", gearMesh, GearMat(), new Vector3(0f, 0f, -0.0008f)).GetComponent<Renderer>();
+                Box(gw, "Marco", new Vector3(0f, 0f, 0.001f), new Vector3(side * 1.12f, side * 1.12f, 0.003f), Hood.Mat(new Color(0.07f, 0.07f, 0.08f)));
+                gearCell = -1;
+                gearR.enabled = false;
+            }
+            catch (Exception e) { MelonLoader.MelonLogger.Warning("[Dashboard] gear window: " + e.Message); }
+
             // buttons: 3 = lights, 4 = air conditioning
             for (int j = 0; j < Buttons; j++)
             {
@@ -531,11 +812,12 @@ namespace WorkingVehicles
                 frameT.localPosition = m.p + m.n * 0.003f;
                 frameT.localRotation = Quaternion.LookRotation(-m.n, UpOf(m.n, fwdL));
                 Material dark = Hood.Mat(new Color(0.10f, 0.10f, 0.11f));
-                Box(frameT, "Base", new Vector3(0f, 0f, -0.003f), new Vector3(0.036f, 0.030f, 0.008f) * k, dark);
+                float wide = Sled ? 0.60f : 1f;             // (between the two dials of the snowmobile there is little room)
+                Box(frameT, "Base", new Vector3(0f, 0f, -0.003f), own != null ? new Vector3(0.062f * wide, 0.025f, 0.008f) : new Vector3(0.036f, 0.030f, 0.008f) * k, dark);
                 var pal = new GameObject("Palanca").transform;
                 pal.SetParent(frameT, false);
                 pal.localPosition = new Vector3(0f, 0f, -0.008f * k);
-                GameObject p = Box(pal, "Tecla", new Vector3(0f, 0f, -0.003f * k), new Vector3(0.026f, 0.016f, 0.008f) * k, Hood.Mat(new Color(0.20f, 0.20f, 0.21f)));
+                GameObject p = Box(pal, "Tecla", new Vector3(0f, 0f, -0.003f * k), own != null ? new Vector3(0.040f * wide, 0.017f, 0.008f) : new Vector3(0.026f, 0.016f, 0.008f) * k, Hood.Mat(new Color(0.20f, 0.20f, 0.21f)));
                 leverT[j] = pal;
                 levers[j] = p.GetComponent<Renderer>();
                 GameObject led = GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -543,7 +825,7 @@ namespace WorkingVehicles
                 Collider col = led.GetComponent<Collider>();
                 if (col != null) UnityEngine.Object.Destroy(col);
                 led.transform.SetParent(frameT, false);
-                led.transform.localPosition = new Vector3(0f, 0.0105f * k, -0.0105f * k);
+                led.transform.localPosition = own != null ? new Vector3(0.026f * wide, 0f, -0.0075f) : new Vector3(0f, 0.0105f * k, -0.0105f * k);
                 led.transform.localScale = new Vector3(0.0055f, 0.0055f, 0.0055f) * k;
                 leds[j] = led.GetComponent<Renderer>();
             }
@@ -558,6 +840,7 @@ namespace WorkingVehicles
             foreach (Light l in headlights) if (l != null) UnityEngine.Object.Destroy(l.gameObject);
             foreach (GameObject g in lenses) if (g != null) UnityEngine.Object.Destroy(g);
             headlights.Clear(); lenses.Clear();
+            if (own != null) { CreateLampsOwn(); return; }
             Vector3 rgt = Vector3.Cross(Vector3.up, fwdL).normalized;
             // headlight positions: the model's if valid; otherwise, calculated from the body size
             var pos = new List<Vector3>();
@@ -622,42 +905,82 @@ namespace WorkingVehicles
                 pos.Add(fwdL * (front - 0.285f) + rgt * (-half * 0.74f) + Vector3.up * y);
                 pos.Add(fwdL * (front - 0.285f) + rgt * (half * 0.74f) + Vector3.up * y);
             }
+            if (Bus.Is(root))
+            {
+                // the bus's lamps, measured on its model: the round headlights at the front of the fenders and the round lamps low on the rear
+                // (the size-based guess above put them inside the bus, at the length of a truck)
+                pos.Clear(); posT.Clear();
+                pos.Add(new Vector3(-1.11f, 1.38f, 6.32f)); pos.Add(new Vector3(1.11f, 1.38f, 6.32f));     // ends at z 6.25: inside the lamp
+                posT.Add(new Vector3(-1.03f, 0.29f, -6.06f)); posT.Add(new Vector3(1.03f, 0.29f, -6.06f));
+            }
             // tuning: headlights lower and further back; taillights higher and a bit forward
             for (int i = 0; i < pos.Count; i++) pos[i] += -fwdL * 0.07f + Vector3.down * 0.13f;
             for (int i = 0; i < posT.Count; i++) posT[i] += fwdL * 0.03f + Vector3.up * 0.11f;
-            foreach (Vector3 p in pos)
+            // 1.8.17: the lamps glow with the vehicle's OWN texture (see Lamps.Lamp): the guessed positions above only say where to look.
+            // The lamps the player marked (debug mode, lamp key) win; a side that was not marked uses the other side's mark, mirrored.
+            body = Lamps.Read(root, group);
+            var marks = Lamps.Of(Garage.Family(root.name), body);
+            float mid = 0f;
+            if (body.v.Length > 0)
             {
-                headlights.Add(NewLight(p, true));
-                var lens = new GameObject("WV_Lens");
-                lens.transform.SetParent(root, false);
-                lens.transform.localPosition = p + fwdL * 0.04f;
-                float sideSign = Vector3.Dot(p, rgt) >= 0f ? 1f : -1f;   // each headlight faces its own side (mirror)
-                lens.transform.localRotation = Quaternion.AngleAxis(12f * sideSign, Vector3.up) * Quaternion.LookRotation(-fwdL, Vector3.up);
-                var mf = lens.AddComponent<MeshFilter>(); mf.sharedMesh = Rect(0.31f, 0.27f);
-                var mr = lens.AddComponent<MeshRenderer>(); mr.sharedMaterial = MatGloss(new Color(1f, 0.96f, 0.8f));
-                lenses.Add(lens);
+                float lo = 1e9f, hi = -1e9f;
+                foreach (Vector3 q in body.v) { float s = Vector3.Dot(q, rgt); lo = Mathf.Min(lo, s); hi = Mathf.Max(hi, s); }
+                mid = (lo + hi) * 0.5f;
             }
-            foreach (Vector3 p in posT)
+            int found = 0, byHand = 0;
+            for (int pass = 0; pass < 2; pass++)
             {
-                var lens = new GameObject("WV_TailLens");
-                lens.transform.SetParent(root, false);
-                lens.transform.localPosition = p + fwdL * 0.02f;
-                lens.transform.localRotation = Quaternion.LookRotation(fwdL, Vector3.up);
-                var mf = lens.AddComponent<MeshFilter>(); mf.sharedMesh = Rect(0.26f, 0.095f);
-                var mr = lens.AddComponent<MeshRenderer>(); mr.sharedMaterial = MatGloss(new Color(1f, 0.10f, 0.05f));
-                lenses.Add(lens);
-                // a soft red glow, just behind the glass
-                var lr = new GameObject("WV_TailLight");
-                lr.transform.SetParent(root, false);
-                lr.transform.localPosition = p - fwdL * 0.22f;
-                Light lz = lr.AddComponent<Light>();
-                lz.type = LightType.Point; lz.range = 2.4f; lz.intensity = 0.55f; lz.color = new Color(1f, 0.1f, 0.05f);
-                lz.shadows = LightShadows.None; lz.renderMode = LightRenderMode.ForcePixel;
-                headlights.Add(lz);
+                bool rear = pass == 1;
+                List<Vector3> guesses = rear ? posT : pos;
+                Vector3 outward = rear ? -fwdL : fwdL;
+                char kind = rear ? 'R' : 'F';
+                foreach (Vector3 p0 in guesses)
+                {
+                    float side = Mathf.Sign(Vector3.Dot(p0, rgt) - mid);
+                    Lamps.Mark own = null, other = null;
+                    foreach (Lamps.Mark m in marks)
+                    {
+                        if (m.kind != kind) continue;
+                        if (Mathf.Sign(Vector3.Dot(m.p, rgt) - mid) == side) own = m; else other = m;
+                    }
+                    int seed = -1;
+                    bool marked = false;
+                    Vector3 at = p0;
+                    Lamps.Mark use = own;
+                    if (use == null && other != null)
+                    {
+                        Vector3 mp = other.p - rgt * (2f * (Vector3.Dot(other.p, rgt) - mid));
+                        Vector3 mn = other.n - rgt * (2f * Vector3.Dot(other.n, rgt));
+                        use = new Lamps.Mark { kind = kind, p = mp, n = mn, w = other.w, h = other.h };
+                    }
+                    if (use != null)
+                    {
+                        seed = Lamps.Ray(body, use.p + use.n * 0.3f, -use.n, 0.6f, out at);
+                        if (seed >= 0) { byHand++; marked = true; }
+                    }
+                    if (seed < 0) { seed = Lamps.Guess(body, p0, outward, rgt, rear); if (seed >= 0) at = body.c[seed]; }
+                    string why, nameL = rear ? "WV_TailGlow" : "WV_HeadGlow";
+                    Color tint = rear ? new Color(1f, 0.13f, 0.08f, 1f) : new Color(1f, 0.97f, 0.88f, 1f);
+                    GameObject glow = marked && use.w > 0f ? Lamps.Cut(root, body, seed, use, tint, nameL, out why) : Lamps.Lamp(root, body, seed, at, tint, nameL, out why);
+                    MelonLoader.MelonLogger.Msg("[Lamps] '" + root.name + "' " + (rear ? "taillight" : "headlight") + (side > 0f ? " right" : " left") + (use != null ? (own != null ? " (marked)" : " (mirrored mark)") : " (guessed)") + ": " + (glow != null ? "lit, " : "not lit, ") + why);
+                    if (glow != null) { lenses.Add(glow); found++; }
+                    // 1.8.21: the light that lights the world is back where it was up to 1.8.15 (the user liked it): the headlight's spot
+                    // at the guessed spot, the taillight's red glow a little inside the rear. Only the glowing glass comes from the model.
+                    if (!rear) { headlights.Add(NewLight(p0, true)); continue; }
+                    var lr = new GameObject("WV_TailLight");
+                    lr.transform.SetParent(root, false);
+                    lr.transform.localPosition = p0 - fwdL * 0.22f;
+                    Light lz = lr.AddComponent<Light>();
+                    lz.type = LightType.Point; lz.range = 2.4f; lz.intensity = 0.55f; lz.color = new Color(1f, 0.1f, 0.05f);
+                    lz.shadows = LightShadows.None; lz.renderMode = LightRenderMode.ForcePixel;
+                    headlights.Add(lz);
+                }
             }
             ApplyLights();
-            MelonLoader.MelonLogger.Msg("[Dashboard] headlights: " + headlights.Count + ", taillights: " + posT.Count);
+            MelonLoader.MelonLogger.Msg("[Lamps] '" + root.name + "': " + found + "/" + (pos.Count + posT.Count) + " lamps lit from the model's texture (" + byHand + " placed by hand), body mesh " + body.Tris + " triangles");
         }
+
+        Lamps.Body body;
 
         void FindElectrolyzers()
         {
@@ -717,7 +1040,7 @@ namespace WorkingVehicles
             go.transform.localPosition = pLocal;
             Vector3 dir = fore ? fwdL : -fwdL;
             Vector3 rgt = Vector3.Cross(Vector3.up, dir).normalized;
-            go.transform.localRotation = Quaternion.AngleAxis(fore ? 3f : 0f, rgt) * Quaternion.LookRotation(dir, Vector3.up);
+            go.transform.localRotation = Quaternion.AngleAxis(fore ? (Bus.Is(root) ? 8f : 3f) : 0f, rgt) * Quaternion.LookRotation(dir, Vector3.up);   // the bus's beams land closer
             Light l = go.AddComponent<Light>();
             if (fore)
             {
@@ -752,7 +1075,7 @@ namespace WorkingVehicles
 
         void RefreshButtons()
         {
-            bool[] on = { lights, ac, trunkOpen };
+            bool[] on = { lights, bus ? doorClosed : ac, trunkOpen };
             Color[] cOn = { new Color(0.25f, 1f, 0.3f), new Color(1f, 0.55f, 0.1f), new Color(0.35f, 0.65f, 1f) };
             for (int j = 0; j < 3; j++)
             {
@@ -764,94 +1087,65 @@ namespace WorkingVehicles
 
         public string ToggleLights(bool broken)
         {
-            if (!lights && broken) { Click(); return L.T("Sin batería: las luces no encienden", "No battery: the lights won't turn on"); }
-            lights = !lights;
-            ApplyLights(); RefreshButtons(); Click();
+            if (!lights && broken) { Click(true); return Sled ? L.T("Las luces andan con el motor en marcha", "The lights work with the engine running") : L.T("Sin batería: las luces no encienden", "No battery: the lights won't turn on"); }
+            lights = !lights; relight = false;
+            ApplyLights(); RefreshButtons(); Click(lights);
             return lights ? L.T("Luces encendidas", "Lights on") : L.T("Luces apagadas", "Lights off");
         }
 
         public string ToggleTrunk()
         {
-            Click();
+            Click(true);
             string r = WorkingVehicles.Trunk.Toggle(root, car);
             trunkOpen = WorkingVehicles.Trunk.IsOpen(root, car);
             RefreshButtons();
             return r;
         }
 
+        /// <summary>The bus's door switch: opens or shuts the folding entry door.</summary>
+        public string ToggleDoor()
+        {
+            string r = Bus.ToggleFrontDoor(root);
+            doorClosed = Bus.FrontDoorClosed(root);
+            RefreshButtons(); Click(!doorClosed);
+            return r;
+        }
+
+        /// <summary>The door was opened or shut from elsewhere (on foot): the switch follows.</summary>
+        public void SyncDoor()
+        {
+            bool c = Bus.FrontDoorClosed(root);
+            if (c != doorClosed) { doorClosed = c; RefreshButtons(); }
+        }
+
         public string ToggleAc(bool broken)
         {
-            if (!ac && broken) { Click(); return L.T("Sin batería: el aire no funciona", "No battery: the AC won't work"); }
+            if (bus) { Click(true); return L.T("El bus no tiene aire acondicionado", "The bus has no air conditioning"); }
+            if (Sled) { Click(true); return L.T("La moto de nieve no tiene aire acondicionado", "The snowmobile has no air conditioning"); }
+            if (!ac && broken) { Click(true); return Heater ? L.T("Sin batería: la calefacción no funciona", "No battery: the heater won't work") : L.T("Sin batería: el aire no funciona", "No battery: the AC won't work"); }
             ac = !ac;
-            RefreshButtons(); Click();
+            RefreshButtons(); Click(ac);
             if (ac) StartAc();
+            if (Heater) return ac ? L.T("Calefacción encendida", "Heater on") : L.T("Calefacción apagada", "Heater off");
             return ac ? L.T("Aire acondicionado (caliente) encendido", "Air conditioning (heat) on") : L.T("Aire acondicionado apagado", "Air conditioning off");
         }
 
         // ------------------------------------------------------------------ sound
 
-        static void BuildClips()
-        {
-            if (clipAc != null) return;
-            const int SR = 32000;
-            var rnd = new System.Random(5);
-            int n = SR * 3;
-            float[] a = new float[n];
-            float l1 = 0f, l2 = 0f, l3 = 0f;
-            for (int i = 0; i < n; i++)
-            {
-                float x = (float)rnd.NextDouble() * 2f - 1f;
-                l1 += (x - l1) * 0.30f;
-                l2 += (l1 - l2) * 0.22f;
-                l3 += (l2 - l3) * 0.08f;
-                float t = i / (float)SR;
-                float mod = 0.85f + 0.15f * Mathf.Sin(2f * Mathf.PI * t / 3f) + 0.05f * Mathf.Sin(2f * Mathf.PI * t * 2f / 3f + 1f);
-                a[i] = ((l2 - l3) * 1.4f + l3 * 0.4f) * mod;
-            }
-            int f = SR / 8;      // smooth loop splice
-            for (int i = 0; i < f; i++)
-            {
-                float w = i / (float)f;
-                a[i] = a[i] * w + a[n - f + i] * (1f - w);
-            }
-            var cut = new float[n - f];
-            Array.Copy(a, cut, n - f);
-            float mx = 0.0001f;
-            for (int i = 0; i < cut.Length; i++) mx = Mathf.Max(mx, Mathf.Abs(cut[i]));
-            for (int i = 0; i < cut.Length; i++) cut[i] *= 0.7f / mx;
-            clipAc = AudioClip.Create("WV_Ac", cut.Length, 1, SR, false);
-            clipAc.SetData(cut, 0);
-            clipAc.hideFlags = HideFlags.DontUnloadUnusedAsset;
-
-            int nc = SR / 14;
-            float[] c = new float[nc];
-            float lp = 0f;
-            for (int i = 0; i < nc; i++)
-            {
-                float t = i / (float)SR;
-                float x = (float)rnd.NextDouble() * 2f - 1f;
-                lp += (x - lp) * 0.45f;
-                c[i] = (lp * 0.7f + Mathf.Sin(2f * Mathf.PI * 1800f * t) * 0.3f) * Mathf.Exp(-t * 130f);
-            }
-            clipClick = AudioClip.Create("WV_Click", nc, 1, SR, false);
-            clipClick.SetData(c, 0);
-            clipClick.hideFlags = HideFlags.DontUnloadUnusedAsset;
-        }
-
-        void Click()
+        /// <summary>A switch: going on and going off do not sound the same.</summary>
+        void Click(bool on)
         {
             try
             {
                 if (!Settings.Sound()) return;
-                BuildClips();
                 if (srcClick == null)
                 {
                     var go = new GameObject("WV_Click");
                     go.transform.SetParent(group != null ? group.transform : root, false);
-                    srcClick = go.AddComponent<AudioSource>();
-                    srcClick.spatialBlend = 0.2f; srcClick.minDistance = 2f; srcClick.maxDistance = 12f;
+                    srcClick = SoundBank.Source(go, 0.2f, 2f, 12f);
                 }
-                srcClick.PlayOneShot(clipClick, 0.5f);
+                string n = SoundBank.Any(on ? "switchon" : "switchoff");
+                srcClick.PlayOneShot(SoundBank.Clip(n, true), SoundBank.Gain(n));
             }
             catch (Exception) { }
         }
@@ -861,20 +1155,15 @@ namespace WorkingVehicles
             try
             {
                 if (!Settings.Sound()) return;
-                BuildClips();
                 if (srcAc == null)
                 {
                     var go = new GameObject("WV_Ac");
                     go.transform.SetParent(group != null ? group.transform : root, false);
-                    srcAc = go.AddComponent<AudioSource>();
-                    srcAc.clip = clipAc;
+                    srcAc = SoundBank.Source(go, 0.55f, 0.8f, 7f);
+                    srcAc.clip = SoundBank.Clip("fan", true);
                     srcAc.loop = true;
-                    srcAc.spatialBlend = 0.55f;
-                    srcAc.dopplerLevel = 0f;
-                    srcAc.minDistance = 0.8f;
-                    srcAc.maxDistance = 7f;
-                    srcAc.rolloffMode = AudioRolloffMode.Linear;
                     srcAc.volume = 0f;
+                    gainAc = SoundBank.Gain("fan");
                 }
                 if (!srcAc.isPlaying) srcAc.Play();
             }
@@ -883,11 +1172,15 @@ namespace WorkingVehicles
 
         // ------------------------------------------------------------------ every frame
 
+        bool relight;                      // no battery: the switch was left on, and the lamps come back with the engine
+
         /// <param name="acel">0..1 how hard the accelerator is pressed</param>
         public void Update(bool engineOn, bool broken, float velMs, float accel, float vmaxKmh, float dt)
         {
             if (group == null) return;
-            if (broken && lights) { lights = false; ApplyLights(); RefreshButtons(); }
+            if (Size() != builtSize) Build();           // another size in Mod Options
+            if (broken && lights) { lights = false; relight = Sled; ApplyLights(); RefreshButtons(); }
+            else if (relight && !broken) { relight = false; lights = true; ApplyLights(); RefreshButtons(); }
             Illuminate((engineOn && !broken) || lights, false);
             if (checkLights > 0f)
             {
@@ -899,6 +1192,12 @@ namespace WorkingVehicles
                 }
             }
             if (broken && ac) { ac = false; RefreshButtons(); }
+            if (gearR != null)
+            {
+                int cell = engineOn && !broken ? GearCell(gearLabel) : -1;
+                SetGearCell(cell);
+                gearR.enabled = cell >= 0;
+            }
 
             float kmh = Mathf.Abs(velMs) * 3.6f;
             // revolutions: idle with the engine running, rising with speed and with the accelerator
@@ -906,25 +1205,30 @@ namespace WorkingVehicles
             if (engineOn)
             {
                 rpmNoise += dt;
-                rpmObj = 850f + Mathf.Clamp01(kmh / Mathf.Max(vmaxKmh, 1f)) * 3900f + accel * 650f + Mathf.Sin(rpmNoise * 9f) * 18f;
+                rpmObj = gearRpm >= 0f ? gearRpm + Mathf.Sin(rpmNoise * 9f) * 18f
+                       : 850f + Mathf.Clamp01(kmh / Mathf.Max(vmaxKmh, 1f)) * 3900f + accel * 650f + Mathf.Sin(rpmNoise * 9f) * 18f;
             }
-            rpmM = Mathf.Lerp(rpmM, rpmObj, 1f - Mathf.Exp(-(rpmObj > rpmM ? 5f : 2.5f) * dt));
+            rpmM = Mathf.Lerp(rpmM, rpmObj, 1f - Mathf.Exp(-(rpmObj > rpmM ? 9f : 6f) * dt));
             velM = Mathf.Lerp(velM, kmh, 1f - Mathf.Exp(-8f * dt));
             float fuelObj = engineOn || lights ? Mathf.Clamp01(fuel) : 0f;
             fuelM = Mathf.Lerp(fuelM, fuelObj, 1f - Mathf.Exp(-2f * dt));
 
+            if (own != null) TickOwn(broken, dt);
             // angles (degrees, clockwise from above)
-            if (needles[Rpm] != null) needles[Rpm].localRotation = Quaternion.Euler(0f, 0f, -(-135f + 270f * Mathf.Clamp01(rpmM / 6000f)));
-            if (needles[Vel] != null) needles[Vel].localRotation = Quaternion.Euler(0f, 0f, -(-135f + 270f * Mathf.Clamp01(velM / 100f)));
-            if (needles[Fuel] != null) needles[Fuel].localRotation = Quaternion.Euler(0f, 0f, -(-50f + 100f * Mathf.Clamp01(fuelM)));
-
-            // air: fade in and out
-            if (srcAc != null)
+            else
             {
-                float obj = ac ? Settings.VolumeAc() : 0f;
-                volAc = Mathf.MoveTowards(volAc, obj, dt * 0.35f);
-                srcAc.volume = volAc;
-                if (!ac && volAc <= 0.0005f && srcAc.isPlaying) srcAc.Stop();
+            if (needles[Rpm] != null) needles[Rpm].localRotation = Quaternion.Euler(0f, 0f, -(-135f + 270f * Mathf.Clamp01(rpmM / RpmScale)));
+            if (needles[Vel] != null) needles[Vel].localRotation = Quaternion.Euler(0f, 0f, -(-135f + 270f * Mathf.Clamp01(velM / VelScale)));
+            if (needles[Fuel] != null) needles[Fuel].localRotation = Quaternion.Euler(0f, 0f, -(-50f + 100f * Mathf.Clamp01(fuelM)));
+            }
+
+            // air: the blower takes a moment to pick up speed, and to wind down
+            if (srcAc != null && (ac || spinAc > 0f))
+            {
+                spinAc = Mathf.MoveTowards(spinAc, ac ? 1f : 0f, dt / (ac ? 0.9f : 1.3f));
+                srcAc.volume = Settings.VolumeAc() * gainAc * spinAc;
+                srcAc.pitch = 0.62f + 0.38f * spinAc;
+                if (spinAc <= 0f && srcAc.isPlaying) srcAc.Stop();
             }
         }
 
@@ -934,10 +1238,13 @@ namespace WorkingVehicles
             hover = -1;
             inAdjust = false;
             RefreshButtons();
-            if (srcAc != null && srcAc.isPlaying) { srcAc.Stop(); volAc = 0f; }
+            if (srcAc != null) FadeOut.Add(srcAc.gameObject, 0.2f, srcAc);
+            srcAc = null; spinAc = 0f;
+            if (domeLight != null) domeLight.enabled = false;      // it only lives off the battery while someone is inside
+            if (domeLens != null) domeLens.sharedMaterial = Hood.Mat(new Color(0.78f, 0.76f, 0.70f));
         }
 
-        public void Resume() { if (ac) StartAc(); }
+        public void Resume() { if (ac) StartAc(); RefreshDome(false); }
 
         // ------------------------------------------------------------------ aiming and click
 
@@ -949,7 +1256,7 @@ namespace WorkingVehicles
             Vector3 o = cam.transform.position, f = cam.transform.forward;
             float best = 999f;
             int hit = -1;
-            float k = Settings.SizeDashboard(car);
+            float k = Size();
             for (int j = 0; j < Buttons; j++)
             {
                 Vector3 p = root.TransformPoint(BtnFrame(j, k).p);
@@ -957,13 +1264,19 @@ namespace WorkingVehicles
                 float dist = d.magnitude;
                 if (dist < 0.05f || dist > 1.9f) continue;
                 float ang = Vector3.Angle(f, d / dist);
-                float lim = Mathf.Atan2(0.024f * k, dist) * Mathf.Rad2Deg + 1.3f;
+                float lim = j == 2 && !car ? Mathf.Atan2(0.014f * k, dist) * Mathf.Rad2Deg + 0.5f      // the small one of the tailgate sits on the radio, which has to be aimed at too
+                    : Mathf.Atan2(0.024f * k, dist) * Mathf.Rad2Deg + 1.3f;
                 if (ang < lim && ang < best) { best = ang; hit = j; }
             }
             SetHover(hit < 0 ? -1 : 3 + hit);
+            bool onDome = hit < 0 && AimDome(o, f);
+            if (onDome != domeHover) RefreshDome(onDome);
+            if (onDome) { which = Dome; return "[Click] " + (dome ? L.T("Apagar la luz de techo", "Turn the dome light off") : L.T("Encender la luz de techo", "Turn the dome light on")); }
             if (hit < 0) return null;
             which = 3 + hit;
             if (hit == 2) return "[Click] " + (car ? L.T("Desbloquear el maletero", "Unlock the trunk") : (trunkOpen ? L.T("Cerrar la compuerta trasera", "Close the tailgate") : L.T("Abrir la compuerta trasera", "Open the tailgate")));
+            if (hit == 1 && bus) return "[Click] " + (doorClosed ? L.T("Abrir la puerta", "Open the door") : L.T("Cerrar la puerta", "Close the door"));
+            if (hit == 1 && Heater) return "[Click] " + (ac ? L.T("Apagar la calefacción", "Turn the heater off") : L.T("Encender la calefacción", "Turn the heater on"));
             return hit == 0 ? "[Click] " + (lights ? L.T("Apagar las luces", "Turn lights off") : L.T("Encender las luces", "Turn lights on")) : "[Click] " + (ac ? L.T("Apagar el aire acondicionado", "Turn AC off") : L.T("Encender el aire acondicionado", "Turn AC on"));
         }
 
@@ -991,9 +1304,9 @@ namespace WorkingVehicles
         public string ProcessAdjust(Camera cam)
         {
             if (!inAdjust) return null;
-            if (Input.GetKeyDown(Settings.KeyDashboard())) { inAdjust = false; return "Ajuste del tablero cancelado"; }
-            if (Input.GetKeyDown(KeyCode.Backspace)) { step = Mathf.Max(0, step - 1); return null; }
-            if (Input.GetKeyDown(KeyCode.Delete))
+            if (Keys.Down(Settings.KeyDashboard())) { inAdjust = false; return L.T("Ajuste del tablero cancelado", "Dashboard adjustment cancelled"); }
+            if (Keys.Down(KeyCode.Backspace)) { step = Mathf.Max(0, step - 1); return null; }
+            if (Keys.Down(KeyCode.Delete))
             {
                 try { if (File.Exists(FilePath())) File.Delete(FilePath()); } catch (Exception) { }
                 inAdjust = false;
@@ -1002,7 +1315,7 @@ namespace WorkingVehicles
                 Build(); CreateHeadlights();
                 return L.T("Tablero: posiciones originales del mod", "Dashboard: the mod's original positions");
             }
-            if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+            if (Keys.Down(KeyCode.Return) || Keys.Down(KeyCode.KeypadEnter))
             {
                 if (cam == null) return null;
                 Vector3 o = root.InverseTransformPoint(cam.transform.position);
@@ -1021,7 +1334,7 @@ namespace WorkingVehicles
                     inAdjust = false;
                     Build();
                     MelonLoader.MelonLogger.Msg("[Dashboard] positions saved in UserData\\" + (car ? "WorkingVehicles_dashboard_car.txt" : "WorkingVehicles_dashboard.txt"));
-                    return "Tablero ajustado y guardado";
+                    return L.T("Tablero ajustado y guardado", "Dashboard adjusted and saved");
                 }
             }
             return null;
@@ -1039,6 +1352,7 @@ namespace WorkingVehicles
             catch (Exception) { }
             foreach (Light l in headlights) if (l != null) UnityEngine.Object.Destroy(l.gameObject);
             foreach (GameObject g in lenses) if (g != null) UnityEngine.Object.Destroy(g);
+            if (domeGroup != null) UnityEngine.Object.Destroy(domeGroup);
         }
     }
 }

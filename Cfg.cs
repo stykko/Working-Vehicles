@@ -13,12 +13,23 @@ namespace WorkingVehicles
         public static MelonPreferences_Entry<float> CarVelMaxKmh, CarVelBackKmh, CarAcceleration, CarBraking, CarBrakeHand, CarDrag, CarTurnMax, CarLength, CarWidth, CarHeight;
         /// <summary>True while the vehicle being driven is a car (set by Mod).</summary>
         public static bool CarNow;
-        public static float F(MelonPreferences_Entry<float> truck, MelonPreferences_Entry<float> car) { return (CarNow ? car : truck).Value; }
+        public static bool BusNow;      // driving the prison bus: its own values (Bus.Tune)
+        public static OwnCar Own;       // driving a car of the mod's own: its sizes (OwnCar.Tune)
+        public static float F(MelonPreferences_Entry<float> truck, MelonPreferences_Entry<float> car) { if (BusNow) return Bus.Tune(truck); if (Own != null) return Own.Tune(car); return (CarNow ? car : truck).Value; }
         public static MelonPreferences_Entry<string> TAccelerate, TBrake, TLeft, TRight, TBrakeHand;
         // motorhome and travel between regions (1.1.0)
         public static MelonPreferences_Entry<float> CamperKitKg, CamperCraftHours, CamperExtraWidth, CamperOffsetUp, CamperOffsetForward, NailsKg;
         public static MelonPreferences_Entry<int> CamperMetal, CamperWood, CamperCloth;
         public static MelonPreferences_Entry<string> CamperInteriorScene;
+
+        static string folder;
+        /// <summary>Where the mod keeps what belongs to the saved games (UserData; the test bench can put it elsewhere).</summary>
+        internal static string Folder
+        {
+            get { return folder ?? (folder = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "UserData")); }
+            set { folder = value; }
+        }
+        internal static string UserFile(string name) { return System.IO.Path.Combine(Folder, name); }
 
         static readonly System.Collections.Generic.HashSet<string> merged = new System.Collections.Generic.HashSet<string>();
 
@@ -29,7 +40,7 @@ namespace WorkingVehicles
         /// </summary>
         public static string DataFile(string newName, string oldName, int slotField = -1)
         {
-            string dir = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "UserData");
+            string dir = Folder;
             string np = System.IO.Path.Combine(dir, newName), op = System.IO.Path.Combine(dir, oldName);
             if (!merged.Add(newName)) return np;
             try
@@ -149,7 +160,7 @@ namespace WorkingVehicles
             CamperWood = cat.CreateEntry("CamperKit_ReclaimedWood", 40, "Motorhome kit recipe: reclaimed wood (boards)", "Read when the game starts.");
             CamperMetal = cat.CreateEntry("CamperKit_ScrapMetalTotal", 37, "Motorhome kit recipe: scrap metal (sheets, frame and fittings)", "");
             CamperCloth = cat.CreateEntry("CamperKit_Cloth", 12, "Motorhome kit recipe: cloth (insulation and seals)", "");
-            CamperCraftHours = cat.CreateEntry("CamperKit_Hours", 24f, "Motorhome kit: hours of work at the workbench", "Can be split in several sessions.");
+            CamperCraftHours = cat.CreateEntry("CamperKit_Hours", 24f, "Motorhome kit: hours of work at the workbench", "All at once or in several sessions. Good tools shorten it.");
             CamperKitKg = cat.CreateEntry("CamperKit_WeightKg", 25f, "Motorhome kit weight (kg)", "");
             NailsKg = cat.CreateEntry("NailBox_WeightKg", 1f, "Box of nails weight (kg)", "Only for boxes of nails made with 1.2.0 to 1.3.3 (no longer craftable).");
             CamperInteriorScene = cat.CreateEntry("Camper_InteriorScene", "DamTrailerB", "Motorhome interior: game scene used as its base", "An interior scene of the game (only used as a container: the motorhome's room is built beside it, and each motorhome has its own save). Default DamTrailerB.");

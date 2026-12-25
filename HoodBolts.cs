@@ -26,7 +26,7 @@ namespace WorkingVehicles
         public readonly List<Vector3> dirIn = new List<Vector3>();
 
         public bool Loose { get { return target > 0.5f; } }
-        public bool Moving { get { return Mathf.Abs(shown - target) > 0.001f; } }
+        public bool Moving { get { return Math.Abs(shown - target) > 0.001f; } }
         public Vector3 World { get { return parent.TransformPoint(local + axis * (travel * shown)); } }
 
         public bool Gone { get { return popped && shown >= 0.999f; } }
@@ -57,18 +57,30 @@ namespace WorkingVehicles
         readonly Bounds[] slotBounds = new Bounds[Slots];     // group space
         public static float BoltSpeed = 2.5f;                 // shown units per second (1 = a full loosen)
 
-        public List<Fastener> Fasteners { get { return fasteners; } }
-        public Transform Group { get { return group != null ? group.transform : null; } }
-        public int AllBits(int part) { return allBits[part]; }
-        public int CountOf(int part) { int n = 0; foreach (Fastener f in fasteners) if (f.part == part) n++; return n; }
+        public List<Fastener> Fasteners { get { EnsureBuilt(); return fasteners; } }
+        public Transform Group { get { EnsureBuilt(); return group != null ? group.transform : null; } }
+        public int AllBits(int part) { EnsureBuilt(); return allBits[part]; }
+        public int CountOf(int part) { EnsureBuilt(); int n = 0; foreach (Fastener f in fasteners) if (f.part == part) n++; return n; }
 
-        public Transform SlotObject(int part) { return part == BatteryPart ? (batteryGO != null ? batteryGO.transform : null) : pz[part]; }
-        public Vector3 SlotWorld(int part) { return group.transform.TransformPoint(slotCenter[part]); }
-        public Bounds SlotBounds(int part) { return slotBounds[part]; }
+        public Transform SlotObject(int part) { EnsureBuilt(); return part == BatteryPart ? (batteryGO != null ? batteryGO.transform : null) : pz[part]; }
+        public Vector3 SlotWorld(int part) { EnsureBuilt(); return group != null ? group.transform.TransformPoint(slotCenter[part]) : PointEngine(); }
+        public Bounds SlotBounds(int part) { EnsureBuilt(); return slotBounds[part]; }
 
         // ---- building
 
         void BuildFasteners()
+        {
+            if (v8) V8Fasteners(); else if (stroke) StrokeFasteners(); else if (l6) SixFasteners(); else FourFasteners();
+            for (int p = 0; p < Slots; p++) MeasureSlot(p);
+            if (Settings.Debug())
+            {
+                var s = new List<string>();
+                for (int p = 0; p < Slots; p++) s.Add((p == BatteryPart ? "battery" : Parts.NameIn[p]) + " " + CountOf(p));
+                MelonLoader.MelonLogger.Msg("[Inspect] fasteners: " + string.Join(", ", s));
+            }
+        }
+
+        void FourFasteners()
         {
             float kx0 = KX;
             KX = 1f;
@@ -76,8 +88,8 @@ namespace WorkingVehicles
             {
                 // cylinder head bolts: beside the camshaft, on the cam carrier (top at 0.562), hidden under the valve cover
                 foreach (float sx in new[] { -1f, 1f })
-                    for (int i = 0; i < 5; i++)
-                        Bolt(pz[Parts.Head], "PernoCulataWV", new Vector3(sx * 0.095f, 0.562f, -0.28f + i * 0.14f), 0.022f, 'y', silver, 0.050f);
+                    for (int i = 0; i <= NC; i++)
+                        Bolt(pz[Parts.Head], "PernoCulataWV", new Vector3(sx * 0.095f, 0.562f, Zs(i)), 0.022f, 'y', silver, 0.050f);
                 // the alternator's upper ear had a hole and no bolt
                 Transform alt = pz[Parts.Alternator].Find("Alternador");
                 if (alt != null) Bolt(alt, "PernoOrejaSup", new Vector3(0f, 0.076f, 0.053f), 0.018f, 'z', silver, 0.034f);
@@ -104,18 +116,13 @@ namespace WorkingVehicles
             Add(Parts.AcCompressor, null, "PernoCompresor", new[] { "PernoCompresor" }, 0.010f, a => fw, 0.026f, true, true, "bolt");
             Add(Parts.Starter, null, "PernoArranque", new[] { "PernoArranque" }, 0.010f, a => fw, 0.024f, true, true, "bolt");
             Add(Parts.Fan, null, "PernoVentilador", new[] { "PernoVentilador" }, 0.010f, a => fw, 0.020f, true, true, "bolt");
+            Add(Parts.Turbo, null, "PernoTurbo", new[] { "PernoTurbo" }, 0.010f, a => Vector3.right, 0.024f, true, true, "bolt");   // bus only: the nuts of the turbine flange
+            Add(Parts.GlowPlugs, null, "TuercaCalentador", new[] { "TuercaCalentador" }, 0.010f, a => up, 0.024f, true, true, "bolt");   // bus only: the two nuts of the glow plugs' bar
+            Add(Parts.Cables, null, "TuercaLinea", new[] { "TuercaLinea" }, 0.010f, a => up, 0.020f, true, true, "bolt");   // bus: the injection line nuts
             // the belts come off by slacking their tensioner: its bolt stays on the engine but belongs to the belt
             Add(Parts.TimingBelt, g, "TornilloTensorDist", new[] { "TornilloTensorDist" }, 0.010f, a => fw, 0.014f, true, true, "bolt");
             Add(Parts.AccBelt, g, "TornilloTensorAcc", new[] { "TornilloTensorAcc" }, 0.010f, a => fw, 0.014f, true, true, "bolt");
             Add(BatteryPart, null, "AbrazaderaBorne", new[] { "AbrazaderaBorne" }, 0.012f, a => up, 0.03f, true, false, "clamp");
-
-            for (int p = 0; p < Slots; p++) MeasureSlot(p);
-            if (Settings.Debug())
-            {
-                var s = new List<string>();
-                for (int p = 0; p < Slots; p++) s.Add((p == BatteryPart ? "battery" : Parts.NameIn[p]) + " " + CountOf(p));
-                MelonLoader.MelonLogger.Msg("[Inspect] fasteners: " + string.Join(", ", s));
-            }
         }
 
         /// <summary>The battery clamp: a split ring around the post (it lifts off whole), its pinch bolt and the lug of the cable.</summary>
@@ -219,6 +226,7 @@ namespace WorkingVehicles
         public void SetLoose(int[] mask, bool snap)
         {
             if (mask == null) return;
+            if (group == null) { pendLoose = (int[])mask.Clone(); return; }
             // bits of bolts this engine doesn't have (an older version had other bolts there) would leave a part "loose" for ever
             for (int p = 0; p < Slots && p < mask.Length; p++) mask[p] &= allBits[p];
             foreach (Fastener f in fasteners)
@@ -230,7 +238,7 @@ namespace WorkingVehicles
             }
         }
 
-        public bool Busy { get { foreach (Fastener f in fasteners) if (f.Moving) return true; return false; } }
+        public bool Busy { get { if (group == null) return false; foreach (Fastener f in fasteners) if (f.Moving) return true; return false; } }
 
         void AnimateFasteners(float dt)
         {
@@ -248,7 +256,7 @@ namespace WorkingVehicles
     {
         static readonly Dictionary<string, int[]> map = new Dictionary<string, int[]>();
         static bool loaded;
-        static string FilePath { get { return Path.Combine(Path.Combine(Directory.GetCurrentDirectory(), "UserData"), "WorkingVehicles_bolts.txt"); } }
+        static string FilePath { get { return Cfg.UserFile("WorkingVehicles_bolts.txt"); } }
 
         static string Key(Veh v)
         {
@@ -263,8 +271,8 @@ namespace WorkingVehicles
             map.Clear();
             try
             {
-                if (!File.Exists(FilePath)) return;
-                foreach (string line in File.ReadAllLines(FilePath))
+                if (!SavedFiles.Exists(FilePath)) return;
+                foreach (string line in SavedFiles.Read(FilePath))
                 {
                     int cut = line.LastIndexOf('|');
                     if (cut <= 0) continue;
@@ -277,6 +285,7 @@ namespace WorkingVehicles
                         m[Hood.BatteryPart] = m[q.Length - 1];
                         m[q.Length - 1] = 0;
                     }
+                    m[Parts.GlowPlugs] &= 3;                    // two nuts hold them since 1.9.1 (there were six): a loose one of the others could never be tightened
                     map[line.Substring(0, cut)] = m;
                 }
             }
@@ -316,8 +325,7 @@ namespace WorkingVehicles
                     for (int i = 0; i < q.Length; i++) q[i] = kv.Value[i].ToString(CultureInfo.InvariantCulture);
                     l.Add(kv.Key + "|" + string.Join(";", q));
                 }
-                Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
-                File.WriteAllLines(FilePath, l.ToArray());
+                SavedFiles.Write(FilePath, l);
             }
             catch (Exception e) { MelonLoader.MelonLogger.Warning("[Inspect] could not save the bolts: " + e.Message); }
         }

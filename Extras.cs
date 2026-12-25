@@ -27,6 +27,10 @@ namespace WorkingVehicles
                 GameObject go = r.gameObject;
                 string n = go.name.ToLowerInvariant();
                 if (n.Contains("tire") || n.Contains("wheel") || n.Contains("rueda")) continue;
+                // the bus's hood snow comes in two objects: its back wall (facing the cab) is a child, apart so it can hide while the hood
+                // is open (Bus.SplitInner). It goes with its parent: counted as a piece of its own, the hood had snow without its back
+                // wall from 67 % to 100 %, and from the driver's seat you could see right through it (the user)
+                if (go.transform.parent != null && n == go.transform.parent.name.ToLowerInvariant() + "_inner") continue;
 
                 bool any = false, every = true;
                 var mats = r.sharedMaterials;
@@ -88,11 +92,54 @@ namespace WorkingVehicles
     internal static class Glass
     {
         class Prop { public string names; public bool color; public float f0; public Color c0; }
-        class Pane { public Material mat; public List<Prop> props = new List<Prop>(); }
+        class Pane { public Material mat; public List<Prop> props = new List<Prop>(); public Material orig; public bool car, inside; }
 
+        // the prison bus's windows have their frost and snow painted in their own picture: lowering its opacity was not enough, and a
+        // plain picture looked like plastic (the user). Clean, they take the pickups' glass (its shader, picture and see-through, kept
+        // as the mod's own copy so it survives the region it came from), and their own back when the snow returns
+        static Material carGlass;
+        static float carGlassAlpha = 1f;
+        static float carGlassT = -999f;
+        static Material CarGlass()
+        {
+            if (carGlass != null) return carGlass;
+            if (Time.realtimeSinceStartup - carGlassT < 30f) return null;      // looked for not long ago: not loaded here
+            carGlassT = Time.realtimeSinceStartup;
+            try
+            {
+                Material src = null;
+                foreach (Material m in Resources.FindObjectsOfTypeAll<Material>())
+                {
+                    if (m == null) continue;
+                    string n = m.name;
+                    if (n.StartsWith("OBJ_CarTruckGlass_Mat")) { src = m; break; }
+                    if (src == null && n.StartsWith("OBJ_CarSedanGlass")) src = m;
+                }
+                if (src == null) return null;
+                var k = new Material(src) { name = "WV_BusCarGlass", hideFlags = HideFlags.DontUnloadUnusedAsset };
+                foreach (string p in src.GetTexturePropertyNames())
+                {
+                    Texture2D s = src.GetTexture(p) != null ? src.GetTexture(p).TryCast<Texture2D>() : null;
+                    if (s == null) continue;
+                    var rt = new RenderTexture(s.width, s.height, 0, RenderTextureFormat.ARGB32, s.isDataSRGB ? RenderTextureReadWrite.sRGB : RenderTextureReadWrite.Linear);
+                    rt.useMipMap = s.mipmapCount > 1; rt.autoGenerateMips = rt.useMipMap;
+                    rt.Create();
+                    Graphics.Blit(s, rt);
+                    rt.wrapMode = s.wrapMode; rt.filterMode = s.filterMode; rt.anisoLevel = s.anisoLevel;
+                    rt.hideFlags = HideFlags.DontUnloadUnusedAsset;
+                    k.SetTexture(p, rt);
+                }
+                if (k.HasProperty("_Color")) carGlassAlpha = k.GetColor("_Color").a;
+                carGlass = k;
+                MelonLoader.MelonLogger.Msg("[Glass] the bus takes the glass of '" + src.name + "' when its windows are clean");
+            }
+            catch (Exception e) { MelonLoader.MelonLogger.Warning("[Glass] car glass for the bus: " + e.Message); }
+            return carGlass;
+        }
         static readonly Dictionary<int, List<Pane>> perVehicle = new Dictionary<int, List<Pane>>();
         static readonly string[] keys = { "snow", "frost", "ice", "dirt", "grime", "cover", "condens" };
         const float Rest = 0.35f;
+        const float RestBus = 0.06f;
 
         static bool Has(string n)
         {
@@ -109,17 +156,43 @@ namespace WorkingVehicles
                 List<Pane> list;
                 if (!perVehicle.TryGetValue(id, out list))
                 {
-                    if (level >= 0.999f) return;          // nothing is touched until needed
+                    if (level >= 0.999f && !Bus.Is(root)) return;          // nothing is touched until needed (the bus: its frost made solid, below)
                     list = Prepare(root);
                     perVehicle[id] = list;
                 }
-                float f = Mathf.Lerp(Rest, 1f, Mathf.Clamp01(level));
+                // the prison bus has its frost painted in the window texture itself: clean, almost nothing of it stays
+                bool bus = Bus.Is(root);
+                float rest = Mathf.Lerp(bus ? RestBus : Rest, 1f, Mathf.Clamp01(level));
                 foreach (Pane c in list)
                 {
                     if (c.mat == null) continue;
+                    if (bus && c.orig != null)
+                    {
+                        Material cg = level < 0.5f ? CarGlass() : null;
+                        bool car = cg != null;
+                        if (car != c.car)
+                        {
+                            c.car = car;
+                            Material from = car ? cg : c.orig;
+                            c.mat.shader = from.shader;
+                            c.mat.CopyPropertiesFromMaterial(from);
+                            c.mat.renderQueue = from.renderQueue;
+                        }
+                        if (car)
+                        {
+                            // like the pickups when clean: their own glass, 35 % of its see-through left
+                            if (c.mat.HasProperty("_Color")) { Color k = c.mat.GetColor("_Color"); k.a = carGlassAlpha * Mathf.Lerp(Rest, 1f, Mathf.Clamp01(level)); c.mat.SetColor("_Color", k); }
+                            continue;
+                        }
+                    }
+                    // the inner side of the windows of our own cars goes away completely: clean, they are clear glass from the seat (the user likes them so)
+                    float f = c.inside ? Mathf.Clamp01(level) : rest;
                     foreach (Prop p in c.props)
                     {
-                        if (p.color) { Color k = p.c0; k.a = p.c0.a * f; c.mat.SetColor(p.names, k); }
+                        // the bus's own picture has its frost and snow painted in: with a lot of snow it is drawn at full strength. (Swapping to
+                        // clean glass while seated changed the windows as the player sat down, the user. The "see-through snow on the hood"
+                        // was not the glass: see Snow.Discover.)
+                        if (p.color) { Color k = p.c0; k.a = bus && p.names == "_Color" ? Mathf.Lerp(p.c0.a * f, 1f, Mathf.InverseLerp(0.5f, 1f, level)) : p.c0.a * f; c.mat.SetColor(p.names, k); }
                         else c.mat.SetFloat(p.names, p.f0 * f);
                     }
                 }
@@ -132,6 +205,7 @@ namespace WorkingVehicles
             var list = new List<Pane>();
             var sb = new StringBuilder();
             sb.AppendLine("=== " + root.name + " (" + DateTime.Now + ") ===");
+            bool bus = Bus.Is(root);
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
             {
                 if (r == null) continue;
@@ -150,7 +224,8 @@ namespace WorkingVehicles
                     string n = m.name.ToLowerInvariant();
                     if (!(n.Contains("glass") || n.Contains("window") || n.Contains("windshield")) || n.Contains("snow")) continue;
 
-                    var c = new Pane { mat = m };
+                    var c = new Pane { mat = m, inside = n.Contains("glassinside") };
+                    if (bus) c.orig = new Material(m) { hideFlags = HideFlags.DontUnloadUnusedAsset };
                     sb.AppendLine("Renderer '" + r.gameObject.name + "'  material '" + m.name + "'  shader '" + (m.shader != null ? m.shader.name : "?") + "'");
                     try
                     {
@@ -161,9 +236,9 @@ namespace WorkingVehicles
                             string pn = sh.GetPropertyName(k);
                             string type = sh.GetPropertyType(k).ToString();
                             bool touched = false;
-                            if ((type == "Float" || type == "Range") && Has(pn)) { c.props.Add(new Prop { names = pn, f0 = m.GetFloat(pn) }); touched = true; }
+                            if ((type == "Float" || type == "Range") && (Has(pn) || (bus && pn == "_DetailStrength"))) { c.props.Add(new Prop { names = pn, f0 = m.GetFloat(pn) }); touched = true; }
                             else if (type == "Color" && (Has(pn) || pn == "_Color" || pn == "_BaseColor" || pn == "_TintColor"))
-                            { c.props.Add(new Prop { names = pn, color = true, c0 = m.GetColor(pn) }); touched = true; }
+                            { c.props.Add(new Prop { names = pn, color = true, c0 = m.GetColor(pn) }); touched = true; sb.AppendLine("      value " + m.GetColor(pn)); }
                             sb.AppendLine("    " + pn + " (" + type + ")" + (touched ? "   <- se ajusta" : ""));
                         }
                     }
@@ -233,6 +308,9 @@ namespace WorkingVehicles
         static float qualityT;
         static QualityMotionBlur qualityOrig;
 
+        /// <summary>A scene was loaded: look for the blur effects again soon (new cameras may have come with it).</summary>
+        public static void SceneLoaded() { if (scanT > 1f) scanT = 1f; }
+
         // The game decides the blur according to graphics quality (QualityLevelSettings.m_MotionBlurQuality).
         static void Quality(bool turnOff)
         {
@@ -285,7 +363,8 @@ namespace WorkingVehicles
                 scanT -= dt;
                 if (scanT <= 0f)
                 {
-                    scanT = 3f;
+                    // once found, searched again only every 20 s (the search goes through every script of the game)
+                    scanT = layers.Count > 0 || oldOnes.Count > 0 ? 20f : 3f;
                     var diag = dump ? null : new StringBuilder();
                     foreach (PostProcessLayer l in UnityEngine.Object.FindObjectsOfType<PostProcessLayer>())
                     {
@@ -341,296 +420,6 @@ namespace WorkingVehicles
                 layers.Clear();
                 oldOnes.Clear();
             }
-        }
-    }
-
-    /// <summary>Engine and tire-on-snow sound. Generated by code, no files.</summary>
-    internal class Engine
-    {
-        static AudioClip clipEngine, clipRoll;
-        AudioSource srcEngine, srcRoll;
-        GameObject go;
-        float rpm;
-        float starter;
-        float gain = 1f;          // 1 inside the cabin; a bit lower when heard from outside
-
-        const int SR = 32000;
-
-        static void Build()
-        {
-            if (clipEngine != null) return;
-
-            // Engine: a deep, soft "explosion" repeated 24 times per second (idle), with harmonics and small irregularities.
-            int n = SR;               // exactly 1 second => the loop closes without cuts
-            float[] m = new float[n];
-            var rnd = new System.Random(11);
-            int explosions = 24;
-            float[] jit = new float[explosions];
-            for (int i = 0; i < explosions; i++) jit[i] = 0.85f + 0.3f * (float)rnd.NextDouble();
-            float lp = 0f;
-            for (int i = 0; i < n; i++)
-            {
-                float t = i / (float)SR;
-                float phase = t * explosions;
-                int k = (int)phase % explosions;
-                float local = (phase - Mathf.Floor(phase)) / explosions;   // seconds within the explosion
-                float env = Mathf.Exp(-local * 95f);
-                float f0 = 48f;
-                float v = Mathf.Sin(2f * Mathf.PI * f0 * local) * 0.8f
-                        + Mathf.Sin(2f * Mathf.PI * f0 * 2f * local) * 0.45f
-                        + Mathf.Sin(2f * Mathf.PI * f0 * 3f * local) * 0.25f
-                        + ((float)rnd.NextDouble() * 2f - 1f) * 0.08f;
-                float s = v * env * jit[k];
-                // A bit of continuous engine (24 Hz, 48 Hz and 96 Hz whole cycles per second: they close the loop)
-                s += 0.22f * Mathf.Sin(2f * Mathf.PI * 24f * t) + 0.16f * Mathf.Sin(2f * Mathf.PI * 48f * t + 0.7f) + 0.07f * Mathf.Sin(2f * Mathf.PI * 96f * t + 1.9f);
-                lp += (s - lp) * 0.35f;                                    // low-pass filter: sound from inside the cabin
-                m[i] = lp;
-            }
-            Normalize(m, 0.8f);
-            clipEngine = AudioClip.Create("WV_Engine", n, 1, SR, false);
-            clipEngine.SetData(m, 0);
-            clipEngine.hideFlags = HideFlags.DontUnloadUnusedAsset;
-
-            // Rolling on snow: filtered noise that is louder the faster it goes.
-            int n2 = SR * 2;
-            float[] r = new float[n2];
-            float a = 0f, b = 0f;
-            for (int i = 0; i < n2; i++)
-            {
-                float x = (float)rnd.NextDouble() * 2f - 1f;
-                a += (x - a) * 0.12f;
-                b += (a - b) * 0.25f;
-                r[i] = b;
-            }
-            // Smooth splice so the loop doesn't "click".
-            int f = SR / 20;
-            for (int i = 0; i < f; i++)
-            {
-                float w = i / (float)f;
-                r[i] = r[i] * w + r[n2 - f + i] * (1f - w);
-            }
-            Normalize(r, 0.7f);
-            clipRoll = AudioClip.Create("WV_Roll", n2 - f, 1, SR, false);
-            var cut = new float[n2 - f];
-            Array.Copy(r, cut, n2 - f);
-            clipRoll.SetData(cut, 0);
-            clipRoll.hideFlags = HideFlags.DontUnloadUnusedAsset;
-        }
-
-        static void Normalize(float[] d, float peak)
-        {
-            float mx = 0.0001f;
-            for (int i = 0; i < d.Length; i++) mx = Mathf.Max(mx, Mathf.Abs(d[i]));
-            float g = peak / mx;
-            for (int i = 0; i < d.Length; i++) d[i] *= g;
-        }
-
-        public void TurnOn(Transform root)
-        {
-            if (!Settings.Sound()) return;
-            Build();
-            TurnOff();
-            go = new GameObject("WV_Sound");
-            go.transform.SetParent(root, false);
-            srcEngine = Create(clipEngine);
-            srcRoll = Create(clipRoll);
-            rpm = 0.25f;
-            starter = 0f;
-            srcEngine.pitch = 0.5f;
-            srcEngine.volume = 0f;
-            srcRoll.volume = 0f;
-            srcEngine.Play();
-            srcRoll.Play();
-        }
-
-        AudioSource Create(AudioClip c)
-        {
-            AudioSource s = go.AddComponent<AudioSource>();
-            s.clip = c;
-            s.loop = true;
-            s.spatialBlend = 0.35f;     // heard "inside" the cabin, but somewhat positioned
-            s.dopplerLevel = 0f;
-            s.minDistance = 3f;
-            s.maxDistance = 45f;
-            s.rolloffMode = AudioRolloffMode.Linear;
-            return s;
-        }
-
-        /// <param name="rapidez">0..1 relative to top speed</param>
-        /// <param name="acelera">0..1 how hard the accelerator is pressed</param>
-        public void Update(float speed, float throttle, float dt)
-        {
-            if (srcEngine == null) return;
-            starter += dt;
-            float target = 0.18f + speed * 0.62f + throttle * 0.12f;
-            rpm = Mathf.Lerp(rpm, target, 1f - Mathf.Exp(-4f * dt));
-            float vol = Settings.VolumeEngine() * gain * Mathf.Clamp01(starter / 1.2f);   // the engine "starts" with a small fade-in
-            srcEngine.pitch = Mathf.Lerp(0.55f, 2.4f, rpm);
-            srcEngine.volume = vol * Mathf.Lerp(0.55f, 1f, rpm);
-            srcRoll.pitch = Mathf.Lerp(0.8f, 1.4f, speed);
-            srcRoll.volume = vol * 0.5f * Mathf.Clamp01(speed * 2.2f);
-        }
-
-        // ---- starter: the starter motor turns and, if it starts, the engine "catches"; if it fails, it only turns and the attempt dies out
-        static AudioClip clipStarterOk, clipStarterFail;
-        GameObject goStarter;
-
-        static float Az(System.Random r, float a, float b) { return a + (b - a) * (float)r.NextDouble(); }
-
-        /// <summary>
-        /// A mechanical/combustion hit: broadband noise with a fast decay + a low thump + a metallic "tick" of a different pitch each time.
-        /// Every hit comes out slightly different (so it doesn't sound like a machine).
-        /// </summary>
-        static void Hit(float[] a, int sr, float t0, float amp, float f0, float fall, float gloss, System.Random rnd)
-        {
-            int i0 = (int)(t0 * sr);
-            int len = (int)(0.16f * sr);
-            float lo = 0f, hi = 0f;
-            float kh = 0.38f * gloss + 0.05f, kl = 0.04f;
-            float rf = Az(rnd, 900f, 1700f), rph = Az(rnd, 0f, 6.28f), ra = Az(rnd, 0.15f, 0.35f);
-            for (int j = 0; j < len; j++)
-            {
-                int i = i0 + j;
-                if (i < 0 || i >= a.Length) continue;
-                float loc = j / (float)sr;
-                float nz = Az(rnd, -1f, 1f);
-                hi += (nz - hi) * kh;
-                lo += (nz - lo) * kl;
-                float v = (hi - lo) * Mathf.Exp(-loc * fall) * 1.1f;
-                v += Mathf.Sin(2f * Mathf.PI * f0 * loc) * Mathf.Exp(-loc * 45f) * 0.8f;
-                v += Mathf.Sin(2f * Mathf.PI * rf * loc + rph) * Mathf.Exp(-loc * 160f) * ra;
-                a[i] += v * amp;
-            }
-        }
-
-        static AudioClip MakeStarter(bool ok)
-        {
-            // Own sound, generated by code (it uses no recorded audio). Structure of a typical start:
-            // the starter motor turns and speeds up, the engine "catches" with a strong explosion, a small rev and the idle.
-            // If it fails: it turns, coughs and gives up. Broadband noise + variation on every hit so it sounds mechanical and not synthetic.
-            float dur = ok ? 1.9f : 2.7f;
-            int n = (int)(SR * dur);
-            var a = new float[n];
-            var rnd = new System.Random(ok ? 31 : 32);
-
-            // pinion "clack" when engaging
-            for (int i = 0; i < (int)(0.045f * SR); i++)
-            {
-                float t = i / (float)SR;
-                a[i] += Az(rnd, -1f, 1f) * Mathf.Exp(-t * 100f) * 0.6f;
-            }
-
-            float endTurn = ok ? 1.15f : 2.45f;
-            float tc = 0.06f;
-            while (tc < endTurn)
-            {
-                float rate;
-                if (tc < 1.0f) rate = 9f + 8f * tc;
-                else if (!ok && tc > 2.0f) rate = 15f - 10f * Mathf.Min(1f, (tc - 2.0f) / 0.45f);
-                else rate = ok ? 17f : 15f + 2f * Mathf.Sin(tc * 5f);
-                float amp = 0.5f * (0.55f + 0.45f * Mathf.Min(1f, tc / 0.5f)) * Az(rnd, 0.7f, 1.25f);
-                if (ok) amp *= Mathf.Min(1f, (endTurn - tc) / 0.25f) * 0.7f + 0.3f;
-                else if (tc > 2.1f) amp *= Mathf.Clamp01((2.5f - tc) / 0.4f);
-                Hit(a, SR, tc, amp, Az(rnd, 48f, 64f), Az(rnd, 50f, 85f), 1f, rnd);
-                tc += 1f / rate * Az(rnd, 0.88f, 1.12f);
-            }
-
-            if (ok)
-            {
-                Hit(a, SR, 1.02f, 1.5f, 58f, 60f, 1f, rnd);
-                float tf = 1.08f;
-                while (tf < dur - 0.02f)
-                {
-                    float k = Mathf.Min(1f, (tf - 1.08f) / 0.45f);
-                    float rate = 16f + 8f * k;
-                    float flare = 1f + 0.35f * Mathf.Exp(-(tf - 1.08f) * 4f);
-                    Hit(a, SR, tf, 0.8f * flare * Az(rnd, 0.75f, 1.2f), Az(rnd, 46f, 56f), Az(rnd, 55f, 90f), 0.55f, rnd);
-                    tf += 1f / rate * Az(rnd, 0.9f, 1.1f);
-                }
-            }
-            else
-            {
-                float[] tt = { 1.05f, 1.48f, 1.75f, 2.12f, 2.34f };
-                float[] aa = { 0.8f, 1.0f, 0.6f, 0.8f, 0.45f };
-                for (int q = 0; q < tt.Length; q++) Hit(a, SR, tt[q], aa[q], 54f, 65f, 1f, rnd);
-            }
-
-            // continuous cushion of mechanical noise (the "roar" between hits)
-            float b1 = 0f, b2 = 0f;
-            for (int i = 0; i < n; i++)
-            {
-                float t = i / (float)SR;
-                float x = Az(rnd, -1f, 1f);
-                b1 += (x - b1) * (t < 1.0f ? 0.30f : 0.18f);
-                b2 += (x - b2) * 0.03f;
-                float g = 0f;
-                if (t < endTurn) g = 0.11f * Mathf.Min(1f, t / 0.1f) * (0.6f + 0.4f * Mathf.Min(1f, t));
-                if (ok && t > 1.0f) g = Mathf.Max(g, 0.12f * Mathf.Min(1f, (t - 1.0f) / 0.2f));
-                a[i] += (b1 - b2) * g;
-            }
-
-            // slight smoothing and output
-            float f1 = 0f;
-            for (int i = 0; i < n; i++)
-            {
-                f1 += (a[i] - f1) * 0.75f;
-                float t = i / (float)SR;
-                a[i] = f1 * Mathf.Clamp01((dur - t) / 0.12f);
-            }
-            Normalize(a, 0.8f);
-            var c = AudioClip.Create(ok ? "WV_Starter" : "WV_StarterFail", n, 1, SR, false);
-            c.SetData(a, 0);
-            c.hideFlags = HideFlags.DontUnloadUnusedAsset;
-            return c;
-        }
-
-        public void PlayStarter(Transform root, bool ok)
-        {
-            try
-            {
-                CutStarter();
-                if (!Settings.Sound()) return;
-                if (clipStarterOk == null) { clipStarterOk = MakeStarter(true); clipStarterFail = MakeStarter(false); }
-                goStarter = new GameObject("WV_Starter");
-                goStarter.transform.SetParent(root, false);
-                AudioSource s = goStarter.AddComponent<AudioSource>();
-                s.clip = ok ? clipStarterOk : clipStarterFail;
-                s.loop = false;
-                s.spatialBlend = 0.35f;
-                s.dopplerLevel = 0f;
-                s.minDistance = 3f;
-                s.maxDistance = 45f;
-                s.rolloffMode = AudioRolloffMode.Linear;
-                s.volume = Mathf.Clamp01(Settings.VolumeEngine() * 1.1f);
-                s.Play();
-                UnityEngine.Object.Destroy(goStarter, s.clip.length + 0.3f);
-            }
-            catch (Exception) { }
-        }
-
-        public void CutStarter()
-        {
-            try { if (goStarter != null) UnityEngine.Object.Destroy(goStarter); } catch (Exception) { }
-            goStarter = null;
-        }
-
-        /// <summary>Engine left running while the player is outside: fully 3D, so it is heard from where the vehicle is.</summary>
-        public void Outdoor()
-        {
-            gain = 0.85f;
-            foreach (AudioSource s in new[] { srcEngine, srcRoll })
-            {
-                if (s == null) continue;
-                s.spatialBlend = 1f;
-                s.minDistance = 4f;
-                s.maxDistance = 55f;
-            }
-        }
-
-        public void TurnOff()
-        {
-            if (go != null) UnityEngine.Object.Destroy(go);
-            go = null; srcEngine = null; srcRoll = null;
         }
     }
 

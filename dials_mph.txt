@@ -1,0 +1,13 @@
+cadwell_lore_dash 152 21
+oldfield_dash 268 45
+foster_dash 71 15
+arrow_dash 240 20
+menzer_dash 430 8
+brazer_dash 109 47
+geeone_dash 33 28
+gustav_dash 431 21
+wagon_dash 430 9
+stormbird_dash 623 53
+stallion_dash 624 54
+suburbia_dash 183 62
+sykoo_dash 181 12

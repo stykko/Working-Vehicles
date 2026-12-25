@@ -52,6 +52,13 @@ namespace WorkingVehicles
                 Merge(b.Key, stops, b.Value >= 0 ? pickPieces : null, b.Value, g, out n0, out n1);
                 before += n0; after += n1;
             }
+            // bolts (head, washer and thread, some 230 pieces that cannot be merged because they turn): their own shadow is not seen, and
+            // each one was drawn again for every shadow map
+            foreach (Fastener f in fasteners)
+                if (f.kind == "bolt")
+                    foreach (Transform m in f.movers)
+                        if (m != null)
+                            foreach (Renderer r in m.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             if (lowDetail)
                 foreach (Renderer r in g.GetComponentsInChildren<Renderer>(true))
                 {

@@ -298,7 +298,12 @@ namespace WorkingVehicles
 
         // ---------------------------------------------------------------- interior (a room of its own)
 
-        public const float RW = 2.3f, RL = 4.4f, RH = 2.1f;
+        public const float TruckRW = 2.3f, TruckRL = 4.4f, RH = 2.1f;
+        /// <summary>The prison bus's room: large and empty, for the player to build in.</summary>
+        public const float BusRW = 3.4f, BusRL = 9.0f, BusRH = 2.6f;
+        /// <summary>Width and length of the room being built / in use (one room at a time): see UseSize.</summary>
+        public static float RW = TruckRW, RL = TruckRL;
+        public static void UseSize(bool bus) { RW = bus ? BusRW : TruckRW; RL = bus ? BusRL : TruckRL; }
         static float HX { get { return RW * 0.5f; } }
         static float HZ { get { return RL * 0.5f; } }
 
@@ -318,7 +323,7 @@ namespace WorkingVehicles
                 var a = new Alcove();
                 bedL = Mathf.Clamp(bedL, 1.6f, 2.7f); bedW = Mathf.Clamp(bedW, 0.7f, 2.0f); bedH = Mathf.Clamp(bedH, 0.3f, 1.5f);
                 // across the room if it fits (like the real ones), else lengthwise
-                a.depth = bedL + 0.10f <= RW ? bedW + 0.14f : bedL + 0.14f;
+                a.depth = bedL + 0.10f <= TruckRW ? bedW + 0.14f : bedL + 0.14f;
                 a.clear = bedH + 0.18f;
                 // the floor at the height of a cab roof, lower if the bed is tall (the room never under 2.1 m)
                 a.floorY = Mathf.Clamp(RH - a.clear, 0.85f, 1.10f);
@@ -337,6 +342,7 @@ namespace WorkingVehicles
         public static MeshData Interior(List<BoxSpec> spots, Alcove a = null)
         {
             if (a == null) a = new Alcove();
+            UseSize(false);
             var m = new MeshData(3);
             float hx = HX, hz = HZ, H = a.H, D = a.depth, fy = a.floorY, ze = hz + D;     // ze: end wall of the alcove
 
@@ -413,6 +419,271 @@ namespace WorkingVehicles
             return m;
         }
 
+        /// <summary>Height of the bus room's walls: above them, the bus's own ceiling (taken from its model) or a flat one.</summary>
+        public const float BusWallH = 2.35f;
+
+        // ---------------------------------------------------------------- the bus room's own atlas (camper_bus.png, 1024 x 1024)
+        public static readonly R B_LOW = R.Px(0, 0, 512, 256);           // painted steel, below the windows: one bay (1.8 x 0.86 m)
+        public static readonly R B_LOW2 = R.Px(512, 0, 1024, 256);       // the same, another bay
+        public static readonly R B_UP = R.Px(0, 256, 512, 768);          // cream painted sheet, from there up (1.8 x 1.8 m)
+        public static readonly R B_LINO = R.Px(512, 256, 800, 672);      // linoleum beside the aisle (1.25 x 1.8 m)
+        public static readonly R B_AISLE = R.Px(800, 256, 1008, 672);    // ribbed rubber of the aisle (0.9 x 1.8 m)
+        public static readonly R B_DOOR = R.Px(0, 768, 256, 1024);       // the motorhome's wooden door and its trims, as in the other atlas
+        public static readonly R B_TRIM = R.Px(256, 768, 512, 896);
+        public static readonly R B_DWOOD = R.Px(256, 896, 384, 1024);
+        public static readonly R B_BRASS = R.Px(384, 896, 448, 960);
+        public static readonly R B_RUB = R.Px(448, 896, 512, 960);       // black rubber: skirting, window seals
+        public static readonly R B_LINE = R.Px(384, 960, 512, 1024);     // the worn yellow line on the floor behind the cab
+        public static readonly R B_ALU = R.Px(512, 672, 1008, 704);
+        public static readonly R B_BAR = R.Px(512, 704, 1008, 736);
+        public static readonly R B_FRAME = R.Px(512, 736, 768, 864);     // window frames: dark steel
+        public static readonly R B_RIB = R.Px(512, 864, 768, 992);       // the bus's ribs between the windows
+        public static readonly R B_CURT = R.Px(768, 736, 1024, 992);     // plaid cloth
+        public static readonly R B_BAND = R.Px(0, 425, 512, 455);        // the riveted strip of the cream sheets, for the edge of the ceiling
+        public static readonly R B_EDGE = R.Px(0, 455, 512, 470);
+
+        /// <summary>
+        /// The prison bus's motorhome: one large EMPTY room (BusRW x BusRL) for the player to build in, like an empty house of the game.
+        /// It still looks like the bus it was: painted steel sheets with rivets below the windows and cream ones above, the bus's ribs,
+        /// a rubber aisle between linoleum, windows with bars, two grab rails; and plaid curtains, somebody lives here.
+        /// Origin: middle of the floor; +z toward the cab: the front door ("door") leads to the cab, the rear door ("door2") to the
+        /// bus's rear door. 'top' is the height of the ceiling's highest point; with 'gameCeiling' the bus's own ceiling is added
+        /// apart (Camper.cs) and only the walls are made here. 'a' gets the room's height (no bunk alcove: depth 0). Bus atlas.
+        /// </summary>
+        public static MeshData BusInterior(List<BoxSpec> spots, Alcove a, float top, bool gameCeiling)
+        {
+            UseSize(true);
+            float H = top;                 // the walls go all the way up: the curved ceiling's edge is not straight (gaps showed the sky)
+            a.depth = 0f; a.floorY = 0f; a.clear = H;
+            var m = new MeshData(3);
+            float hx = HX, hz = HZ;
+            const int Bays = 5;
+            const float Rail = 0.88f, Aisle = 0.45f, UpM = 1.8f;      // the strip under the windows, half the aisle, metres of the cream sheet's picture
+            float bay = RL / Bays;
+
+            for (int i = 0; i < Bays; i++)
+            {
+                float z0 = -hz + i * bay;
+                // floor: linoleum, the rubber aisle, linoleum
+                m.Face(new Vector3(-hx, 0f, z0), new Vector3(hx - Aisle, 0f, 0f), new Vector3(0f, 0f, bay), Turned(B_LINO, i % 2 == 1), SubMain);
+                m.Face(new Vector3(-Aisle, 0f, z0), new Vector3(2f * Aisle, 0f, 0f), new Vector3(0f, 0f, bay), Turned(B_AISLE, i % 2 == 1), SubMain);
+                m.Face(new Vector3(Aisle, 0f, z0), new Vector3(hx - Aisle, 0f, 0f), new Vector3(0f, 0f, bay), Turned(B_LINO, i % 2 == 0), SubMain);
+                // the long walls: painted steel up to the strip, cream sheets above
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    Vector3 o = new Vector3(s * hx, 0f, s < 0 ? z0 : z0 + bay), along = new Vector3(0f, 0f, -s * bay);
+                    m.Face(o, along, new Vector3(0f, Rail, 0f), (i + (s + 1) / 2) % 2 == 0 ? B_LOW : B_LOW2, SubMain);
+                    Sheets(m, o + new Vector3(0f, Rail, 0f), along, H - Rail, UpM, Turned(B_UP, (i + s) % 2 != 0));
+                }
+            }
+            // the walls of the two doors, one sheet on each side of the middle
+            for (int k = -1; k <= 1; k += 2)
+                for (int s = 0; s < 2; s++)
+                {
+                    Vector3 o = new Vector3(k < 0 ? hx - s * hx : -hx + s * hx, 0f, k * hz), along = new Vector3(k * hx, 0f, 0f);
+                    m.Face(o, along, new Vector3(0f, Rail, 0f), s == 0 ? B_LOW : B_LOW2, SubMain);
+                    Sheets(m, o + new Vector3(0f, Rail, 0f), along, H - Rail, UpM, Turned(B_UP, s == 1));
+                }
+            if (!gameCeiling) m.Face(new Vector3(hx, H, -hz), new Vector3(-RW, 0f, 0f), new Vector3(0f, 0f, RL), B_UP, SubMain);
+
+            // rubber skirting and the metal strip under the windows, all around but the doors
+            for (int s = -1; s <= 1; s += 2)
+            {
+                float x0 = s < 0 ? -hx : hx - 0.018f, x1 = s < 0 ? -hx + 0.018f : hx;
+                R?[] f(R r) { return new R?[] { s < 0 ? r : (R?)null, s > 0 ? r : (R?)null, r, r, null, null }; }
+                m.BoxMM(x0, 0f, -hz, x1, 0.10f, hz, f(B_RUB), SubMain);
+                m.BoxMM(x0, Rail - 0.045f, -hz, x1, Rail, hz, f(B_ALU), SubMain);
+                for (int j = -1; j <= 1; j += 2)
+                {
+                    float xa = j < 0 ? -hx : 0.42f, xb = j < 0 ? -0.42f : hx, za = s < 0 ? -hz : hz - 0.018f;
+                    R?[] g(R r) { return new R?[] { r, r, r, r, s < 0 ? r : (R?)null, s > 0 ? r : (R?)null }; }
+                    m.BoxMM(xa, 0f, za, xb, 0.10f, za + 0.018f, g(B_RUB), SubMain);
+                    m.BoxMM(xa, Rail - 0.045f, za, xb, Rail, za + 0.018f, g(B_ALU), SubMain);
+                }
+            }
+            // the bus's ribs between the bays and in the corners, up to the ceiling's edge
+            for (int s = -1; s <= 1; s += 2)
+                for (int i = 0; i <= Bays; i++)
+                {
+                    float z = -hz + i * bay, half = i == 0 || i == Bays ? 0.055f : 0.04f;
+                    m.BoxMM(s < 0 ? -hx : hx - 0.035f, 0f, Mathf.Max(-hz, z - half), s < 0 ? -hx + 0.035f : hx, H, Mathf.Min(hz, z + half),
+                            new R?[] { s < 0 ? B_RIB : (R?)null, s > 0 ? B_RIB : (R?)null, null, null, B_RIB, B_RIB }, SubMain);
+                }
+            // a cover strip where the walls meet the bus's ceiling, whose edge is not straight
+            if (gameCeiling)
+                for (int i = 0; i < Bays; i++)
+                    for (int s = -1; s <= 1; s += 2)
+                        m.BoxMM(s < 0 ? -hx : hx - 0.075f, BusWallH - 0.065f, -hz + i * bay, s < 0 ? -hx + 0.075f : hx, BusWallH + 0.065f, -hz + (i + 1) * bay,
+                                new R?[] { s < 0 ? B_BAND : (R?)null, s > 0 ? B_BAND : (R?)null, B_EDGE, B_EDGE, null, null }, SubMain);
+            // two grab rails, above the furniture, on brackets that come out of the ribs
+            for (int s = -1; s <= 1; s += 2)
+            {
+                float x = s * (hx - 0.17f), y = 2.22f;
+                Rod(m, new Vector3(x, y, -hz + 0.16f), new Vector3(x, y, hz - 0.16f), 0.014f, 6, B_BAR, SubMain);
+                for (int i = 1; i < Bays; i++) Rod(m, new Vector3(s * (hx - 0.03f), y + 0.03f, -hz + i * bay), new Vector3(x, y, -hz + i * bay), 0.011f, 5, B_BAR, SubMain);
+                foreach (float z in new[] { -hz + 0.16f, hz - 0.16f }) Rod(m, new Vector3(s * hx, y, z), new Vector3(x, y, z), 0.014f, 6, B_BAR, SubMain);
+            }
+            // the line passengers had to stay behind
+            m.Face(new Vector3(-Aisle, 0.002f, hz - 1.35f), new Vector3(2f * Aisle, 0f, 0f), new Vector3(0f, 0f, 0.09f), B_LINE, SubMain);
+
+            // the two doors (with their windows): front (to the cab, +z) and rear (to the bus's rear door, -z)
+            for (int k = -1; k <= 1; k += 2)
+            {
+                float zw = k * hz, s = -k;       // wall position, and the side the door is seen from (into the room)
+                m.Face(new Vector3(-k * 0.36f, 0f, zw + s * 0.012f), new Vector3(k * 0.72f, 0f, 0f), new Vector3(0f, 1.95f, 0f), B_DOOR, SubMain);
+                Slab(m, new Vector3(-0.42f, 0f, zw), new Vector3(-0.36f, 2.01f, zw + s * 0.05f), B_TRIM, SubMain);
+                Slab(m, new Vector3(0.36f, 0f, zw), new Vector3(0.42f, 2.01f, zw + s * 0.05f), B_TRIM, SubMain);
+                Slab(m, new Vector3(-0.42f, 1.95f, zw), new Vector3(0.42f, 2.01f, zw + s * 0.05f), B_TRIM, SubMain);
+                PaneWindow(m, new Vector3(0f, 1.50f, zw + s * 0.012f), new Vector3(0f, 0f, s), Vector3.up, 0.40f, 0.40f, 2, 2, W_WIN, SubLight, B_DWOOD, B_TRIM, SubMain, 0.035f, 0.025f, false);
+                m.Box(new Vector3(k * 0.27f, 0.98f, zw + s * 0.07f), new Vector3(0.05f, 0.05f, 0.08f), B_BRASS, SubMain);
+                spots.Add(new BoxSpec(k > 0 ? "door" : "door2", new Vector3(0f, 1.0f, zw + s * 0.05f), new Vector3(0.72f, 1.95f, 0.1f)));
+                spots.Add(new BoxSpec(k > 0 ? "spawn" : "spawn2", new Vector3(0f, 0.05f, zw + s * 0.85f), Vector3.zero));
+                // a window on each side of the door
+                for (int j = -1; j <= 1; j += 2) BusWindow(m, new Vector3(j * 1.02f, 1.375f, zw), new Vector3(0f, 0f, s), 0.80f, 0.70f, false);
+            }
+            // a row of windows along each side, like the bus's own; the first and last bay are solid, for tall furniture
+            for (int i = 1; i < Bays - 1; i++)
+                for (int s = -1; s <= 1; s += 2) BusWindow(m, new Vector3(s * hx, 1.375f, -hz + (i + 0.5f) * bay), new Vector3(-s, 0f, 0f), 1.16f, 0.74f, true);
+
+            // the shell: thick colliders all around
+            float t = 0.3f;
+            spots.Add(new BoxSpec("floor", new Vector3(0f, -t * 0.5f, 0f), new Vector3(RW + 2f * t, t, RL + 2f * t)));
+            spots.Add(new BoxSpec("col", new Vector3(0f, H + t * 0.5f, 0f), new Vector3(RW + 2f * t, t, RL + 2f * t)));
+            spots.Add(new BoxSpec("col", new Vector3(-hx - t * 0.5f, H * 0.5f, 0f), new Vector3(t, H, RL)));
+            spots.Add(new BoxSpec("col", new Vector3(hx + t * 0.5f, H * 0.5f, 0f), new Vector3(t, H, RL)));
+            spots.Add(new BoxSpec("col", new Vector3(0f, H * 0.5f, -hz - t * 0.5f), new Vector3(RW, H, t)));
+            spots.Add(new BoxSpec("col", new Vector3(0f, H * 0.5f, hz + t * 0.5f), new Vector3(RW, H, t)));
+            return m;
+        }
+
+        /// <summary>The same picture seen the other way round, so two neighbours do not look alike.</summary>
+        static R Turned(R r, bool turn) { return turn ? new R { u0 = r.u1, u1 = r.u0, v0 = r.v0, v1 = r.v1 } : r; }
+
+        /// <summary>A wall as high as needed out of a picture 'tall' metres high: the picture is cut, never stretched.</summary>
+        static void Sheets(MeshData m, Vector3 o, Vector3 along, float height, float tall, R r)
+        {
+            for (float y = 0f; y < height - 0.001f; y += tall)
+            {
+                float h = Mathf.Min(tall, height - y);
+                R q = r; q.v1 = r.v0 + (r.v1 - r.v0) * h / tall;
+                m.Face(o + new Vector3(0f, y, 0f), along, new Vector3(0f, h, 0f), q, SubMain);
+            }
+        }
+
+        /// <summary>A window of the bus: rubber seal, dark steel frame, two bars in front of the glass and, if asked, a rod with a curtain drawn to each side.</summary>
+        static void BusWindow(MeshData m, Vector3 c, Vector3 nrm, float w, float h, bool curtains)
+        {
+            PaneWindow(m, c, nrm, Vector3.up, w, h, 2, 2, W_WIN, SubLight, B_RUB, B_FRAME, SubMain, 0.05f, 0.035f, false);
+            Vector3 A = Vector3.Cross(nrm, Vector3.up);
+            float hw = w * 0.5f;
+            for (int i = 1; i <= 2; i++)
+            {
+                Vector3 p = c + new Vector3(0f, -h * 0.5f + h * i / 3f, 0f) + nrm * 0.045f;
+                Rod(m, p - A * (hw + 0.035f), p + A * (hw + 0.035f), 0.010f, 5, B_BAR, SubMain);
+            }
+            if (!curtains) return;
+            float y0 = c.y - h * 0.5f - 0.10f, y1 = c.y + h * 0.5f + 0.09f;
+            Vector3 r0 = new Vector3(c.x, y1, c.z) + nrm * 0.075f;
+            Rod(m, r0 - A * (hw + 0.20f), r0 + A * (hw + 0.20f), 0.008f, 5, B_FRAME, SubMain);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                // gathered cloth: folds in and out, each one a little different
+                const int Folds = 7;
+                float a0 = hw - 0.05f, wide = 0.20f;
+                R t = B_CURT;
+                for (int i = 0; i < Folds; i++)
+                {
+                    float fa = a0 + wide * i / Folds, fb = a0 + wide * (i + 1) / Folds, da = 0.060f + (i % 2 == 0 ? 0.030f : 0f), db = 0.060f + (i % 2 == 0 ? 0f : 0.030f);
+                    Vector3 p0 = new Vector3(c.x, 0f, c.z) + A * (s * fa) + nrm * da, p1 = new Vector3(c.x, 0f, c.z) + A * (s * fb) + nrm * db;
+                    float hem = y0 + 0.012f * ((i * 5 + (s + 1)) % 3);
+                    if (s > 0) { Vector3 q = p0; p0 = p1; p1 = q; }        // left to right for whoever looks at it
+                    float u0 = t.U(i / (float)Folds), u1 = t.U((i + 1) / (float)Folds);
+                    m.Poly(new[] { p0 + new Vector3(0f, hem, 0f), p1 + new Vector3(0f, hem, 0f), p1 + new Vector3(0f, y1 + 0.02f, 0f), p0 + new Vector3(0f, y1 + 0.02f, 0f) },
+                           new[] { new Vector2(u0, t.v0), new Vector2(u1, t.v0), new Vector2(u1, t.v1), new Vector2(u0, t.v1) },
+                           Vector3.Cross(Vector3.up, p1 - p0).normalized * (Vector3.Dot(Vector3.Cross(Vector3.up, p1 - p0), nrm) < 0f ? -1f : 1f), SubMain);
+                }
+            }
+        }
+
+        /// <summary>A straight round bar with few sides.</summary>
+        static void Rod(MeshData m, Vector3 p, Vector3 q, float r, int sides, R uv, int sub)
+        {
+            Vector3 d = (q - p).normalized, e = Vector3.Cross(d, Mathf.Abs(d.y) > 0.9f ? Vector3.right : Vector3.up).normalized, f = Vector3.Cross(d, e);
+            for (int i = 0; i < sides; i++)
+            {
+                float a0 = i * 6.2831853f / sides, a1 = (i + 1) * 6.2831853f / sides, am = (a0 + a1) * 0.5f;
+                Vector3 n0 = e * Mathf.Cos(a0) + f * Mathf.Sin(a0), n1 = e * Mathf.Cos(a1) + f * Mathf.Sin(a1);
+                float v0 = uv.V(i / (float)sides), v1 = uv.V((i + 1) / (float)sides);
+                m.Poly(new[] { p + n0 * r, q + n0 * r, q + n1 * r, p + n1 * r }, new[] { new Vector2(uv.u0, v0), new Vector2(uv.u1, v0), new Vector2(uv.u1, v1), new Vector2(uv.u0, v1) }, e * Mathf.Cos(am) + f * Mathf.Sin(am), sub);
+            }
+        }
+        /// <summary>
+        /// The bus's new door, in the opening of the cage behind the driver (bus space: opening x -0.44..0.45, y 0.90..2.86, at z 1.44),
+        /// and wooden boards over the rest of the cage (x ±1.32, up to 3.13) so the inside of the bus cannot be seen. Interior atlas.
+        /// </summary>
+        public static MeshData BusDoor()
+        {
+            var m = new MeshData(3);
+            const float x0 = -0.44f, x1 = 0.45f, y0 = 0.88f, y1 = 2.84f, z0 = 1.45f, z1 = 1.50f;
+            m.BoxMM(x0, y0, z0, x1, y1, z1, new R?[] { I_TRIM, I_TRIM, I_TRIM, I_TRIM, I_DOOR, I_DOOR }, SubMain);
+            m.BoxMM(x0 - 0.06f, y0, z0 - 0.02f, x0, y1 + 0.06f, z1 + 0.03f, I_TRIM, SubMain);
+            m.BoxMM(x1, y0, z0 - 0.02f, x1 + 0.06f, y1 + 0.06f, z1 + 0.03f, I_TRIM, SubMain);
+            m.BoxMM(x0, y1, z0 - 0.02f, x1, y1 + 0.06f, z1 + 0.03f, I_TRIM, SubMain);
+            m.Box(new Vector3(x1 - 0.12f, 1.85f, z1 + 0.04f), new Vector3(0.05f, 0.05f, 0.08f), I_BRASS, SubMain);
+            m.Box(new Vector3(x1 - 0.12f, 1.85f, z0 - 0.04f), new Vector3(0.05f, 0.05f, 0.08f), I_BRASS, SubMain);
+            // boards over the cage: both sides of the door and above it
+            R?[] wall = { I_DWOOD, I_DWOOD, I_DWOOD, I_DWOOD, I_WALL, I_WALL };
+            m.BoxMM(-1.32f, 0.88f, 1.455f, x0 - 0.06f, 3.13f, 1.49f, wall, SubMain);
+            m.BoxMM(x1 + 0.06f, 0.88f, 1.455f, 1.32f, 3.13f, 1.49f, wall, SubMain);
+            m.BoxMM(x0 - 0.06f, y1 + 0.06f, 1.455f, x1 + 0.06f, 3.13f, 1.49f, wall, SubMain);
+            // a batten across, at the height of the old cage's bar
+            m.BoxMM(-1.32f, 1.64f, 1.49f, x0 - 0.06f, 1.72f, 1.515f, I_DWOOD, SubMain);
+            m.BoxMM(x1 + 0.06f, 1.64f, 1.49f, 1.32f, 1.72f, 1.515f, I_DWOOD, SubMain);
+            return m;
+        }
+
+        /// <summary>The motorhome's wooden rear door in the bus's rear opening (bus space: x -0.47..0.47, from the step at 0.66 up to 2.79, in the frame at z -5.81). Exterior atlas.</summary>
+        public static MeshData BusRearDoor()
+        {
+            var m = new MeshData(3);
+            const float x0 = -0.47f, x1 = 0.47f, y0 = 0.66f, y1 = 2.79f, z0 = -5.835f, z1 = -5.785f;
+            m.BoxMM(x0, y0, z0, x1, y1, z1, new R?[] { E_TRIM, E_TRIM, E_TRIM, E_TRIM, E_DOOR, E_DOOR }, SubMain);
+            m.Box(new Vector3(x1 - 0.12f, 1.55f, z0 - 0.04f), new Vector3(0.06f, 0.06f, 0.08f), E_DARK, SubMain);
+            m.Box(new Vector3(x1 - 0.12f, 1.55f, z1 + 0.04f), new Vector3(0.06f, 0.06f, 0.08f), E_DARK, SubMain);
+            return m;
+        }
+        /// <summary>Where the player looks to use the bus's doors (bus space): the cage door (from the cab) and the rear door (from outside).</summary>
+        public static readonly Vector3 BusDoorPoint = new Vector3(0f, 1.80f, 1.52f), BusRearDoorPoint = new Vector3(0f, 1.55f, -5.85f);
+
+        /// <summary>
+        /// The bus's windows behind the cage, seen from outside: boards just inside the glass so its empty inside cannot be seen, and
+        /// three windows of frosted glass on each side (one of each three of the bus's own panes). The rear windows are boarded too.
+        /// Bus space: side glass at x ±1.41, y 1.99..2.81, its panes between z -5.55 and 1.44; rear glass at z -5.78. Sub-mesh 0 = boards
+        /// (interior atlas), 1 = frosted glass (light atlas).
+        /// </summary>
+        public static MeshData BusSides()
+        {
+            var m = new MeshData(3);
+            float[] cuts = { -5.55f, -4.635f, -3.72f, -2.89f, -2.01f, -1.11f, -0.25f, 0.595f, 1.45f };
+            bool[] glass = { false, true, false, false, true, false, true, false };
+            const float y0 = 1.96f, y1 = 2.84f, xb = 1.37f;
+            for (int s = -1; s <= 1; s += 2)
+                for (int i = 0; i < glass.Length; i++)
+                {
+                    float z0 = cuts[i], z1 = cuts[i + 1];
+                    if (!glass[i]) { m.BoxMM(s > 0 ? xb : -xb - 0.025f, y0, z0, s > 0 ? xb + 0.025f : -xb, y1, z1, I_WALL, SubMain); continue; }
+                    float x = s * (xb + 0.02f);
+                    if (s > 0) m.Face(new Vector3(x, y0, z0), new Vector3(0f, 0f, z1 - z0), new Vector3(0f, y1 - y0, 0f), W_WIN, SubLight);
+                    else m.Face(new Vector3(x, y0, z1), new Vector3(0f, 0f, z0 - z1), new Vector3(0f, y1 - y0, 0f), W_WIN, SubLight);
+                    m.BoxMM(s > 0 ? xb - 0.06f : -xb, y0, z0, s > 0 ? xb : -xb + 0.06f, y1, z1, I_WALL, SubMain);     // behind the glass
+                }
+            // frosted glass behind the shut rear door: it shows through its two windows
+            m.Face(new Vector3(-0.44f, 0.72f, -5.70f), new Vector3(0.88f, 0f, 0f), new Vector3(0f, 2.04f, 0f), W_WIN, SubLight);
+            m.BoxMM(-0.44f, 0.72f, -5.69f, 0.44f, 2.76f, -5.67f, I_WALL, SubMain);
+            m.BoxMM(-1.30f, y0, -5.74f, -0.59f, y1, -5.715f, I_WALL, SubMain);           // rear windows, beside the door
+            m.BoxMM(0.59f, y0, -5.74f, 1.30f, y1, -5.715f, I_WALL, SubMain);
+            return m;
+        }
         /// <summary>A window on the left (side -1) or right (side +1) wall, between z0 and z1, with its frame.</summary>
         static void SideWindow(MeshData m, float side, float z0, float z1)
         {

@@ -77,15 +77,16 @@ namespace WorkingVehicles
                 float y = CamC.y;
                 Cyl(t, "EjeLevas", new Vector3(0f, y, 0.005f), 0.024f, 0.59f, 'z', steel);
                 // firing order 1-3-4-2: each cylinder's lobes a quarter turn apart; exhaust ~110 degrees after intake
-                float[] phase = { 0f, 270f, 90f, 180f };
-                for (int i = 0; i < 4; i++)
+                // (inline 6, firing order 1-5-3-6-2-4: a third of a turn apart)
+                float[] phase = NC == 6 ? new[] { 0f, 240f, 120f, 120f, 240f, 0f } : new[] { 0f, 270f, 90f, 180f };
+                for (int i = 0; i < NC; i++)
                 {
                     ObjMesh(t, "Leva", Lobe(0.018f, 0.010f, 0.015f), new Vector3(0f, y, Zc(i) - 0.03f), Quaternion.Euler(0f, 0f, phase[i]), steel);
                     ObjMesh(t, "Leva", Lobe(0.018f, 0.010f, 0.015f), new Vector3(0f, y, Zc(i) + 0.03f), Quaternion.Euler(0f, 0f, phase[i] + 110f), steel);
                 }
-                for (int j = 0; j < 5; j++)
+                for (int j = 0; j <= NC; j++)
                 {
-                    float z = -0.28f + j * 0.14f;
+                    float z = Zs(j);
                     Cyl(t, "MunonLeva", new Vector3(0f, y, z), 0.034f, 0.024f, 'z', silver);
                     RCube(t, "TapaCojinete", new Vector3(0f, y + 0.012f, z), new Vector3(0.075f, 0.024f, 0.026f), alum);
                     foreach (float sx in new[] { -1f, 1f })
@@ -151,10 +152,55 @@ namespace WorkingVehicles
             ObjMesh(t, "CorreaAccesorios", BeltMesh(path, BeltZ, 0.017f, 0.005f, 0f, 0f, "acc"), Vector3.zero, Quaternion.identity, beltC);
         }
 
+        // ------------------------------------------------------------------ air brake compressor (the bus)
+
+        /// <summary>The prison bus's air brake compressor, on the A/C's bracket and belt: a cast crankcase behind the pulley, one finned
+        /// cylinder pointing out of the engine with its head, the unloader valve and the brass outlet of the line to the air tanks.
+        /// The ears and their bolts are the A/C compressor's (same names, so the same unbolting works).</summary>
+        static void AirCompressor(Transform t)
+        {
+            float kx0 = KX; KX = 1f;
+            try
+            {
+                Color body = new Color(0.20f, 0.21f, 0.22f), brass = new Color(0.66f, 0.50f, 0.22f);
+                float x = AcC.x, y = AcC.y;
+                Cyl(t, "CarterCompresorAire", new Vector3(x, y, 0.285f), 0.112f, 0.130f, 'z', body);
+                Cyl(t, "TapaCarterCompresor", new Vector3(x, y, 0.218f), 0.096f, 0.010f, 'z', iron);
+                for (int i = 0; i < 5; i++)
+                {
+                    float a = i * Mathf.PI * 2f / 5f + 0.4f;
+                    Stud(t, "PernoTapaCompresor", new Vector3(x + Mathf.Cos(a) * 0.038f, y + Mathf.Sin(a) * 0.038f, 0.210f), 0.010f, 0.007f, 'z', silver);
+                }
+                Cyl(t, "NarizCompresor", new Vector3(x, y, 0.351f), 0.050f, 0.012f, 'z', iron);
+                // the cylinder, out to the side, with its cooling fins and the head
+                Cyl(t, "CilindroCompresorAire", new Vector3(0.335f, y, 0.28f), 0.078f, 0.070f, 'x', body);
+                for (int i = 0; i < 4; i++)
+                    Cyl(t, "AletaCompresorAire", new Vector3(0.312f + i * 0.016f, y, 0.28f), 0.098f, 0.004f, 'x', body);
+                RCube(t, "CulataCompresorAire", new Vector3(0.379f, y, 0.28f), new Vector3(0.022f, 0.095f, 0.095f), iron);
+                for (int i = 0; i < 4; i++)
+                {
+                    float sy = i < 2 ? -1f : 1f, sz = i % 2 == 0 ? -1f : 1f;
+                    Stud(t, "PernoCulataCompresor", new Vector3(0.391f, y + sy * 0.034f, 0.28f + sz * 0.034f), 0.011f, 0.008f, 'x', silver);
+                }
+                Cyl(t, "ValvulaDescarga", new Vector3(0.379f, y + 0.058f, 0.305f), 0.022f, 0.020f, 'y', silver);
+                Cyl(t, "SalidaAire", new Vector3(0.379f, y + 0.060f, 0.255f), 0.024f, 0.024f, 'y', brass);
+                // grooved pulley in the belt plane (no clutch: it always turns) and its nut
+                Rev(t, "PoleaCompresor", Profile(0f, 0f, 0.062f, 0f, 0.062f, 0.008f, 0.056f, 0.010f, 0.062f, 0.012f, 0.062f, 0.016f, 0.056f, 0.018f, 0.062f, 0.020f, 0.062f, 0.028f, 0f, 0.028f), 36, new Vector3(x, y, 0.356f), 'z', black);
+                Stud(t, "TornilloCompresor", new Vector3(x, y, 0.388f), 0.018f, 0.010f, 'z', silver);
+                foreach (float ey in new[] { 0.105f, 0.178f })
+                {
+                    RCube(t, "OrejaCompresor", new Vector3(0.205f, ey, 0.342f), new Vector3(0.032f, 0.024f, 0.014f), iron);
+                    Bolt(t, "PernoCompresor", new Vector3(0.200f, ey, 0.349f), 0.015f, 'z', silver, 0.030f);
+                }
+            }
+            finally { KX = kx0; }
+        }
+
         // ------------------------------------------------------------------ A/C compressor
 
         static void AcCompressor(Transform t)
         {
+            if (diesel) { AirCompressor(t); return; }      // the prison bus: no A/C, the air brakes' compressor in its place (the user)
             float kx0 = KX; KX = 1f;
             try
             {
@@ -191,10 +237,19 @@ namespace WorkingVehicles
         static void Starter(Transform t)
         {
             float kx0 = KX; KX = 1f;
+            // on the bus's longer engine the starter stays bolted to the bell housing: it moves back with it as ONE piece (not stretched:
+            // stretched, its body and its flange came apart)
+            if (Mapped(t))
+            {
+                var grp = new GameObject("ArranqueBus").transform;
+                grp.SetParent(t, false);
+                grp.localPosition = new Vector3(0f, 0f, MapZ(-0.318f) + 0.318f);
+                t = grp;
+            }
             try
             {
                 Color body = new Color(0.13f, 0.13f, 0.14f);
-                const float x = -0.225f, y = 0.14f;
+                float x = v8 ? 0.225f : l6 ? -0.205f : -0.225f, y = 0.14f;            // the V8's is on the other side: the gearbox takes its left
                 Cyl(t, "CuerpoArranque", new Vector3(x, y, -0.205f), 0.090f, 0.190f, 'z', body);
                 for (int i = 0; i < 2; i++)
                     Cyl(t, "BandaArranque", new Vector3(x, y, -0.27f + i * 0.11f), 0.094f, 0.010f, 'z', steelDark);
@@ -206,9 +261,19 @@ namespace WorkingVehicles
                 Stud(t, "BorneSolenoide", new Vector3(x - 0.012f, y + 0.066f, -0.180f), 0.012f, 0.010f, 'z', copper);
                 Stud(t, "BorneSolenoide", new Vector3(x + 0.012f, y + 0.066f, -0.180f), 0.010f, 0.010f, 'z', copper);
                 // flange and its two bolts into the bell housing notch
+                if (v8 || l6)
+                {
+                    // both bolts on the outer side, one above the other
+                    float o = v8 ? 1f : -1f;
+                    RCube(t, "OrejaArranque", new Vector3(x + o * 0.036f, y + 0.004f, -0.318f), new Vector3(0.080f, 0.116f, 0.012f), aluminum);
+                    foreach (float sy in new[] { -0.036f, 0.044f }) Bolt(t, "PernoArranque", new Vector3(x + o * 0.062f, y + sy, -0.312f), 0.017f, 'z', silver, 0.028f);
+                }
+                else
+                {
                 RCube(t, "OrejaArranque", new Vector3(x, y, -0.318f), new Vector3(0.130f, 0.032f, 0.012f), aluminum);
                 foreach (float sx in new[] { -1f, 1f })
                     Bolt(t, "PernoArranque", new Vector3(x + sx * 0.050f, y, -0.312f), 0.015f, 'z', silver, 0.028f);
+                }
             }
             finally { KX = kx0; }
         }
@@ -302,7 +367,7 @@ namespace WorkingVehicles
 
         // ------------------------------------------------------------------ engine running: what turns
 
-        class Spinner { public Transform t; public Vector3 pos, ctr, axis; public Quaternion rot; public float ratio; }
+        class Spinner { public Transform t; public Vector3 pos, ctr, axis; public Quaternion rot; public float ratio; public Fastener bolt; }
         readonly List<Spinner> spinners = new List<Spinner>();
         float spinAngle;
         /// <summary>Set every frame by the mod: engine running and the player outside the vehicle (no animation while driving).</summary>
@@ -314,7 +379,9 @@ namespace WorkingVehicles
             spinners.Clear();
             if (group == null) return;
             Transform g = group.transform;
-            var by = new Dictionary<string, KeyValuePair<Vector2, float>>
+            if (Kind == Parts.Stroke) { StrokeSpinners(); return; }
+            bool injected = Kind == Parts.Modern, eight = Kind == Parts.Eight || injected, inline6 = Kind == Parts.Six;
+            var by = injected ? EfiSpinners() : eight ? V8Spinners() : inline6 ? SixSpinners() : new Dictionary<string, KeyValuePair<Vector2, float>>
             {
                 { "CrankPulley", Pair(CrankC, 1f) }, { "CrankDamper", Pair(CrankC, 1f) }, { "TornilloPolea", Pair(CrankC, 1f) },
                 { "PinonCiguenal", Pair(CrankC, 1f) }, { "CuboCiguenal", Pair(CrankC, 1f) },
@@ -329,22 +396,25 @@ namespace WorkingVehicles
                 KeyValuePair<Vector2, float> e;
                 if (t == g || t.parent == null) continue;
                 if (by.TryGetValue(t.name, out e)) AddSpinner(t, e.Key, e.Value);
-                else if (t.name.StartsWith("PoleaAlt", StringComparison.Ordinal)) AddSpinner(t, AltC, 2.2f);
+                else if (t.name.StartsWith("PoleaAlt", StringComparison.Ordinal)) AddSpinner(t, eight ? VAlt : AltC, eight ? 2f : 2.2f);
             }
-            if (pz[Parts.Fan] != null) AddSpinner(pz[Parts.Fan], PumpC, 1.47f);
+            if (pz[Parts.Fan] != null) AddSpinner(pz[Parts.Fan], eight ? VPump : inline6 ? LnPump : PumpC, inline6 ? SixPumpTurns : injected ? EfiPumpTurns : 1.47f);
         }
 
         static KeyValuePair<Vector2, float> Pair(Vector2 c, float r) { return new KeyValuePair<Vector2, float>(c, r); }
 
-        void AddSpinner(Transform t, Vector2 c, float ratio)
+        /// <summary>'c' is the shaft seen from the front (x, y), or from the right side (z, y) when it lies 'across' the vehicle.</summary>
+        void AddSpinner(Transform t, Vector2 c, float ratio, bool across = false)
         {
+            if (t == null) return;
             Transform g = group.transform;
             Vector3 tg = g.InverseTransformPoint(t.position);
             spinners.Add(new Spinner
             {
                 t = t, pos = t.localPosition, rot = t.localRotation, ratio = ratio,
-                ctr = t.parent.InverseTransformPoint(g.TransformPoint(new Vector3(c.x, c.y, tg.z))),
-                axis = t.parent.InverseTransformDirection(g.TransformDirection(Vector3.forward)).normalized,
+                ctr = t.parent.InverseTransformPoint(g.TransformPoint(across ? new Vector3(tg.x, c.y, c.x) : new Vector3(c.x, c.y, tg.z))),
+                axis = t.parent.InverseTransformDirection(g.TransformDirection(across ? Vector3.right : Vector3.forward)).normalized,
+                bolt = fasteners.Find(f => f.movers.Exists(m => m != null && m.Pointer == t.Pointer)),
             });
         }
 
@@ -357,6 +427,7 @@ namespace WorkingVehicles
                 Quaternion q = Quaternion.AngleAxis(-spinAngle * s.ratio, s.axis);
                 s.t.localRotation = q * s.rot;
                 s.t.localPosition = s.ctr + q * (s.pos - s.ctr);
+                if (s.bolt != null && s.bolt.shown > 0f) s.t.localPosition += s.axis * (s.bolt.travel * s.bolt.shown);      // loose: it turns with the pulley, but out of its seat
             }
         }
 
@@ -390,6 +461,7 @@ namespace WorkingVehicles
         /// <summary>Tints a part toward 'c' ('amount' 0 = its normal colour, with its wear).</summary>
         public void Highlight(int p, Color c, float amount)
         {
+            if (!EnsureBuilt()) return;
             try
             {
                 if (propBlock == null) propBlock = new MaterialPropertyBlock();
@@ -418,7 +490,12 @@ namespace WorkingVehicles
         /// </summary>
         static GameObject Bolt(Transform parent, string name, Vector3 seat, float d, char axis, Color c, float shank)
         {
-            Quaternion rot = RotAxis(axis);
+            return BoltQ(parent, name, seat, d, RotAxis(axis), c, shank);
+        }
+
+        /// <summary>Bolt pointing wherever 'rot' turns "up" (Bolt only knows +x, +y and +z).</summary>
+        static GameObject BoltQ(Transform parent, string name, Vector3 seat, float d, Quaternion rot, Color c, float shank)
+        {
             Vector3 dir = rot * Vector3.up;
             float wt = d * 0.12f, hh = d * 0.46f;
             GameObject head = ObjMesh(parent, name, Geo.Prism(6, d * 0.5f, hh, d * 0.07f), seat + dir * (wt + hh * 0.5f), rot, c);
@@ -439,11 +516,11 @@ namespace WorkingVehicles
         /// <summary>Threaded shank from the surface (y 0) down to -len, with a chamfered tip.</summary>
         static Mesh Thread(float r, float len)
         {
-            int sides = Sides(10);
-            string key = "rosca" + Mathf.RoundToInt(r * 100000f) + "_" + Mathf.RoundToInt(len * 100000f) + "_" + sides;
+            int sides = Sides(light ? 8 : 10);
+            string key = (light ? "rosca8_" : "rosca") + Mathf.RoundToInt(r * 100000f) + "_" + Mathf.RoundToInt(len * 100000f) + "_" + sides;
             Mesh m;
             if (Geo.Cached(key, out m)) return m;
-            float pitch = Mathf.Max(0.0012f, r * 0.45f);
+            float pitch = Mathf.Max(0.0012f, r * (light ? 0.8f : 0.45f));
             var p = new List<Vector2> { new Vector2(0f, -len), new Vector2(r * 0.70f, -len), new Vector2(r * 0.86f, -len + r * 0.25f) };
             for (float y = -len + pitch; y < -0.0005f; y += pitch)
             {

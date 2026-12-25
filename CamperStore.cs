@@ -16,6 +16,7 @@ namespace WorkingVehicles
         public bool hasRoom;                // where its room is, inside the interior scene (fixed after the first visit)
         public Vector3 room;
         public string legacy = "";          // contents of the wardrobe and pantry of version 1.1.0, put on the floor at the next visit
+        public bool bus;                    // the prison bus's motorhome: its door is in the cage behind the driver, its room is larger
 
         public static string NewUid() { return Guid.NewGuid().ToString("N").Substring(0, 12); }
     }
@@ -26,6 +27,9 @@ namespace WorkingVehicles
         public string slot, key, uid, outScene, outSave;
         public Vector3 exit;
         public float yaw;
+        public bool hasExit2;               // the bus: a second way out, by its rear door (outside, behind the bus)
+        public Vector3 exit2;
+        public float yaw2;
         public bool legacy;                 // a mark of version 1.1.0 (room built in the sky over the truck)
         public Vector3 legacyRoom;
     }
@@ -41,7 +45,7 @@ namespace WorkingVehicles
         static readonly List<CamperInside> inside = new List<CamperInside>();
         static readonly Dictionary<string, float> hours = new Dictionary<string, float>();
         static bool loaded;
-        static string FilePath { get { return Path.Combine(Path.Combine(Directory.GetCurrentDirectory(), "UserData"), "WorkingVehicles_campers.txt"); } }
+        static string FilePath { get { return Cfg.UserFile("WorkingVehicles_campers.txt"); } }
 
         static string B(string s) { return Convert.ToBase64String(Encoding.UTF8.GetBytes(s ?? "")); }
         static string U(string s) { try { return Encoding.UTF8.GetString(Convert.FromBase64String(s ?? "")); } catch (Exception) { return ""; } }
@@ -61,18 +65,22 @@ namespace WorkingVehicles
             loaded = true;
             try
             {
-                if (!File.Exists(FilePath)) return;
-                foreach (string line in File.ReadAllLines(FilePath))
+                if (!SavedFiles.Exists(FilePath)) return;
+                foreach (string line in SavedFiles.Read(FilePath))
                 {
                     try
                     {
                         string[] p = line.Split('|');
                         if (p[0] == "C2" && p.Length >= 9)
-                            list.Add(new CamperData { slot = p[1], key = p[2], uid = p[3], items = int.Parse(p[4]), hasRoom = p[5] == "1", room = V(p[6]), legacy = U(p[7]) });
+                            list.Add(new CamperData { slot = p[1], key = p[2], uid = p[3], items = int.Parse(p[4]), hasRoom = p[5] == "1", room = V(p[6]), legacy = U(p[7]), bus = p.Length >= 10 && p[8] == "1" });
                         else if (p[0] == "C" && p.Length == 8)      // version 1.1.0: the wardrobe and pantry go to the floor of the new interior
                             list.Add(new CamperData { slot = p[1], key = p[2], uid = CamperData.NewUid(), legacy = Join(U(p[5]), U(p[6])) });
                         else if (p[0] == "I2" && p.Length >= 9)
-                            inside.Add(new CamperInside { slot = p[1], key = p[2], uid = p[3], outScene = p[4], outSave = p[5], exit = V(p[6]), yaw = Persistence.F(p[7]) });
+                            {
+                            var m = new CamperInside { slot = p[1], key = p[2], uid = p[3], outScene = p[4], outSave = p[5], exit = V(p[6]), yaw = Persistence.F(p[7]) };
+                            if (p.Length >= 11 && p[8].Length > 0) { m.hasExit2 = true; m.exit2 = V(p[8]); m.yaw2 = Persistence.F(p[9]); }
+                            inside.Add(m);
+                        }
                         else if (p[0] == "I" && p.Length == 8)
                             inside.Add(new CamperInside { slot = p[1], key = p[2], outScene = p[3], legacy = true, legacyRoom = V(p[4]), exit = V(p[5]), yaw = Persistence.F(p[6]) });
                         else if (p[0] == "H" && p.Length == 3)
@@ -92,16 +100,16 @@ namespace WorkingVehicles
             {
                 var l = new List<string>();
                 foreach (CamperData d in list)
-                    l.Add("C2|" + d.slot + "|" + d.key + "|" + d.uid + "|" + d.items + "|" + (d.hasRoom ? "1" : "0") + "|" + V(d.room) + "|" + B(d.legacy) + "|");
+                    l.Add("C2|" + d.slot + "|" + d.key + "|" + d.uid + "|" + d.items + "|" + (d.hasRoom ? "1" : "0") + "|" + V(d.room) + "|" + B(d.legacy) + "|" + (d.bus ? "1" : "0") + "|");
                 foreach (CamperInside m in inside)
                 {
                     if (m.legacy) l.Add("I|" + m.slot + "|" + m.key + "|" + m.outScene + "|" + V(m.legacyRoom) + "|" + V(m.exit) + "|" + Persistence.S(m.yaw) + "|");
-                    else l.Add("I2|" + m.slot + "|" + m.key + "|" + m.uid + "|" + m.outScene + "|" + m.outSave + "|" + V(m.exit) + "|" + Persistence.S(m.yaw) + "|");
+                    else l.Add("I2|" + m.slot + "|" + m.key + "|" + m.uid + "|" + m.outScene + "|" + m.outSave + "|" + V(m.exit) + "|" + Persistence.S(m.yaw) + "|"
+                                + (m.hasExit2 ? V(m.exit2) + "|" + Persistence.S(m.yaw2) + "|" : ""));
                 }
                 foreach (KeyValuePair<string, float> kv in hours)
                     if (kv.Value > 0f) l.Add("H|" + kv.Key + "|" + Persistence.S(kv.Value));
-                Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
-                File.WriteAllLines(FilePath, l.ToArray());
+                SavedFiles.Write(FilePath, l);
             }
             catch (Exception e) { MelonLoader.MelonLogger.Warning("[Camper] could not save the motorhome data: " + e.Message); }
         }
@@ -211,8 +219,8 @@ namespace WorkingVehicles
     /// <summary>Textures, materials and meshes of the motorhome (the textures are embedded in the DLL, made by tools\CamperTool).</summary>
     internal static class CamperArt
     {
-        static Texture2D ext, intr, win, icon;
-        static Material extMat, intMat;
+        static Texture2D ext, intr, busIn, win, icon;
+        static Material extMat, intMat, busMat;
         static Shader lit, unlit;
         static bool searched;
 
@@ -279,12 +287,31 @@ namespace WorkingVehicles
             return intMat;
         }
 
+        /// <summary>The inside of the bus's motorhome: a room with a look of its own (the pickup's keeps the wooden one).</summary>
+        public static Material BusMat()
+        {
+            if (busMat != null) return busMat;
+            Shaders();
+            if (busIn == null) busIn = Load("camper_bus.png", true);
+            if (busIn == null) return IntMat();
+            busMat = Make(lit, busIn, "WV_CamperBusInside");
+            return busMat;
+        }
+
         /// <summary>A new unlit material on the light atlas (one per room: the windows follow the daylight and the fire flickers).</summary>
         public static Material LightMat(string name)
         {
             Shaders();
             if (win == null) win = Load("camper_win.png", true);
             return Make(unlit, win, name);
+        }
+
+        /// <summary>The frosted glass, lit like any surface (dark at night): the bus's windows seen from outside.</summary>
+        public static Material LitWinMat(string name)
+        {
+            Shaders();
+            if (win == null) win = Load("camper_win.png", true);
+            return Make(lit, win, name);
         }
 
         public static Texture2D Icon()
