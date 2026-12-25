@@ -84,6 +84,7 @@ namespace WorkingVehicles
             public Vector3 pivotLocal, axisLocal = Vector3.right;
             public float sign = 1f, cur;
             public bool open, failed, dbl;
+            public float shown = float.NaN;          // angle the pieces were last put at
             public readonly List<Swap> swaps = new List<Swap>();
         }
 
@@ -391,6 +392,8 @@ namespace WorkingVehicles
                 if (g.failed || g.root == null) continue;
                 float target = g.open ? OpenAngle : 0f;
                 g.cur = Mathf.MoveTowards(g.cur, target, Speed * dt);
+                if (g.cur == 0f && g.shown == 0f && !g.open) continue;      // closed and still: the pieces stay where they are (they move with the vehicle)
+                g.shown = g.cur;
                 bool down = g.open || g.cur > 0.001f;
                 if (down != g.dbl)
                 {

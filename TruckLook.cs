@@ -67,10 +67,10 @@ namespace WorkingVehicles
             catch (Exception e) { MelonLoader.MelonLogger.Warning("[Garage] could not read the truck list: " + e.Message); }
         }
 
-        static Il2CppSystem.Object Key(string k) { return new Il2CppSystem.Object(Il2CppInterop.Runtime.IL2CPP.ManagedStringToIl2Cpp(k)); }
+        internal static Il2CppSystem.Object Key(string k) { return new Il2CppSystem.Object(Il2CppInterop.Runtime.IL2CPP.ManagedStringToIl2Cpp(k)); }
 
         /// <summary>"mesh name@asset" -> the mesh, loaded from the game.</summary>
-        static Mesh GetMesh(string what)
+        internal static Mesh GetMesh(string what)
         {
             int at = what.IndexOf('@');
             string name = what.Substring(0, at), file = what.Substring(at + 1).Replace("~", "Assets/ArtAssets/Env/Objects/");
@@ -85,7 +85,7 @@ namespace WorkingVehicles
             return m.TryGetValue(name, out r) ? r : null;
         }
 
-        static Material GetPaint(string what)
+        internal static Material GetPaint(string what)
         {
             string file = what.Replace("!", "Assets/ArtAssets/Materials/Unique/");
             Material r;
@@ -110,6 +110,9 @@ namespace WorkingVehicles
                 Index(c, k, map);
             }
         }
+
+        /// <summary>Is this truck in the list?</summary>
+        public static bool Knows(string family) { Load(); return looks.ContainsKey(LookOf(family)); }
 
         /// <summary>
         /// Gives 'copy' (a sleeping copy of any truck) the look of 'family'. False if that truck is not in the list or a piece could not be

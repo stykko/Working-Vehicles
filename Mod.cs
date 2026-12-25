@@ -4,7 +4,7 @@ using Il2Cpp;
 using MelonLoader;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(WorkingVehicles.Mod), "Working Vehicles", "1.8.5", "stykko")]
+[assembly: MelonInfo(typeof(WorkingVehicles.Mod), "Working Vehicles", "1.9.1", "stykko")]
 [assembly: MelonGame("Hinterland", "TheLongDark")]
 
 namespace WorkingVehicles
@@ -13,6 +13,8 @@ namespace WorkingVehicles
     internal class Veh
     {
         public Transform root;
+        public string shownName;          // Mod.NameOf
+        public bool shownEn;
         public Vector3 orig;
         public bool isRunning;
         public float steering;            // degrees, positive = to the right
@@ -23,6 +25,29 @@ namespace WorkingVehicles
         public float levelSaved = 1f;
         public bool isTruck;         // the trucks (and cars) need a battery: "motorized vehicle"
         public bool isCar;           // car (uses the car settings); isTruck is also true for cars
+        public bool isBus;           // the Blackrock prison bus (isTruck is also true): heavy, slow, its own seat and hood (Bus.cs)
+        public OwnCar own;           // which of the mod's own vehicles it is (isCar is also true): its engine, its own sizes. Null: a vehicle of the game
+        /// <summary>Which engine it carries: its parts only fit that one.</summary>
+        public int Engine { get { return isBus ? Parts.Diesel : own != null ? own.engineKind : Parts.Four; } }
+        /// <summary>The snowmobile: skis, a track, nothing around the rider.</summary>
+        public bool Sled { get { return own != null && own.sled; } }
+        /// <summary>The trailer: no engine, no seats (isTruck is false). It is towed (Towing.cs).</summary>
+        public bool Trailer { get { return own != null && own.trailer != null; } }
+        public Veh tug, towed;           // the trailer: what pulls it; a vehicle: the trailer it pulls
+        public TrailerBody trailerBody;  // the trailer: what moves on it
+        public Tail tail;                // a vehicle: where it wears the ball of the hitch
+        /// <summary>What its tank holds.</summary>
+        public float Liters { get { return own != null ? own.tank : DataTank.Capacity; } }
+        /// <summary>It has no battery to look for, install or charge: a cord starts it.</summary>
+        public bool NoBattery { get { return own != null && own.noBattery; } }
+        /// <summary>What takes its engine to the ground.</summary>
+        public Gearbox.Kind Box { get { return isBus ? Gearbox.Kind.Bus : own != null ? (own.sled ? Gearbox.Kind.Belt : own.engineKind == Parts.Six ? Gearbox.Kind.Six : own.engineKind == Parts.Modern ? Gearbox.Kind.Modern : Gearbox.Kind.Eight) : isCar ? Gearbox.Kind.Car : Gearbox.Kind.Truck; } }
+        /// <summary>It has a heater fed by the hot water of the engine instead of A/C: the same switch, the same warmth.</summary>
+        public bool Heater { get { return own != null && own.heater; } }
+        /// <summary>There is current for the lights and the dashboard: from the battery; without one, from the magneto while the engine turns.</summary>
+        public bool Power { get { return NoBattery ? isRunning && !WithoutFuel : (battery && batteryCondition > Parts.Min) || !Settings.RequireBattery(); } }
+        /// <summary>Its panel in Mod Options.</summary>
+        public VehKind Kind { get { return own != null ? own.kind : isBus ? VehKind.Bus : isCar ? VehKind.Car : VehKind.Truck; } }
         public bool battery;
         public float batteryCondition = 1f;
         public Hood hood;
@@ -36,24 +61,41 @@ namespace WorkingVehicles
         public bool tankTried;
         public bool noticeLow;
         public string gid;            // garage id: this vehicle was brought out of the garage (it is not a vehicle of the game)
+        public Transform keyRoot, keyTurn;   // ignition key (Key.cs): the lock and the part that turns
+        public float keyAngle;
+        public bool keyTried;
 
         /// <summary>Why the truck cannot run (null = it can).</summary>
         public string Reason()
         {
-            if (isTruck && Settings.AuroraOnly() && !AuroraGate.Active()) return L.T("sin aurora: no hay energía", "no aurora: no power");
+            if (isTruck && Settings.AuroraOnly() && !AuroraGate.Active()) return L.T("sin aurora no hay energía", "no power without an aurora");
             if (!isTruck || !Settings.RequireBattery()) return null;
-            if (!battery) return L.T("falta la batería", "the battery is missing");
-            if (batteryCondition <= Parts.Min) return L.T("la batería está descargada (", "the battery is dead (") + Parts.Pct(batteryCondition) + ")";
-            if (Bolts.AnyLoose(this, Hood.BatteryPart)) return L.T("los bornes de la batería están flojos", "the battery terminals are loose");
-            if (parts == null) return null;
-            for (int i = 0; i < Parts.Count && i < parts.Length; i++)
+            if (!NoBattery)
             {
-                if (Parts.Optional(i)) continue;
-                if (parts[i] < 0f) return L.T("falta: ", "missing: ") + Parts.NameOf(i);
-                if (Bolts.AnyLoose(this, i)) return Parts.NameOf(i) + L.T(" sin ajustar", " is not tightened");
-                if (parts[i] <= Parts.Min) return Parts.NameOf(i) + L.T(" muy dañada (", " is too damaged (") + Parts.Pct(parts[i]) + ")";
+                if (!battery) return L.T("falta la batería", "the battery is missing");
+                if (batteryCondition <= Parts.Min) return L.T("la batería está descargada (", "the battery is dead (") + Parts.Pct(batteryCondition) + ")";
+                if (Bolts.AnyLoose(this, Hood.BatteryPart)) return L.T("los bornes de la batería están flojos", "the battery terminals are loose");
+            }
+            if (parts == null) return null;
+            for (int i = 0; i < Parts.CountFor(isBus) && i < parts.Length; i++)     // the bus-only slots (turbo, glow plugs) do not count for the others
+            {
+                if (Parts.Optional(i, Engine)) continue;
+                if (parts[i] < 0f) return L.T("falta: ", "missing: ") + Parts.NameFor(i, Engine);
+                if (Bolts.AnyLoose(this, i)) return Parts.NameFor(i, Engine) + L.T(" sin ajustar", " is not tightened");
+                if (parts[i] <= Parts.Min) return Parts.NameFor(i, Engine) + L.T(" muy dañada (", " is too damaged (") + Parts.Pct(parts[i]) + ")";
             }
             return null;
+        }
+
+        /// <summary>Some part, needed or not, is not in its place.</summary>
+        public bool SomeMissing
+        {
+            get
+            {
+                if (!NoBattery && !battery) return true;
+                for (int i = 0; parts != null && i < Parts.CountFor(isBus) && i < parts.Length; i++) if (parts[i] < 0f) return true;
+                return false;
+            }
         }
 
         /// <summary>An optional part (belt, compressor) that is in place, tight and still works.</summary>
@@ -65,17 +107,33 @@ namespace WorkingVehicles
         /// <summary>The alternator charges the battery only through the accessory belt.</summary>
         public bool Charging { get { return Works(Parts.Alternator) && Works(Parts.AccBelt); } }
 
-        /// <summary>The A/C needs its compressor and the belt that turns it.</summary>
+        /// <summary>The A/C needs its compressor and the belt that turns it (the heater of the old pickup, the water pump in the same place).</summary>
         public bool AcWorks { get { return Works(Parts.AcCompressor) && Works(Parts.AccBelt); } }
 
         /// <summary>What an optional part that is missing or broken leaves without working (for the engine screens).</summary>
         public string OptionalProblem()
         {
             if (parts == null) return null;
-            if (!Works(Parts.AccBelt)) return L.T("sin correa de accesorios: no carga la batería ni anda el A/C", "no accessory belt: the battery doesn't charge and the A/C doesn't work");
+            if (Engine == Parts.Stroke)
+            {
+                if (!Works(Parts.TimingBelt)) return L.T("sin correa de transmisión: el motor anda, pero la moto no avanza", "no drive belt: the engine runs, but the snowmobile doesn't move");
+                if (!Works(Parts.Fan) || !Works(Parts.Cap)) return L.T("sin turbina o campana de aire: el motor se recalienta y pierde fuerza", "no cooling fan or shroud: the engine overheats and loses power");
+                if (!Works(Parts.AccBelt)) return L.T("sin escape: el motor pierde fuerza", "no exhaust: the engine loses power");
+                return null;
+            }
+            if (!Works(Parts.AccBelt)) return Heater ? L.T("sin correa de accesorios: no carga la batería ni anda la calefacción", "no accessory belt: the battery doesn't charge and the heater doesn't work")
+                                                     : L.T("sin correa de accesorios: no carga la batería ni anda el A/C", "no accessory belt: the battery doesn't charge and the A/C doesn't work");
+            if (Heater && !Works(Parts.AcCompressor)) return L.T("sin bomba de agua: la calefacción no funciona", "no water pump: the heater doesn't work");
             if (!Works(Parts.AcCompressor)) return L.T("sin compresor: el A/C no funciona", "no compressor: the A/C doesn't work");
+            if (isBus && !Works(Parts.Turbo)) return L.T("turbo roto o ausente: el bus anda, pero con menos fuerza", "turbo broken or missing: the bus runs, but with less power");
             return null;
         }
+
+        /// <summary>The engine turns the wheels (or the track): without its drive belt the snowmobile stays where it is.</summary>
+        public bool Drives { get { return Engine != Parts.Stroke || Works(Parts.TimingBelt); } }
+
+        /// <summary>How much of its pull the engine has left without the parts it can run without (the bus's turbo has its own way: Bus.cs).</summary>
+        public float Strength { get { return Engine != Parts.Stroke ? 1f : (Works(Parts.AccBelt) ? 1f : 0.75f) * (Works(Parts.Fan) && Works(Parts.Cap) ? 1f : 0.70f); } }
 
         public bool Broken { get { return Reason() != null; } }
 
@@ -123,6 +181,7 @@ namespace WorkingVehicles
         readonly Dictionary<int, Veh> vehs = new Dictionary<int, Veh>();
         float scanningT, saveT;
         readonly Engine engine = new Engine();
+        readonly Gearbox gearbox = new Gearbox();
         readonly List<Transform> carried = new List<Transform>();
         readonly List<Rigidbody> bodiesFixed = new List<Rigidbody>();
 
@@ -138,17 +197,25 @@ namespace WorkingVehicles
                 case 2: return L.T("Luces", "Lights");
                 case 3: return L.T("Aire acondicionado", "Air conditioning");
                 case 4: return L.T("Combustible", "Fuel");
+                case 5: return L.T("Luz de techo", "Dome light");
                 default: return L.T("Cerrar", "Close");
             }
         }
 
-        static readonly string[] options = { "Motor", "Nieve", "Luces", "Aire acondicionado", "Combustible", "Cerrar" };
+        static readonly string[] options = { "Motor", "Nieve", "Luces", "Aire acondicionado", "Combustible", "Luz de techo", "Cerrar" };
         string notice = "";
         float noticeT;
+
+        // the developer's test bench (tools\DevTest, only with -p:DevTest=true): in a normal build these calls do not exist
+        partial void DevStart();
+        partial void DevUpdate();
+        partial void DevGui();
+        partial void DevScene(string name);
 
         public override void OnInitializeMelon()
         {
             ModRef.Instance = this;
+            DevStart();
             Cfg.Init();
             // translations of the Mod Options texts: the patches must be in place before the options page is registered
             try { HarmonyInstance.CreateClassProcessor(typeof(LocalizationPatch)).Patch(); } catch (Exception e) { LoggerInstance.Warning("Localization patch (game strings): " + e.Message); }
@@ -162,32 +229,43 @@ namespace WorkingVehicles
 
         public override void OnUpdate()
         {
+            DevUpdate();
+            Settings.Tick();
             try
             {
                 if (noticeT > 0f) noticeT -= Time.unscaledDeltaTime;
                 ModRef.RunLater();
+                SoundTick();
                 if (Cfg.Enabled.Value)
                 {
                     CamperEarly();                 // also while paused: a game saved inside the motorhome needs its room right away
                     CamperKit.Tick();
                 }
 
-                if (!Cfg.Enabled.Value || Time.timeScale < 0.01f)
+                if (!Cfg.Enabled.Value || Time.timeScale < 0.01f || Persistence.InMenu)
                 {
                     menuOpen = false;
                     hoodMenu = false;
                     confirmStore = false;
                     garageMenu = false;
+                    trailerMenu = false;
                     if (driving && !Cfg.Enabled.Value) Stop("mod desactivado");
                     return;
+                }
+
+                if (Keys.Taken)                    // a screen of the game was opened (backpack, map...): ours close
+                {
+                    menuOpen = hoodMenu = confirmStore = garageMenu = trailerMenu = false;
+                    if (Radio.menu) Radio.Close();
                 }
 
                 if (!driving)
                 {
                     scanningT -= Time.unscaledDeltaTime;
-                    if (scanningT <= 0f) { scanningT = 2f * Settings.ScanScale(); RestoreVehicles(); }
+                    if (scanningT <= 0f) { scanningT = ScanInterval(); RestoreVehicles(); }
                 }
 
+                FovTick(false);
                 ProcessJob();
                 UpdateSnow(Time.unscaledDeltaTime);
 
@@ -211,19 +289,24 @@ namespace WorkingVehicles
                 }
                 else if (!seated && driving) Stop("the player left or is in transition");
 
+                OwnTick(Time.unscaledDeltaTime);
+                TrailerTick(Time.unscaledDeltaTime);
                 TickRadio();
                 TickIdle(Time.deltaTime);
+                Probe.Tick();
 
                 if (driving)
                 {
                     if (current.isRunning && Settings.AuroraOnly() && !AuroraGate.Active())
                     {
                         current.isRunning = false;
-                        engine.TurnOff();
+                        engine.ShutDown();
                         Notice(L.T("Terminó la aurora: el motor se apaga", "The aurora ended: the engine shuts off"));
                         SavePosition();
                     }
+                    if (autoStartT > 0f && (autoStartT -= Mathf.Min(Time.deltaTime, 0.05f)) <= 0f && !current.isRunning) ToggleEngine();      // the option: on by itself
                     UpdateStarter(Mathf.Min(Time.deltaTime, 0.05f));
+                    TickKey(Mathf.Min(Time.deltaTime, 0.05f));
                     if (!current.isRunning && startsT <= 0f) offT += Time.unscaledDeltaTime; else offT = 0f;
                     ControlAc(Mathf.Min(Time.deltaTime, 0.05f));
                     HandleMenu();
@@ -233,14 +316,21 @@ namespace WorkingVehicles
                 else
                 {
                     menuOpen = false;
-                    if (Input.GetKeyDown(Settings.KeyGenerate())) GenerateParts();
+                    if (Keys.Down(Settings.KeyGenerate())) GenerateParts();
                     UpdateProps(Time.unscaledDeltaTime);
                     GarageTick(Time.unscaledDeltaTime);
                     if (inspecting) { UpdateInspect(seated); return; }
-                    HandleHood(seated);
-                    HandleFuel(seated);
-                    HandleSnowOutside(seated);
+                    bool atTrailer = TrailerMenu(seated);
+                    if (atTrailer) hint = "";
+                    else
+                    {
+                        HandleHood(seated);
+                        HandleFuel(seated);
+                        HandleSnowOutside(seated);
+                    }
                     CamperTick(Time.unscaledDeltaTime, seated);
+                    BusTick(Time.unscaledDeltaTime, seated);
+                    if (!atTrailer) TrailerLook(seated);
                 }
             }
             catch (Exception e)
@@ -261,7 +351,9 @@ namespace WorkingVehicles
         void HandleMenu()
         {
             if (Radio.menu) return;                                     // the radio's menu has the keys
-            if (Input.GetKeyDown(Settings.KeyMenu()))
+            if (!menuOpen && !Ctrl() && Keys.Down(Settings.KeyDome()) && current.dashboard != null && !current.dashboard.inAdjust)
+                Notice(current.dashboard.ToggleDome(HasPower(current)));
+            if (Keys.Down(Settings.KeyMenu()))
             {
                 menuOpen = !menuOpen;
                 sel = 0;
@@ -269,17 +361,18 @@ namespace WorkingVehicles
             }
             if (!menuOpen) return;
 
-            if (Input.GetKeyDown(KeyCode.Backspace)) { menuOpen = false; return; }
-            if (Input.GetKeyDown(KeyCode.DownArrow)) sel = (sel + 1) % options.Length;
-            if (Input.GetKeyDown(KeyCode.UpArrow)) sel = (sel + options.Length - 1) % options.Length;
-            if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+            if (Keys.Down(KeyCode.Backspace)) { menuOpen = false; return; }
+            if (Keys.Down(KeyCode.DownArrow)) sel = (sel + 1) % options.Length;
+            if (Keys.Down(KeyCode.UpArrow)) sel = (sel + options.Length - 1) % options.Length;
+            if (Keys.Down(KeyCode.Return) || Keys.Down(KeyCode.KeypadEnter))
             {
                 if (sel == 0) ToggleEngine();
                 else if (sel == 1) ToggleSnow();
-                else if (sel == 2) Notice(current.dashboard != null ? current.dashboard.ToggleLights(current.Broken) : L.T("El tablero todavía no está listo (solo camionetas)", "The dashboard isn't ready yet (trucks only)"));
-                else if (sel == 3) Notice(current.dashboard != null ? current.dashboard.ToggleAc(current.Broken) : L.T("El tablero todavía no está listo (solo camionetas)", "The dashboard isn't ready yet (trucks only)"));
-                else if (sel == 5) menuOpen = false;
-                else Notice(L.T("Combustible: ", "Fuel: ") + Mathf.RoundToInt(current.fuel * DataTank.Capacity) + L.T(" L de ", " L of ") + Mathf.RoundToInt(DataTank.Capacity) + L.T(". Se carga en las bombas de las gasolineras (abrí el tapón del tanque).", ". Fill up at the gas station pumps (open the fuel cap first)."));
+                else if (sel == 2) Notice(current.dashboard != null ? current.dashboard.ToggleLights(!HasPower(current)) : L.T("El tablero todavía no está listo", "The dashboard isn't ready yet"));
+                else if (sel == 3) Notice(current.dashboard != null ? current.dashboard.ToggleAc(!HasPower(current)) : L.T("El tablero todavía no está listo", "The dashboard isn't ready yet"));
+                else if (sel == 5) Notice(current.dashboard != null ? current.dashboard.ToggleDome(HasPower(current)) : L.T("El tablero todavía no está listo", "The dashboard isn't ready yet"));
+                else if (sel == 6) menuOpen = false;
+                else Notice(L.T("Combustible: ", "Fuel: ") + Mathf.RoundToInt(current.fuel * current.Liters) + L.T(" L de ", " L of ") + Mathf.RoundToInt(current.Liters) + L.T(". Se carga en las bombas de las gasolineras (abrí el tapón del tanque).", ". Fill up at the gas station pumps (open the fuel cap first)."));
             }
         }
 
@@ -301,13 +394,13 @@ namespace WorkingVehicles
                 float n = Mathf.Max(Parts.Floor, c - loss);
                 current.parts[i] = n;
                 if (c >= Parts.Worn && n < Parts.Worn)
-                    Notice(Parts.NameOf(i) + L.T(" está gastada (" , " is worn (") + Parts.Pct(n) + ")");
-                if (c > Parts.Min && n <= Parts.Min && Parts.Optional(i))
-                    Notice(Parts.NameOf(i) + L.T(" se rompió", " broke"));
+                    Notice(Parts.NameFor(i, current.Engine) + L.T(" está gastada (" , " is worn (") + Parts.Pct(n) + ")");
+                if (c > Parts.Min && n <= Parts.Min && Parts.Optional(i, current.Engine))
+                    Notice(Parts.NameFor(i, current.Engine) + L.T(" se rompió", " broke"));
                 else if (c > Parts.Min && n <= Parts.Min)
                 {
-                    Notice(Parts.NameOf(i) + L.T(" se rompió: el motor se detiene", " broke: the engine stops"));
-                    if (current.isRunning) { current.isRunning = false; engine.TurnOff(); }
+                    Notice(Parts.NameFor(i, current.Engine) + L.T(" se rompió: el motor se detiene", " broke: the engine stops"));
+                    if (current.isRunning) { current.isRunning = false; engine.ShutDown(); }
                     SavePosition();
                 }
             }
@@ -328,11 +421,11 @@ namespace WorkingVehicles
             bool inside = driving && current != null;
             if (inside)
             {
-                Radio.Tick(true, current.isTruck && (current.isRunning ? !current.Broken && !current.WithoutFuel : current.battery && current.batteryCondition > Parts.Min), current.root);
+                Radio.Tick(true, current.isTruck && (current.isRunning ? !current.Broken && !current.WithoutFuel : current.Power), current.root);
                 return;
             }
             Veh v = radioVeh;
-            bool ok = v != null && v.root != null && v.root.gameObject.activeInHierarchy && v.battery && v.batteryCondition > Parts.Min;
+            bool ok = v != null && v.root != null && v.root.gameObject.activeInHierarchy && v.Power;
             if (ok)
             {
                 Transform pl = GameManager.GetPlayerTransform();
@@ -347,15 +440,20 @@ namespace WorkingVehicles
             Radio.Tick(false, ok && Radio.on, ok ? v.root : null);
         }
 
+        /// <summary>The vehicle has a battery with charge (the dome light needs it).</summary>
+        static bool HasPower(Veh v) { return v != null && v.Power; }
+
         void DrainBattery(float dt)
         {
-            if (current == null || !current.isTruck || !current.battery) return;
+            if (current != null && current.dashboard != null) current.dashboard.DomePower(HasPower(current));
+            if (current == null || !current.isTruck || !current.battery || !Settings.RequireBattery()) return;
             bool ac = current.dashboard != null && current.dashboard.ac;
             bool lights = current.dashboard != null && current.dashboard.lights;
             bool running = current.isRunning && !current.WithoutFuel;
             float change = 0f;
             if (startsT > 0f) change -= Settings.BatteryDrain() / 5f * 3f;             // starting the engine costs battery
             else if (!running && (ac || lights || Radio.on)) change -= Settings.BatteryDrain() / 5f;   // lights / A/C / radio with the engine OFF drain it
+            else if (!running && current.dashboard != null && current.dashboard.dome) change -= Settings.BatteryDrain() / 5f * 0.05f;   // the dome light alone: very little
             else if (running && current.Charging) change += Settings.BatteryRecharge() / 10f;     // engine running: the alternator recharges it
             else if (running) change -= Settings.BatteryDrain() / 5f * ((ac && current.AcWorks) || lights || Radio.on ? 1f : 0.35f);   // no belt / alternator: the ignition lives off the battery
             if (change == 0f) return;
@@ -364,7 +462,8 @@ namespace WorkingVehicles
             if (before > Parts.Min && current.batteryCondition <= Parts.Min)
             {
                 // ran out of battery: the engine turns off (and the dashboard turns off lights and A/C by itself)
-                if (current.isRunning) { current.isRunning = false; engine.TurnOff(); }
+                if (current.isRunning) { current.isRunning = false; engine.ShutDown(); }
+                if (current.dashboard != null) current.dashboard.DomePower(false);
                 SavePosition();
                 Notice(L.T("Batería agotada", "Battery dead"));
             }
@@ -386,13 +485,15 @@ namespace WorkingVehicles
                 Weather w = GameManager.GetWeatherComponent();
                 if (pv == null || w == null || current == null) return;
                 if (float.IsNaN(tempBase)) tempBase = pv.m_TempIncrease;
+                if (current.Sled) { RideOutside(pv, w); return; }
 
                 bool asked = current.dashboard != null && current.dashboard.ac && current.isRunning && !current.Broken && !current.WithoutFuel;
                 bool active = asked && current.AcWorks;
                 if (asked && !active && !acDeadTold)
                 {
                     acDeadTold = true;
-                    Notice(L.T("El A/C no funciona: ", "The A/C doesn't work: ") + (current.Works(Parts.AccBelt) ? L.T("revisá el compresor", "check the compressor") : L.T("falta la correa de accesorios", "the accessory belt is missing")));
+                    Notice((current.Heater ? L.T("La calefacción no funciona: ", "The heater doesn't work: ") : L.T("El A/C no funciona: ", "The A/C doesn't work: "))
+                        + (!current.Works(Parts.AccBelt) ? L.T("falta la correa de accesorios", "the accessory belt is missing") : current.Heater ? L.T("revisá la bomba de agua", "check the water pump") : L.T("revisá el compresor", "check the compressor")));
                 }
                 if (!asked) acDeadTold = false;
                 float target = Settings.TempAc();
@@ -425,6 +526,12 @@ namespace WorkingVehicles
         }
         bool acError;
 
+        /// <summary>On the snowmobile there is nothing around the rider: none of the warmth the game gives for sitting in a vehicle.</summary>
+        void RideOutside(PlayerInVehicle pv, Weather w)
+        {
+            if (pv.m_TempIncrease != 0f) pv.m_TempIncrease = 0f;
+        }
+
         void RestoreAc()
         {
             try
@@ -456,7 +563,8 @@ namespace WorkingVehicles
         // The "get parts / drop pack" row is a testing trick: only in debug mode.
         bool RowHidden(int i)
         {
-            if (i <= Parts.Count) return !Settings.EasyMode();               // easy mode: the parts are picked and taken off right here
+            if (i == 0 && hoodVeh != null && hoodVeh.NoBattery) return true;
+            if (i <= Parts.Count) return !Settings.EasyMode() || (i - 1 >= Parts.Turbo && (hoodVeh == null || !hoodVeh.isBus));   // easy mode: the parts are picked and taken off right here (the turbo: bus only)
             if (i == Parts.Count + 2) return !Settings.Debug();
             if (i == Parts.Count + 4) return hoodVeh == null || hoodVeh.level <= 0.02f;      // clean the snow: only if there is snow
             if (i == Parts.Count + 5) return !CamperAllowed(hoodVeh);                        // motorhome: trucks only, never cars
@@ -491,6 +599,7 @@ namespace WorkingVehicles
         public override void OnLateUpdate()
         {
             Blur.Update(Time.unscaledDeltaTime);
+            FovTick(true);
             LateInspect();
             try { Trunk.Tick(Time.deltaTime); } catch (Exception) { }
             try
@@ -498,8 +607,12 @@ namespace WorkingVehicles
                 foreach (Veh v in vehs.Values)
                     if (v.hood != null)
                     {
+                        if (v.hood.Stale && insVeh != v) RebuildHood(v);
+                        if (v.hood == null) continue;
                         // the engine moves only with the player outside: while driving nobody sees it and it would cost frames
-                        v.hood.Animate = v.isRunning && !playerInVehicle && !Settings.LowResources();   // low-resource mode: no animation
+                        // only an engine that is really running out there (its idle is heard): with "start when sitting" every vehicle
+                        // nobody had touched counted as running and its fan spun
+                        v.hood.Animate = v.isRunning && idling.ContainsKey(v) && !playerInVehicle && !Settings.LowResources();   // low-resource mode: no animation
                         v.hood.Update();
                     }
             }
@@ -581,30 +694,31 @@ namespace WorkingVehicles
             if (v.parts[i] >= 0f)
             {
                 // removing: whatever is mounted on top must be removed first
-                List<int> blk = Parts.Blocking(i, v.parts);
-                if (blk.Count > 0) { Notice(L.T("Primero sacá: ", "Remove first: ") + Parts.NameOf(blk[0])); return; }
+                List<int> blk = Parts.Blocking(i, v.parts, v.Engine);
+                if (blk.Count > 0) { Notice(L.T("Primero sacá: ", "Remove first: ") + Parts.NameFor(blk[0], v.Engine)); return; }
                 if (PartItems.Active)
                 {
-                    if (!PartItems.Give(i, v.parts[i])) { Notice(L.T("No pude pasarla al inventario", "Could not move it to the inventory")); return; }
-                    Notice(Parts.NameOf(i) + L.T(" retirada (está en tu inventario)", " removed (it's in your inventory)"));
+                    if (!PartItems.Give(Parts.TypeOf(i, v.Engine), v.parts[i])) { Notice(L.T("No pude pasarla al inventario", "Could not move it to the inventory")); return; }
+                    Notice(Parts.NameFor(i, v.Engine) + L.T(" retirada (está en tu inventario)", " removed (it's in your inventory)"));
                 }
                 else
                 {
-                    Storage.pack.Add(new InPack { type = i, condition = v.parts[i] });
-                    Notice(Parts.NameOf(i) + L.T(" retirada (está en tu mochila)", " removed (it's in your pack)"));
+                    Storage.pack.Add(new InPack { type = Parts.TypeOf(i, v.Engine), condition = v.parts[i] });
+                    Notice(Parts.NameFor(i, v.Engine) + L.T(" retirada (está en tu mochila)", " removed (it's in your pack)"));
                 }
                 v.parts[i] = -1f;
             }
             else
             {
-                int baseP = Parts.MissingBase(i, v.parts);
-                if (baseP >= 0) { Notice(L.T("Primero instalá: ", "Install first: ") + Parts.NameOf(baseP)); return; }
-                foreach (int o in Parts.Over[i]) if (v.parts[o] >= 0f) { Notice(L.T("Primero sacá: ", "Remove first: ") + Parts.NameOf(o)); return; }
+                int baseP = Parts.MissingBase(i, v.parts, v.Engine);
+                if (baseP >= 0) { Notice(L.T("Primero instalá: ", "Install first: ") + Parts.NameFor(baseP, v.Engine)); return; }
+                foreach (int o in Parts.OverOf(i, v.Engine)) if (v.parts[o] >= 0f) { Notice(L.T("Primero sacá: ", "Remove first: ") + Parts.NameFor(o, v.Engine)); return; }
                 bool objects = PartItems.Active;
-                float c = objects ? PartItems.Take(i) : Storage.TakeBest(i);
-                if (c < 0f) { Notice(L.T("No tenés ", "You don't have ") + Parts.NameOf(i) + L.T(" en el inventario", " in your inventory")); return; }
+                int ty = Parts.TypeOf(i, v.Engine);
+                float c = objects ? PartItems.Take(ty) : Storage.TakeBest(ty);
+                if (c < 0f) { Notice(L.T("No tenés ", "You don't have ") + Parts.NameOf(ty) + L.T(" en el inventario", " in your inventory")); return; }
                 v.parts[i] = c;
-                Notice(Parts.NameOf(i) + L.T(" instalada (", " installed (") + Parts.Pct(c) + ")");
+                Notice(Parts.NameOf(ty) + L.T(" instalada (", " installed (") + Parts.Pct(c) + ")");
             }
             ChangeOfParts(v);
             LoggerInstance.Msg("Parts of '" + v.root.name + "': " + string.Join(", ", Array.ConvertAll(v.parts, x => x < 0f ? "-" : Parts.Pct(x))));
@@ -614,7 +728,7 @@ namespace WorkingVehicles
         {
             if (PartItems.Active)
             {
-                int n = PartItems.Generate();
+                int n = PartItems.Generate(hoodVeh != null ? hoodVeh.Engine : Parts.Four);
                 if (n > 0)
                 {
                     Notice(n + L.T(" piezas nuevas en tu inventario", " new parts in your inventory"));
@@ -624,8 +738,9 @@ namespace WorkingVehicles
                 Notice(L.T("No pude crear las piezas como objetos del juego (mirá el log)", "Could not create the parts as game items (check the log)"));
                 return;
             }
-            for (int i = 0; i < Parts.Count; i++)
-                Storage.pack.Add(new InPack { type = i, condition = 0.7f + UnityEngine.Random.value * 0.3f });
+            int kind = hoodVeh != null ? hoodVeh.Engine : Parts.Four;
+            for (int i = 0; i < Parts.CountFor(kind == Parts.Diesel); i++)
+                Storage.pack.Add(new InPack { type = Parts.TypeOf(i, kind), condition = 0.7f + UnityEngine.Random.value * 0.3f });
             Storage.Save(Persistence.Slot());
             Notice(L.T("Piezas nuevas en la mochila", "New parts in your pack"));
         }
@@ -751,6 +866,8 @@ namespace WorkingVehicles
             return best;
         }
 
+        bool hoodByKey;      // engine menu opened with the debug key (F9): it stays open farther away
+
         void HandleHood(bool seated)
         {
             hint = "";
@@ -763,7 +880,7 @@ namespace WorkingVehicles
             // ---- engine menu open
             if (hoodMenu)
             {
-                if (hoodVeh == null || hoodVeh.root == null || hoodVeh.hood == null || (hoodVeh.hood.PointEngine() - o).sqrMagnitude > 25f)
+                if (hoodVeh == null || hoodVeh.root == null || hoodVeh.hood == null || (hoodVeh.hood.PointEngine() - o).sqrMagnitude > (hoodByKey ? 400f : 25f))
                 {
                     hoodMenu = false;
                     confirmStore = false;
@@ -771,10 +888,10 @@ namespace WorkingVehicles
                 else
                 {
                     if (HandleConfirmStore()) return;
-                    if (Input.GetKeyDown(KeyCode.Backspace) || Input.GetKeyDown(hotkey)) { hoodMenu = false; return; }
-                    if (Input.GetKeyDown(KeyCode.DownArrow)) selHood = NextHood(selHood, 1);
-                    if (Input.GetKeyDown(KeyCode.UpArrow)) selHood = NextHood(selHood, -1);
-                    if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+                    if (Keys.Down(KeyCode.Backspace) || Keys.Down(hotkey)) { hoodMenu = false; return; }
+                    if (Keys.Down(KeyCode.DownArrow)) selHood = NextHood(selHood, 1);
+                    if (Keys.Down(KeyCode.UpArrow)) selHood = NextHood(selHood, -1);
+                    if (Keys.Down(KeyCode.Return) || Keys.Down(KeyCode.KeypadEnter))
                     {
                         if (selHood <= Parts.Count) { if (Settings.EasyMode()) EasyPart(hoodVeh, selHood == 0 ? Hood.BatteryPart : selHood - 1); }
                         else if (selHood == Parts.Count + 1) { hoodMenu = false; StartInspect(hoodVeh); }
@@ -788,13 +905,27 @@ namespace WorkingVehicles
                 }
             }
 
+            // ---- debug only: F9 opens the engine menu of the closest vehicle (testing without aiming at the engine)
+            if (Settings.Debug() && Keys.Down(KeyCode.F9))
+            {
+                Veh near = null;
+                float nd = 15f * 15f;
+                foreach (Veh v in vehs.Values)
+                {
+                    if (!v.isTruck || v.root == null) continue;
+                    float dd = (v.root.position - o).sqrMagnitude;
+                    if (dd < nd) { nd = dd; near = v; }
+                }
+                if (near != null) { CreateHood(near); hoodVeh = near; hoodMenu = true; hoodByKey = true; selHood = Parts.Count + 1; PrepareIcons(near.Engine); return; }
+            }
+
             // ---- which truck am I looking at?
             Veh best = null;
             float bestCos = 0.85f;
             foreach (Veh v in vehs.Values)
             {
                 if (!v.isTruck || v.root == null) continue;
-                if ((v.root.position - o).sqrMagnitude > 49f) continue;
+                if ((v.root.position - o).sqrMagnitude > (v.isBus ? 144f : 49f)) continue;      // the bus is 12.5 m long: its hood is 6 m from its center
 
                 CreateHood(v);
                 if (v.hood == null) continue;
@@ -813,7 +944,7 @@ namespace WorkingVehicles
             if (part != null && (best == null || cosPart > bestCos))
             {
                 hint = "[" + hotkey + "] " + L.T("Recoger ", "Pick up ") + Parts.NameOf(part.type) + " (" + Parts.Pct(part.condition) + ")";
-                if (Input.GetKeyDown(hotkey))
+                if (Keys.Down(hotkey))
                 {
                     if (!PartItems.Active || !PartItems.Give(part.type, part.condition))
                         Storage.pack.Add(new InPack { type = part.type, condition = part.condition });
@@ -827,7 +958,7 @@ namespace WorkingVehicles
             if (best == null) return;
 
             hint = "[" + hotkey + "] " + L.T("Revisar el motor", "Inspect the engine");
-            if (Input.GetKeyDown(hotkey)) { hoodVeh = best; hoodMenu = true; selHood = Parts.Count + 1; PrepareIcons(); }
+            if (Keys.Down(hotkey)) { hoodVeh = best; hoodMenu = true; hoodByKey = false; selHood = Parts.Count + 1; PrepareIcons(best.Engine); }
         }
 
         void CreateHood(Veh v)
@@ -836,8 +967,17 @@ namespace WorkingVehicles
             v.hoodTried = true;
             VehicleDoor d = v.root.GetComponentInChildren<VehicleDoor>(true);
             Vector3 eye;
-            v.hood = Hood.Create(v.root, Front(v.root, d, out eye), v.isCar);
+            v.hood = Hood.Create(v.root, FrontLocal(v.root, d, out eye), v.isCar);
             ApplyHood(v);
+        }
+
+        /// <summary>The engine has another size or place in Mod Options: what goes between it and the bay is made again.</summary>
+        void RebuildHood(Veh v)
+        {
+            v.hood.Discard();
+            v.hood = null;
+            v.hoodTried = false;
+            CreateHood(v);
         }
 
         static void ApplyHood(Veh v)
@@ -851,6 +991,7 @@ namespace WorkingVehicles
         {
             float e = Ui.Sc;
             if (confirmStore && hoodVeh != null) { DrawGarage(W, H); return; }
+            if (trailerMenu) { DrawTrailer(W, H); if (noticeT > 0f) Ui.Notice(W, H, notice, false); return; }
             if (hoodMenu && hoodVeh != null)
             {
                 Veh v = hoodVeh;
@@ -861,21 +1002,24 @@ namespace WorkingVehicles
                 bool worn2 = mot == null && v.WornOnes() >= 2;
                 string opt = mot == null ? v.OptionalProblem() : null;
                 // battery + twelve parts: two columns of seven rows
-                const int PerCol = 7;
-                float rowH = 59.7f * k;
+                int PerCol = v.isBus ? 8 : 7;                               // the bus: one more part (the turbo), eight rows per column
+                float rowH = (v.isBus ? 52.2f : 59.7f) * k;
                 float yBtn = 579f * k;
                 float yEnd = yBtn + nBtn * 39f * k - 8f * k;
                 float hPanel = yEnd + 25f * k + 13f * k + 32f * k + (worn2 ? 26f * k : 0f) + (opt != null ? 26f * k : 0f);
                 float wPanel = 1180f * k;
                 Rect box = new Rect(W * 0.5f - wPanel * 0.5f, H * 0.5f - hPanel * 0.5f, wPanel, hPanel);
-                string sub = mot == null ? L.T("Todas las piezas están en su lugar. El motor está listo para arrancar.", "All parts are in place. Engine is ready to start.") : L.T("No arranca: ", "Won't start: ") + mot;
+                string sub = mot != null ? L.T("No arranca: ", "Won't start: ") + mot
+                           : v.SomeMissing ? L.T("El motor está listo para arrancar.", "Engine is ready to start.")
+                           : L.T("Todas las piezas están en su lugar. El motor está listo para arrancar.", "All parts are in place. Engine is ready to start.");
                 if (!uiLogged) { uiLogged = true; LoggerInstance.Msg("[Ui] drawing the engine screen (first frame)"); }
-                Ui.Panel(box, L.T("Motor", "Engine"), sub, mot == null ? Ui.Green : Ui.Red, 7, k);
+                Ui.Panel(box, NameOf(v), sub, mot == null ? Ui.Green : Ui.Red, 7, k);
                 float wRow = 540f * k;
                 bool easy = Settings.EasyMode();
-                for (int i = 0; i <= Parts.Count; i++)
+                int first = v.NoBattery ? 1 : 0;                           // the snowmobile has no battery: the list starts at its first part
+                for (int i = first; i <= Parts.CountFor(v.isBus); i++)
                 {
-                    int col = i / PerCol, rIdx = i % PerCol;
+                    int col = (i - first) / PerCol, rIdx = (i - first) % PerCol;
                     Rect row = new Rect(box.x + 36f * k + col * (wRow + 28f * k), box.y + 125f * k + rIdx * rowH, wRow, rowH);
                     string value; string tag = ""; Color cv = Ui.White, ct = Ui.Gray, cb = Ui.Sage; float bar = 0f;
                     float c = i == 0 ? (v.battery ? v.batteryCondition : -1f) : (v.parts != null ? v.parts[i - 1] : -1f);
@@ -887,12 +1031,12 @@ namespace WorkingVehicles
                     }
                     else
                     {
-                        int have = i == 0 ? BatteriesInInventory() : (PartItems.Active ? PartItems.HowMany(i - 1) : Storage.HowMany(i - 1));
+                        int have = i == 0 ? BatteriesInInventory() : (PartItems.Active ? PartItems.HowMany(Parts.TypeOf(i - 1, v.Engine)) : Storage.HowMany(Parts.TypeOf(i - 1, v.Engine)));
                         value = L.T("FALTA", "MISSING"); cv = Ui.Red; ct = Ui.Gray; tag = L.T("tenés ", "you have ") + have;
                     }
                     if (c >= 0f && Bolts.AnyLoose(v, i == 0 ? Hood.BatteryPart : i - 1)) { tag = L.T("floja", "loose"); ct = Ui.Amber; }
-                    if (c < 0f && i > 0 && Parts.Optional(i - 1) && string.IsNullOrEmpty(tag)) ct = Ui.Gray;
-                    Ui.IconRow(row, k, i == 0 ? 0 : i, i == 0 ? L.T("Batería", "Battery") : Parts.NameOf(i - 1), value, tag, cv, ct, easy && i == selHood, bar, cb, i == 0 ? null : PartIcon(i - 1));
+                    if (c < 0f && i > 0 && Parts.Optional(i - 1, v.Engine) && string.IsNullOrEmpty(tag)) ct = Ui.Gray;
+                    Ui.IconRow(row, v.isBus ? k * 0.88f : k, i == 0 ? 0 : i, i == 0 ? L.T("Batería", "Battery") : Parts.NameFor(i - 1, v.Engine), value, tag, cv, ct, easy && i == selHood, bar, cb, i == 0 ? null : PartIcon(i - 1, v.Engine));
                 }
                 if (!uiLogged2) { uiLogged2 = true; LoggerInstance.Msg("[Ui] engine screen: rows drawn"); }
                 // hairline above the buttons
@@ -912,7 +1056,12 @@ namespace WorkingVehicles
                 }
                 string inv = PartItems.Active ? L.T("Piezas del motor en tu inventario: ", "Engine parts in your inventory: ") + PartItems.Total() : L.T("Mochila: ", "Pack: ") + Storage.Summary();
                 float iy = box.y + yEnd + 25f * k;
-                Ui.Text(new Rect(box.x, iy - 13f * k, wPanel, 26f * k), inv, Ui.FontFit(17f, k), new Color(0.78f, 0.8f, 0.8f), TextAnchor.MiddleCenter, false);
+                if (noticeT > 0f)                                          // what has just happened (a part that can't come off yet...) in the place of these lines
+                {
+                    Ui.Hint(W, iy + ((worn2 ? 13f : 0f) + (opt != null ? 13f : 0f)) * k - 25f * e, notice);
+                    worn2 = false; opt = null;
+                }
+                else Ui.Text(new Rect(box.x, iy - 13f * k, wPanel, 26f * k), inv, Ui.FontFit(17f, k), new Color(0.78f, 0.8f, 0.8f), TextAnchor.MiddleCenter, false);
                 if (worn2)
                 {
                     iy += 26f * k;
@@ -926,7 +1075,7 @@ namespace WorkingVehicles
                 return;
             }
 
-            if (garageMenu) { DrawGarage(W, H); return; }
+            if (garageMenu) { DrawGarage(W, H); if (noticeT > 0f) Ui.Notice(W, H, notice, false); return; }
             string line = noticeT > 0f ? notice : hint;
             if (!string.IsNullOrEmpty(line))
             {
@@ -938,12 +1087,13 @@ namespace WorkingVehicles
         void DrawMenu(float W, float H)
         {
             float e = Ui.Sc;
-            float[] height = { 46f * e, 58f * e, 46f * e, 46f * e, 58f * e, 42f * e };
+            float[] height = { 46f * e, 58f * e, 46f * e, 46f * e, 58f * e, 46f * e, 42f * e };
             float sum = 0f;
             foreach (float a in height) sum += a;
             float hPanel = 82f * e + sum + 56f * e + 14f * e;
             Rect box = new Rect(W * 0.5f - 270f * e, H * 0.5f - hPanel * 0.5f, 540f * e, hPanel);
-            string state = current.Broken ? L.T("Averiada: ", "Broken: ") + current.Reason() : current.isRunning ? L.T("Motor encendido", "Engine on") : L.T("Motor apagado", "Engine off");
+            bool dark = Settings.AuroraOnly() && !AuroraGate.Active();            // (nothing is broken: there is no power)
+            string state = dark ? L.T("Sin aurora no hay energía", "No power without an aurora") : current.Broken ? L.T("Averiada: ", "Broken: ") + current.Reason() : current.isRunning ? L.T("Motor encendido", "Engine on") : L.T("Motor apagado", "Engine off");
             if (current.battery) state += "   ·   " + L.T("Batería ", "Battery ") + Parts.Pct(current.batteryCondition);
             Rect u = Ui.Panel(box, L.T("Vehículo", "Vehicle"), state, current.Broken ? Ui.Red : current.isRunning ? Ui.Green : Ui.Accent);
             float y = u.y;
@@ -955,6 +1105,7 @@ namespace WorkingVehicles
                 if (i == 0)
                 {
                     if (startsT > 0f) { value = L.T("ARRANCANDO", "STARTING"); cv = Ui.Yellow; }
+                    else if (dark) { value = L.T("SIN ENERGÍA", "NO POWER"); cv = Ui.Red; }
                     else if (current.Broken) { value = L.T("AVERIADO", "BROKEN"); cv = Ui.Red; }
                     else if (current.isRunning) { value = L.T("ENCENDIDO", "ON"); cv = Ui.Green; }
                     else { value = L.T("APAGADO", "OFF"); cv = Ui.Gray; }
@@ -968,19 +1119,25 @@ namespace WorkingVehicles
                     bool on = current.dashboard != null && current.dashboard.lights;
                     value = on ? L.T("ENCENDIDAS", "ON") : L.T("APAGADAS", "OFF"); cv = on ? Ui.Green : Ui.Gray;
                 }
+                else if ((i == 3 && (current.isBus || current.Sled)) || (i == 5 && current.Sled)) value = L.T("NO TIENE", "NONE");
                 else if (i == 3)
                 {
                     bool on = current.dashboard != null && current.dashboard.ac;
                     value = on ? L.T("ENCENDIDO", "ON") : L.T("APAGADO", "OFF"); cv = on ? Ui.Green : Ui.Gray;
                 }
+                else if (i == 5)
+                {
+                    bool on = current.dashboard != null && current.dashboard.dome;
+                    value = on ? L.T("ENCENDIDA", "ON") : L.T("APAGADA", "OFF"); cv = on ? Ui.Green : Ui.Gray;
+                }
                 else if (i == 4)
                 {
                     float f = current.fuel;
                     cv = cb = f > 0.25f ? Ui.Green : f > 0.1f ? Ui.Yellow : Ui.Red;
-                    value = Mathf.RoundToInt(f * DataTank.Capacity) + " L / " + Mathf.RoundToInt(DataTank.Capacity) + " L";
+                    value = Mathf.RoundToInt(f * current.Liters) + " L / " + Mathf.RoundToInt(current.Liters) + " L";
                     bar = f;
                 }
-                string names = i == 1 ? (current.level > 0.02f ? L.T("Nieve (se limpia desde afuera)", "Snow (clean it from outside)") : (Settings.Debug() ? L.T("Poner la nieve", "Add snow") : L.T("Nieve", "Snow"))) : NameOption(i);
+                string names = i == 1 ? (current.level > 0.02f ? L.T("Nieve (se limpia desde afuera)", "Snow (clean it from outside)") : (Settings.Debug() ? L.T("Poner la nieve", "Add snow") : L.T("Nieve", "Snow"))) : i == 3 && current.Heater ? L.T("Calefacción", "Heater") : NameOption(i);
                 Ui.Row(row, names, value, cv, i == sel, bar, cb);
             }
             Ui.Footer(box, L.T("Flechas", "Arrows"), L.T("Mover", "Move"), "Enter", L.T("Elegir", "Select"), Settings.KeyMenu().ToString(), L.T("Cerrar", "Close"));
@@ -1027,7 +1184,7 @@ namespace WorkingVehicles
                 float dh = h - v.hour;
                 v.hour = h;
                 if (dh <= 0f || v.level >= 1f) continue;
-                if (v == current && driving && Mathf.Abs(vel) > 1f) continue;   // it doesn't build up while moving
+                if (driving && Mathf.Abs(vel) > 1f && (v == current || (v.tug != null && v.tug == current))) continue;   // it doesn't build up while moving
                 v.level = Mathf.Min(1f, v.level + Mathf.Min(dh, 72f) * pace);
                 if (Mathf.Abs(v.level - v.levelSaved) >= 0.04f || v.level >= 1f)
                 {
@@ -1037,7 +1194,16 @@ namespace WorkingVehicles
             }
         }
 
-        float startsT;
+        /// <summary>The upkeep of the sounds, also with the game paused: clips getting ready, fades, an engine running down.</summary>
+        void SoundTick()
+        {
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+            SoundBank.Tick();
+            FadeOut.Tick(dt);
+            engine.Tick(dt);
+        }
+
+        float startsT, autoStartT;
         float offT;
         bool startsOk;
         int startsN;
@@ -1048,7 +1214,7 @@ namespace WorkingVehicles
             if (current.isRunning)
             {
                 current.isRunning = false;
-                engine.TurnOff();
+                engine.ShutDown();
                 SavePosition();
                 offT = 0f;
                 Notice(L.T("Motor apagado", "Engine off"));
@@ -1063,8 +1229,8 @@ namespace WorkingVehicles
             float fail = n >= 2 ? Mathf.Min(0.8f, 0.1f + 0.2f * (n - 1)) : 0f;
             startsOk = UnityEngine.Random.value >= fail;
             startsN = n;
-            engine.PlayStarter(root, startsOk);
-            startsT = startsOk ? 1.35f : 2.6f;
+            engine.PlayStarter(current, startsOk);
+            startsT = startsOk ? EngineVoice.RunsAt(Engine.Kind(current)) : 2.6f;
             menuOpen = false;
         }
 
@@ -1079,7 +1245,7 @@ namespace WorkingVehicles
             if (startsOk)
             {
                 current.isRunning = true;
-                engine.TurnOn(root);
+                engine.TurnOn(current);
                 SavePosition();
                 Notice(L.T("Motor encendido", "Engine on"));
             }
@@ -1092,9 +1258,11 @@ namespace WorkingVehicles
             if (Event.current == null || Event.current.type != EventType.Repaint) return;
             try
             {
+                DevGui();
                 float W = Screen.width, H = Screen.height;
                 Ui.Start();
                 if (inspecting) { DrawInspect(W, H); return; }
+                if (Keys.Taken) return;            // nothing of ours over the game's screens
                 if (!driving) { DrawHood(W, H); return; }
 
                 if (menuOpen) { DrawMenu(W, H); return; }
@@ -1106,12 +1274,13 @@ namespace WorkingVehicles
                     return;
                 }
                 if (dashboardLine.Length > 0) Ui.Hint(W, H * 0.56f, dashboardLine);
+                if (Settings.GearHud() && current.isRunning) DrawGear(W, H);
 
                 string line = null;
                 bool alert = false;
                 if (noticeT > 0f) line = notice;
                 else if (startsT > 0f) line = L.T("Arrancando...", "Starting...");
-                else if (current.Broken) { line = L.T("No arranca: ", "Won't start: ") + current.Reason() + L.T(" (abrí el capó y revisá el motor con ", " (open the hood and check the engine with ") + Settings.KeyHood() + ")"; alert = true; }
+                else if (current.Broken) { line = L.T("No arranca: ", "Won't start: ") + current.Reason() + (Settings.AuroraOnly() && !AuroraGate.Active() ? "" : L.T(" (abrí el capó y revisá el motor con ", " (open the hood and check the engine with ") + Settings.KeyHood() + ")"); alert = true; }
                 else if (!current.isRunning && offT < 5f) line = L.T("Motor apagado - ", "Engine off - ") + Settings.KeyMenu() + L.T(" abre el menú del vehículo", " opens the vehicle menu");
                 if (line != null) Ui.Notice(W, H, line, alert);
             }
@@ -1134,8 +1303,15 @@ namespace WorkingVehicles
             return door != null && door.m_CameraDummy != null;
         }
 
-        // Front of the vehicle: perpendicular to the line joining the left and right seats. 'ojo' = driver's seat.
+        // Front of the vehicle, level with the horizon. 'eye' = driver's seat.
         static Vector3 Front(Transform r, VehicleDoor door, out Vector3 eye)
+        {
+            return Flat(r.TransformDirection(FrontLocal(r, door, out eye)));
+        }
+
+        // Front of the vehicle in its own space, along its floor: perpendicular to the line joining the left and right seats. What is hung on
+        // the vehicle takes this one: with the other, on a slope, the engine and the headlight beams came out leaning against the body.
+        static Vector3 FrontLocal(Transform r, VehicleDoor door, out Vector3 eye)
         {
             Vector3 right = Vector3.zero;
             Transform lft = null, rgt = null;
@@ -1146,19 +1322,20 @@ namespace WorkingVehicles
             }
             eye = lft != null ? lft.position : r.position + Vector3.up;
             if (door != null && door.m_CameraDummy != null) eye = door.m_CameraDummy.transform.position;
+            if (Bus.Is(r) || OwnCar.Of(r) != null) return Vector3.forward;       // the bus has one seat, and our own cars are measured: they look straight down +Z
 
             if (lft != null && rgt != null)
             {
-                right = rgt.position - lft.position;
+                right = r.InverseTransformPoint(rgt.position) - r.InverseTransformPoint(lft.position);
             }
             else if (door != null && door.m_ExitPoint != null && door.m_CameraDummy != null)
             {
-                Vector3 towardOutward = door.m_ExitPoint.transform.position - door.m_CameraDummy.transform.position;
+                Vector3 towardOutward = r.InverseTransformPoint(door.m_ExitPoint.transform.position) - r.InverseTransformPoint(door.m_CameraDummy.transform.position);
                 bool left = door.name.Contains("Left");
                 right = left ? -towardOutward : towardOutward;
             }
             right.y = 0f;
-            return right.sqrMagnitude > 0.01f ? Vector3.Cross(right.normalized, Vector3.up) : Flat(r.forward);
+            return right.sqrMagnitude > 0.01f ? Vector3.Cross(right.normalized, Vector3.up) : Vector3.forward;
         }
 
         // Positions of the two front seats (the steering wheel is in front of one of them).
@@ -1184,15 +1361,19 @@ namespace WorkingVehicles
             if (vehs.TryGetValue(id, out v) && v.root == r) return v;
             v = new Veh { root = r, orig = r.position };
             Data d = Persistence.Find(Persistence.Slot(), v.orig);
-            v.isRunning = d != null ? d.isRunning : Settings.StartOnSit();
+            v.isRunning = d != null && d.isRunning;
             v.steering = d != null ? d.steering : 0f;
             v.level = d != null ? d.level : 1f;
             v.isTruck = IsTruckRoot(r);
             v.isCar = v.isTruck && IsCarRoot(r);
-            v.battery = d != null && d.battery;
+            v.isBus = v.isTruck && Bus.Is(r); OwnCar ours = OwnCar.Of(r); v.own = v.isTruck || (ours != null && ours.trailer != null) ? ours : null;
+            v.battery = d != null && d.battery && !v.NoBattery;
             v.batteryCondition = d != null ? d.batteryCondition : 1f;
             v.fuel = d != null ? d.fuel : 0.4f;
-            if (v.isTruck) v.parts = d != null && d.parts != null ? d.parts : Parts.Initial(v.orig);
+            if (v.isTruck) v.parts = d != null && d.parts != null ? d.parts : Parts.InitialFor(v);
+            // a list saved before the turbo existed (Parts.Upgrade marks it -2): the bus gets the turbo it was found with, the others none
+            if (v.parts != null) for (int s = Parts.Turbo; s < Parts.Count && s < v.parts.Length; s++) if (v.parts[s] < -1.5f) v.parts[s] = v.isBus ? Parts.InitialBus(v.orig)[s] : -1f;
+            if (v.isBus && d == null) v.fuel = 0.08f;          // years in the yard: almost nothing left in the tank
             v.levelSaved = v.level;
             v.hour = d != null ? d.hour : -1f;
             vehs[id] = v;
@@ -1206,9 +1387,8 @@ namespace WorkingVehicles
             try
             {
                 Vector3 eye;
-                Vector3 fwd = Front(v.root, door, out eye);
-                v.body = Body.Create(v.root, Eyes(v.root, door), fwd);
-                if (v.body != null) { v.body.car = v.isCar; v.body.Apply(v.steering); }
+                v.body = Body.Create(v.root, Eyes(v.root, door), FrontLocal(v.root, door, out eye));
+                if (v.body != null) { v.body.kind = v.Kind; v.body.Apply(v.steering); }
             }
             catch (Exception e) { LoggerInstance.Warning("Could not prepare the steering wheel/wheels of '" + v.root.name + "': " + e.Message); }
         }
@@ -1234,11 +1414,14 @@ namespace WorkingVehicles
 
             Vector3 eye;
             Vector3 fwd = Front(root, door, out eye);
-            fwdLocal = root.InverseTransformDirection(fwd);
+            fwdLocal = FrontLocal(root, door, out eye);
 
             vel = 0f;
             camApplied = Vector3.zero;
             normalSmooth = Vector3.up;
+            susOn = false; susVelPrev = 0f; susAcc = 0f; susLat = 0f; susLand = 0f; air = false; bodyVy = 0f;
+            physicsOn = false; restT = 0f;
+            BorderPrepare();
             velV = 0f; withoutGroundT = 0f; goodT = 0f; hasGood = true; lastGood = root.position; lastRotGood = root.rotation;
             driving = true;
             saveT = 0f;
@@ -1247,12 +1430,16 @@ namespace WorkingVehicles
             seen.Add(root.GetInstanceID());
             current = GetVeh(root);
             StopIdle(current);                       // from now on the engine sound is the one of the cabin
+            Engine.Prepare(current);
             Cfg.CarNow = current.isCar;
-            LoggerInstance.Msg("[Options] " + Settings.Describe(current.isCar));
+            Cfg.BusNow = current.isBus;
+            Cfg.Own = current.own;
+            LoggerInstance.Msg("[Options] " + Settings.Describe(current.Kind));
             CaptureObjects(fwd);
             Hierarchy.Dump(root);
             PrepareBody(current, door);
-            if (current.isRunning) engine.TurnOn(root);
+            if (current.isRunning) engine.TurnOn(current);
+            autoStartT = Settings.StartOnSit() && current.isTruck && !current.isRunning ? 0.8f : 0f;
 
             int fixedOnes = 0, total = 0;
             foreach (MeshRenderer mr in root.GetComponentsInChildren<MeshRenderer>(true))
@@ -1286,29 +1473,32 @@ namespace WorkingVehicles
             Dashboard t = v.dashboard;
             Camera cam = GameManager.GetMainCamera();
             bool broken = v.Broken;
+            bool noPower = !HasPower(v);       // 1.8.22: lights and A/C need the battery, not every part of the engine
             t.fuel = v.fuel;
-            t.Update(v.isRunning && !broken && !v.WithoutFuel, broken, vel, accelCurrent, Cfg.F(Cfg.VelMaxKmh, Cfg.CarVelMaxKmh), dt);
+            t.gearRpm = gearbox.DisplayRpm(); t.gearLabel = gearbox.Label();
+            t.Update(v.isRunning && !broken && !v.WithoutFuel, noPower, vel, accelCurrent, Cfg.F(Cfg.VelMaxKmh, Cfg.CarVelMaxKmh), dt);
             if (menuOpen) return;
             if (Radio.menu) { Radio.HandleMenu(); return; }
-            if (!t.inAdjust && Input.GetKeyDown(Settings.KeyDashboard())) { t.StartAdjust(); return; }
+            if (!t.inAdjust && t.own == null && Keys.Down(Settings.KeyDashboard())) { t.StartAdjust(); return; }
             if (t.inAdjust)
             {
                 string m = t.ProcessAdjust(cam);
                 if (m != null) Notice(m);
                 return;
             }
+            if (KeyAim(v)) return;
             int which;
             string txt = t.Aim(cam, broken, out which);
             // the game's own radio (the one that shows "Radio" when you aim at it): the click opens the mod's radio menu
             if (txt == null && GameRadioLooked())
             {
-                if (Input.GetMouseButtonDown(0)) Radio.Open();
+                if (Keys.Click(0)) Radio.Open();
                 return;
             }
             if (txt == null) return;
             dashboardLine = txt;
-            if (Input.GetMouseButtonDown(0))
-                Notice(which == Dashboard.Lights ? t.ToggleLights(broken) : which == Dashboard.Trunk ? t.ToggleTrunk() : t.ToggleAc(broken));
+            if (Keys.Click(0))
+                Notice(which == Dashboard.Lights ? t.ToggleLights(noPower) : which == Dashboard.Trunk ? t.ToggleTrunk() : which == Dashboard.Dome ? t.ToggleDome(HasPower(v)) : t.ToggleAc(noPower));
         }
 
         readonly HashSet<string> lookedNames = new HashSet<string>();
@@ -1347,22 +1537,22 @@ namespace WorkingVehicles
             if (!on && current.WithoutFuel)
             {
                 current.isRunning = false;
-                engine.TurnOff();
+                engine.ShutDown();
                 Notice(L.T("Se acabó el combustible", "Out of fuel"));
                 SavePosition();
                 return;
             }
             if (!on) return;
             // consumption by distance (configurable km per liter) plus a little at idle (0.2 mL per second)
-            float liters = Mathf.Abs(vel) * dt / (Settings.KmPerLiter(current.isCar) * 1000f) + 0.0002f * dt;
-            current.fuel = Mathf.Max(0f, current.fuel - liters / DataTank.Capacity);
+            float liters = Mathf.Abs(vel) * dt / (Settings.Tune(current.Kind).kmPerLiter * 1000f) + 0.0002f * dt;
+            current.fuel = Mathf.Max(0f, current.fuel - liters / current.Liters);
             if (current.fuel < 0.1f && !current.noticeLow) { current.noticeLow = true; Notice(L.T("Combustible bajo", "Low fuel")); }
             if (current.fuel >= 0.12f) current.noticeLow = false;
             if (current.fuel <= 0.001f)
             {
                 current.fuel = 0f;
                 current.isRunning = false;
-                engine.TurnOff();
+                engine.ShutDown();
                 Notice(L.T("Se acabó el combustible", "Out of fuel"));
                 SavePosition();
             }
@@ -1405,6 +1595,14 @@ namespace WorkingVehicles
         {
             soundLoad.Play(false, Vector3.zero);
             if (filling != null) { SaveVeh(filling); filling = null; }
+            Stations.Save();
+        }
+
+        /// <summary>"   ·   Station: 230 L" when the fuel at gas stations is limited.</summary>
+        static string StationText(float left)
+        {
+            if (float.IsInfinity(left)) return "";
+            return "   ·   " + L.T("Gasolinera: ", "Station: ") + Mathf.FloorToInt(left) + " L";
         }
 
         /// <summary>Truck next to a pump + open fuel cap + looking at the pump = hold click to fill up.</summary>
@@ -1430,14 +1628,14 @@ namespace WorkingVehicles
             foreach (Veh t in vehs.Values)
             {
                 if (!t.isTruck || t.root == null || (t.root.position - o).sqrMagnitude > 400f) continue;
-                if (!t.tankTried) { t.tankTried = true; t.tank = Tank.Create(t.root); }
+                if (!t.tankTried) { t.tankTried = true; t.tank = t.isBus ? Tank.CreateBus(t.root) : Tank.Create(t.root); }
                 if (t.tank != null) t.tank.Update();
             }
 
             // 1.8.0: the world is no longer searched for pumps all the time (it cost frames); the player turns the gas stations on
             // with a key, which searches once around them
             KeyCode pk = Settings.KeyPumps();
-            if (pk != KeyCode.None && Input.GetKeyDown(pk) && !menuOpen && !hoodMenu && !inspecting && !Radio.menu) ActivatePumps(o);
+            if (pk != KeyCode.None && Keys.Down(pk) && !menuOpen && !hoodMenu && !inspecting && !Radio.menu) ActivatePumps(o);
 
             if (hasTruck && hasCan && PourFromCan(o, f)) return;
 
@@ -1481,16 +1679,20 @@ namespace WorkingVehicles
             bool truckReady = veh != null && bestD <= 5f && veh.tank.open && veh.fuel < 0.999f;
             if (!truckReady && hasCan && FillCan(crosshair)) return;
             if (veh == null) { CutLoad(); return; }
-            if (bestD > 5f) { hint = L.T("Acercá la camioneta a la bomba (con el tapón del tanque de su lado)", "Park the truck next to the pump (fuel cap side facing it)"); CutLoad(); return; }
-            if (!veh.tank.open) { hint = L.T("Abrí el tapón del tanque de la camioneta (mantené el clic sobre la tapa)", "Open the truck's fuel cap (hold click on the cover)"); CutLoad(); return; }
+            if (bestD > 5f) { hint = L.T("Acercá el vehículo al surtidor, con la tapa del tanque de ese lado", "Park the vehicle next to the pump, with its fuel cap on that side"); CutLoad(); return; }
+            if (!veh.tank.open) { hint = L.T("Abrí la tapa del tanque del vehículo (mantené el clic sobre ella)", "Open the vehicle's fuel cap (hold the click on it)"); CutLoad(); return; }
 
-            if (veh.fuel >= 0.999f) { hint = L.T("Tanque lleno (", "Tank full (") + Mathf.RoundToInt(DataTank.Capacity) + " L)"; CutLoad(); return; }
+            if (veh.fuel >= 0.999f) { hint = L.T("Tanque lleno (", "Tank full (") + Mathf.RoundToInt(veh.Liters) + " L)"; CutLoad(); return; }
 
-            hint = L.T("[Mantené el clic] Cargar combustible: ", "[Hold click] Fill up: ") + Mathf.RoundToInt(veh.fuel * 100f) + " %  (" + Mathf.RoundToInt(veh.fuel * DataTank.Capacity) + " L)";
-            if (Input.GetMouseButton(0))
+            float stationLeft = Stations.Left(crosshair.center);
+            if (stationLeft <= 0.01f) { hint = L.T("La gasolinera está vacía", "The gas station is empty"); CutLoad(); return; }
+            hint = L.T("[Mantené el clic] Cargar combustible: ", "[Hold click] Fill up: ") + Mathf.RoundToInt(veh.fuel * 100f) + " %  (" + Mathf.RoundToInt(veh.fuel * veh.Liters) + " L)" + StationText(stationLeft);
+            if (Keys.Mouse(0))
             {
                 filling = veh;
-                veh.fuel = Mathf.Min(1f, veh.fuel + DataTank.Airflow * Time.deltaTime / DataTank.Capacity);
+                float got = Stations.Take(crosshair.center, Mathf.Min(DataTank.Airflow * Time.deltaTime, (1f - veh.fuel) * veh.Liters));
+                veh.fuel = Mathf.Min(1f, veh.fuel + got / veh.Liters);
+                if (Stations.Left(crosshair.center) <= 0.01f && veh.fuel < 0.999f) { Notice(L.T("La gasolinera se quedó sin combustible", "The gas station ran out of fuel")); CutLoad(); return; }
                 veh.noticeLow = false;
                 soundLoad.Play(true, crosshair.center);
                 if (veh.fuel >= 0.999f) { veh.fuel = 1f; Notice(L.T("Tanque lleno", "Tank full")); CutLoad(); }
@@ -1517,15 +1719,15 @@ namespace WorkingVehicles
                     if (c > bestC) { bestC = c; best = t; }
                 }
                 if (best == null) return false;
-                if (best.fuel >= 0.999f) { hint = L.T("Tanque lleno (", "Tank full (") + Mathf.RoundToInt(DataTank.Capacity) + " L)"; CutLoad(); return true; }
+                if (best.fuel >= 0.999f) { hint = L.T("Tanque lleno (", "Tank full (") + Mathf.RoundToInt(best.Liters) + " L)"; CutLoad(); return true; }
 
                 float have = Jerry.Available(li);
                 hint = L.T("[Mantené el clic] Verter el bidón en el tanque: ", "[Hold click] Pour the jerry can into the tank: ") + have.ToString("0.0") + " L";
-                if (Input.GetMouseButton(0))
+                if (Keys.Mouse(0))
                 {
-                    float liters = Mathf.Min(DataTank.Airflow * Time.deltaTime, have, (1f - best.fuel) * DataTank.Capacity);
+                    float liters = Mathf.Min(DataTank.Airflow * Time.deltaTime, have, (1f - best.fuel) * best.Liters);
                     filling = best;
-                    best.fuel = Mathf.Min(1f, best.fuel + liters / DataTank.Capacity);
+                    best.fuel = Mathf.Min(1f, best.fuel + liters / best.Liters);
                     best.noticeLow = false;
                     Jerry.Set(li, Jerry.Amount(li) - liters);
                     soundLoad.Play(true, best.tank.Point());
@@ -1547,10 +1749,12 @@ namespace WorkingVehicles
                 LiquidItem li = Jerry.EmptiestFillable(cans);
                 if (li == null) return false;
                 float cap = Jerry.Capacity(li), vol = Jerry.Amount(li);
-                hint = L.T("[Mantené el clic] Llenar el bidón: ", "[Hold click] Fill the jerry can: ") + vol.ToString("0.0") + " L / " + cap.ToString("0.0") + " L";
-                if (Input.GetMouseButton(0))
+                float stationLeft = Stations.Left(pump.center);
+                if (stationLeft <= 0.01f) { hint = L.T("La gasolinera está vacía", "The gas station is empty"); CutLoad(); return true; }
+                hint = L.T("[Mantené el clic] Llenar el bidón: ", "[Hold click] Fill the jerry can: ") + vol.ToString("0.0") + " L / " + cap.ToString("0.0") + " L" + StationText(stationLeft);
+                if (Keys.Mouse(0))
                 {
-                    Jerry.Set(li, Mathf.Min(cap, vol + DataTank.Airflow * Time.deltaTime));
+                    Jerry.Set(li, Mathf.Min(cap, vol + Stations.Take(pump.center, Mathf.Min(DataTank.Airflow * Time.deltaTime, cap - vol))));
                     soundLoad.Play(true, pump.center);
                     if (Jerry.Amount(li) >= cap - 0.01f) { Jerry.Set(li, cap); Notice(L.T("Bidón lleno", "Jerry can full")); CutLoad(); }
                 }
@@ -1560,17 +1764,48 @@ namespace WorkingVehicles
             catch (Exception e) { if (Cfg.DebugLog) LoggerInstance.Warning("[Jerry] fill: " + e.Message); return false; }
         }
 
+        // ---- field of view while seated (Mod Options): the game's own view plus the degrees chosen; back to it when you get out
+        float fovRenderBase = -1f, fovCamBase = -1f;
+
+        void FovTick(bool late)
+        {
+            try
+            {
+                float add = driving && current != null ? Settings.FovOffset() : 0f;
+                Camera cam = GameManager.GetMainCamera();
+                if (add != 0f)
+                {
+                    if (!late && vpCam != null)
+                    {
+                        if (fovRenderBase < 0f) fovRenderBase = vpCam.m_RenderingFieldOfView;
+                        vpCam.m_RenderingFieldOfView = fovRenderBase + add;
+                    }
+                    if (late && cam != null)
+                    {
+                        if (fovCamBase < 0f) fovCamBase = cam.fieldOfView;
+                        cam.fieldOfView = Mathf.Clamp(fovCamBase + add, 20f, 140f);
+                    }
+                    return;
+                }
+                if (fovRenderBase >= 0f) { vp_FPSCamera c = GameManager.GetVpFPSCamera(); if (c != null) c.m_RenderingFieldOfView = fovRenderBase; fovRenderBase = -1f; }
+                if (fovCamBase >= 0f) { if (cam != null) cam.fieldOfView = fovCamBase; fovCamBase = -1f; }
+            }
+            catch (Exception) { }
+        }
+
         void Stop(string reason)
         {
             if (current != null && current.dashboard != null) current.dashboard.Pause();
             startsT = 0f;
             offT = 0f;
+            keyPhase = -1; keyHold = 0f;
             engine.CutStarter();
             RestoreAc();
             if (driving && Cfg.DebugLog) LoggerInstance.Msg("Driving disabled (" + reason + ").");
             if (driving && root != null) SavePosition();
             camApplied = Vector3.zero;
             driving = false;
+            ThinIceRest();
             menuOpen = false;
             vel = 0f;
             DropObjects();
@@ -1579,6 +1814,9 @@ namespace WorkingVehicles
             root = null;
             current = null;
             Cfg.CarNow = false;
+            Cfg.BusNow = false;
+            Cfg.Own = null;
+            Bus.TurboStop();
         }
 
         // ------------------------------------------------------------------ saving the state
@@ -1611,7 +1849,7 @@ namespace WorkingVehicles
 
         static bool NameLooksLikeTruckOnly(string lowerName)
         {
-            return lowerName.Contains("cartruck") || lowerName.Contains("truck") || lowerName.Contains("pickup");
+            return lowerName.Contains("cartruck") || lowerName.Contains("truck") || lowerName.Contains("pickup") || lowerName.Contains("prisonbus");
         }
 
         // Vehicles that must never get the engine system.
@@ -1637,6 +1875,8 @@ namespace WorkingVehicles
             int id = r.GetInstanceID();
             int kind;
             if (kindCache.TryGetValue(id, out kind)) return kind;
+            OwnCar ours = OwnCar.Of(r);
+            if (ours != null && ours.trailer != null) { kindCache[id] = 0; return 0; }
             string rn = r.name.ToLowerInvariant();
             if (NameLooksLikeTruckOnly(rn)) kind = 1;
             else if (NameLooksLikeCar(rn)) kind = 2;
@@ -1672,13 +1912,18 @@ namespace WorkingVehicles
         {
             if (root == null || current == null) return;
             SaveVeh(current);
+            if (current.towed != null) SaveVeh(current.towed, false);
         }
 
-        void SaveVeh(Veh v)
+        void SaveVeh(Veh v) { SaveVeh(v, true); }
+
+        /// <summary>containers = false: the glovebox / trunk are not read again (the 10 s autosave while driving: nobody can
+        /// change what is inside meanwhile, and reading a full trunk every 10 s made the game stutter).</summary>
+        void SaveVeh(Veh v, bool containers)
         {
             if (v == null || v.root == null) return;
             v.levelSaved = v.level;
-            if (v.gid != null) { SaveGarageVehicle(v); return; }
+            if (v.gid != null) { SaveGarageVehicle(v, containers); return; }
             Persistence.Save(Persistence.Slot(), new Data
             {
                 orig = v.orig,
@@ -1697,9 +1942,18 @@ namespace WorkingVehicles
 
         // Every time a vehicle appears in the world (when loading the game or approaching), it puts it back where you left it,
         // with the snow, steering wheel and wheels as you left them.
+        /// <summary>How often the world is searched for vehicles: often for a while after a scene loads (that is when vehicles
+        /// appear), then rarely. Searching every 2 s all the time was one of the stutters (the search goes through every script of the game).</summary>
+        float ScanInterval()
+        {
+            bool fresh = Time.realtimeSinceStartup - lastLoad < 40f;
+            if (fresh) return Settings.LowResources() ? 4f : 2f;
+            return Settings.LowResources() ? 45f : 15f;
+        }
+
         void RestoreVehicles()
         {
-            List<VehicleDoor> doors = FindDoors();
+            List<VehicleDoor> doors = FindDoors(Time.realtimeSinceStartup - lastLoad < 40f);
             if (!scanLogged && (doors.Count > 0 || Time.realtimeSinceStartup - lastLoad > 20f))
             {
                 scanLogged = true;
@@ -1721,10 +1975,16 @@ namespace WorkingVehicles
         /// All the vehicle doors in the loaded scenes. FindObjectsOfType is used first; mods that filter it (e.g. SeamlessInteriors) can make it
         /// return nothing, so FindObjectsOfTypeAll (only objects that live in a loaded scene, not prefabs) is added as a second source.
         /// </summary>
-        static List<VehicleDoor> FindDoors()
+        static readonly List<VehicleDoor> doorsFound = new List<VehicleDoor>();
+        static readonly HashSet<int> doorIds = new HashSet<int>();
+        static bool fallbackUseful;            // the second search found doors the first one did not (another mod filters it)
+
+        /// <summary>full = also the slow second search (only while a scene is fresh, or always if it ever found something more).</summary>
+        static List<VehicleDoor> FindDoors(bool full = true)
         {
-            var res = new List<VehicleDoor>();
-            var ids = new HashSet<int>();
+            var res = doorsFound;
+            var ids = doorIds;
+            res.Clear(); ids.Clear();
             int normal = 0;
             try
             {
@@ -1732,6 +1992,7 @@ namespace WorkingVehicles
                     if (d != null && ids.Add(d.GetInstanceID())) { res.Add(d); normal++; }
             }
             catch (Exception) { }
+            if (full || fallbackUseful || normal == 0)
             try
             {
                 foreach (VehicleDoor d in Resources.FindObjectsOfTypeAll<VehicleDoor>())
@@ -1744,6 +2005,7 @@ namespace WorkingVehicles
                 }
             }
             catch (Exception) { }
+            if (res.Count > normal) fallbackUseful = true;
             if (res.Count > normal && !doorsReported)
             {
                 doorsReported = true;
@@ -1758,7 +2020,7 @@ namespace WorkingVehicles
 
             Data dat0 = Persistence.Find(Persistence.Slot(), r.position);
             if (dat0 != null && dat0.stored) { r.gameObject.SetActive(false); return true; }   // it is in the garage
-            if (IsTruckRoot(r)) Garage.CacheTemplate(r);     // pristine copy, to be able to build it in other regions
+            if (IsTruckRoot(r) && !Bus.Is(r)) Garage.CacheTemplate(r);     // pristine copy, to be able to build it in other regions (not the bus yet)
 
             Veh v = GetVeh(r);
             CreateHood(v);
@@ -1787,6 +2049,7 @@ namespace WorkingVehicles
         }
         Job job;
         float lastLoad = -100f;
+        readonly HashSet<string> toldScenes = new HashSet<string>();       // the scenes that MelonLoader said are loaded
         float enteringT = -100f;
 
         public override void OnSceneWasInitialized(int buildIndex, string sceneName)
@@ -1797,12 +2060,18 @@ namespace WorkingVehicles
         public override void OnSceneWasLoaded(int buildIndex, string sceneName)
         {
             lastLoad = Time.realtimeSinceStartup;
+            Persistence.SceneLoaded(sceneName);
+            DevScene(sceneName);
             CamperSceneLoaded();
+            Bus.SceneLoaded();
             scanLogged = false;
             ClearIdle();
             cleaning = null;
             PartItems.ResetExamine();
-            live.Clear();
+            PartItems.SceneLoaded();
+            Blur.SceneLoaded();
+            if (sceneName == "Empty") toldScenes.Clear();        // (the game goes through it between two places)
+            toldScenes.Add(sceneName);                           // 'live' is not emptied: a vehicle that still stands must not be built again
             Trunk.Reset();
             Radio.Reset();
             confirmStore = false;
@@ -1876,7 +2145,7 @@ namespace WorkingVehicles
 
         void TryCarry(Transform t, Vector3 fwd, Vector3 rgt, float middleLength, float middleWidth)
         {
-            if (t.IsChildOf(root)) return;                                   // the children already move on their own
+            if (t.IsChildOf(root) || OnTrailer(t)) return;                   // the children already move on their own; a trailer goes by its ball or stays
             if (playerRoot != null && t.IsChildOf(playerRoot)) return;
             if (!t.gameObject.activeInHierarchy) return;
 
@@ -1923,52 +2192,62 @@ namespace WorkingVehicles
 
             bool withoutBat = current.Broken;
             bool on = current.isRunning && !withoutBat && !current.WithoutFuel;
-            float vmax = Cfg.F(Cfg.VelMaxKmh, Cfg.CarVelMaxKmh) / 3.6f;
+            // top speed in the last gear (the user): car 100 km/h on the road (the end of the speedometer), pickup 85, bus 70 (at 4000 rpm),
+            // the "top speed" options of the file scale them (70 = these values). The mod's own vehicles: what their panel in Mod Options says, as it is
+            float vGear = current.own != null ? Settings.Tune(current.Kind).topSpeed / 3.6f
+                        : (current.isCar ? 100f : current.isBus ? 70f : 85f) * (current.isCar ? Cfg.CarVelMaxKmh.Value : Cfg.VelMaxKmh.Value) / 70f / 3.6f;
+            // the option "Car speed on the road": what it says out of the box, 1.3, gives the speeds above. It sets the gearing itself, so that
+            // the revs go with the speed (with the gearbox it did nothing on the road and only made the car slower off it)
+            if (current.isCar && current.own == null) vGear *= Settings.CarRoadBoost() / 1.3f;
+            if (current.towed != null) vGear *= TowSpeed;
+            float vmax = current.isBus ? Mathf.Min(vGear, Cfg.F(Cfg.VelMaxKmh, Cfg.CarVelMaxKmh) / 3.6f) : vGear;   // the bus: less without its turbo
             float vback = Cfg.F(Cfg.VelBackKmh, Cfg.CarVelBackKmh) / 3.6f;
-            if (current.isCar)
+            if (current.isCar && current.own == null)
             {
-                // cars: faster on the road, slower anywhere else (trucks keep their base speed everywhere)
+                // the game's cars: full speed on the road, slower anywhere else. Trucks keep their speed everywhere, and so do the mod's own vehicles: they
+                // reach what their panel says (the user), and many roads are painted on the terrain (Milton's streets), where nothing tells them from the snow
                 surfMul = Mathf.MoveTowards(surfMul, OnRoad() ? Settings.CarRoadBoost() : Settings.CarOffroad(), 0.35f * dt);
-                vmax *= surfMul;
+                vmax *= surfMul / Settings.CarRoadBoost();
                 vback *= Mathf.Min(1f, surfMul);
             }
             else surfMul = 1f;
             bool blocksEntry = menuOpen || Radio.menu || (current.dashboard != null && current.dashboard.inAdjust);
-            bool accel = !blocksEntry && on && Input.GetKey(Cfg.Key(Cfg.TAccelerate, KeyCode.W));
-            bool brakes = !blocksEntry && Input.GetKey(Cfg.Key(Cfg.TBrake, KeyCode.S));
-            bool hand = !blocksEntry && Input.GetKey(Cfg.Key(Cfg.TBrakeHand, KeyCode.Space));
-            float turn = blocksEntry ? 0f : (Input.GetKey(Cfg.Key(Cfg.TRight, KeyCode.D)) ? 1f : 0f) - (Input.GetKey(Cfg.Key(Cfg.TLeft, KeyCode.A)) ? 1f : 0f);
+            bool accel = !blocksEntry && on && Keys.Held(Cfg.Key(Cfg.TAccelerate, KeyCode.W));
+            bool brakes = !blocksEntry && Keys.Held(Cfg.Key(Cfg.TBrake, KeyCode.S));
+            bool hand = !blocksEntry && Keys.Held(Cfg.Key(Cfg.TBrakeHand, KeyCode.Space));
+            float turn = blocksEntry ? 0f : (Keys.Held(Cfg.Key(Cfg.TRight, KeyCode.D)) ? 1f : 0f) - (Keys.Held(Cfg.Key(Cfg.TLeft, KeyCode.A)) ? 1f : 0f);
+            if (current.isBus) Bus.TurboTick(current, accel && !brakes, on, vel, vmax, dt);   // the 6-cylinder's turbo: spool, boost, whistle
 
-            // ---- speed (progressive acceleration, braking, reversing, inertia). With the engine off there is only inertia and brakes.
-            if (accel && !brakes)
+            // ---- speed: the gearbox (Gearbox.cs) gives each gear its top speed and its pull; uphill the low gears climb what the
+            //      high ones can't. Manual (arrow up / down) or automatic. With the engine off there is only inertia and brakes.
+            //      Top speed in the last gear: car (on the road) > pickup > bus.
+            gearbox.Bind(current, current.Box);
+            gearbox.force = current.Strength * (current.towed != null ? TowForce : 1f); gearbox.slack = !current.Drives;
+            if (!blocksEntry && !gearbox.auto)
             {
-                vel += (vel < 0f ? Cfg.F(Cfg.Braking, Cfg.CarBraking) : Cfg.F(Cfg.Acceleration, Cfg.CarAcceleration)) * dt;
+                string why = null;
+                if (Keys.Down(Settings.KeyGearUp())) why = gearbox.ShiftUp(vel);
+                if (Keys.Down(Settings.KeyGearDown())) why = gearbox.ShiftDown(vel);
+                if (why != null) Notice(why);
             }
-            else if (brakes && !accel)
-            {
-                if (vel > 0.3f) vel -= Cfg.F(Cfg.Braking, Cfg.CarBraking) * dt;
-                else if (on) vel -= Cfg.F(Cfg.Acceleration, Cfg.CarAcceleration) * 0.6f * dt;
-                else vel = Mathf.MoveTowards(vel, 0f, Cfg.F(Cfg.Braking, Cfg.CarBraking) * dt);
-            }
-            else
-            {
-                vel = Mathf.MoveTowards(vel, 0f, Cfg.F(Cfg.Drag, Cfg.CarDrag) * (on ? 1f : 2.5f) * dt);
-            }
+            bool wKey = !blocksEntry && Keys.Held(Cfg.Key(Cfg.TAccelerate, KeyCode.W));
+            bool braking;
+            vel = gearbox.Step(vel, on, wKey, brakes, Cfg.F(Cfg.Acceleration, Cfg.CarAcceleration), Cfg.F(Cfg.Braking, Cfg.CarBraking),
+                               Cfg.F(Cfg.Drag, Cfg.CarDrag) * (current.Sled ? 2f : 1f), vGear, vback, SlopeForward(), Settings.HillPenalty(), dt, out braking);    // a track holds back more than wheels
             if (hand) vel = Mathf.MoveTowards(vel, 0f, Cfg.F(Cfg.BrakeHand, Cfg.CarBrakeHand) * dt);
-            vel = ApplyHill(vel, vmax, vback, dt);          // uphill: the vehicle loses speed
             vel = Mathf.Clamp(vel, -vback, vmax);
             if (withoutBat) vel = 0f;                      // without battery it doesn't move
             Consume(dt, on);
             DrainBattery(dt);
             WearParts(dt, on);
 
-            // ---- steering wheel: follows the A/D keys. With the engine on and the vehicle moving it returns to center on its own;
-            //      with the engine off it stays where you left it.
+            // ---- steering wheel: follows the A/D keys. It returns to center on its own only while the vehicle is moving: standing still,
+            //      and after getting out, it stays where you left it, and so do the front wheels.
             float limit = Mathf.Max(Cfg.SteeringDegrees.Value, 1f);
-            float pace = limit / 0.7f * Settings.VelSteering(current.isCar);
+            float pace = limit / 0.7f * Settings.Tune(current.Kind).steeringSpeed;
             if (turn != 0f)
                 current.steering = Mathf.MoveTowards(current.steering, turn * limit, pace * dt);
-            else if (on)
+            else if (on && Mathf.Abs(vel) > 0.2f)
                 current.steering = Mathf.MoveTowards(current.steering, 0f, pace * 0.8f * Mathf.Max(0.35f, Mathf.Clamp01(Mathf.Abs(vel) / 5f)) * dt);
             current.steering = Mathf.Clamp(current.steering, -limit, limit);
             if (current.body != null) current.body.Apply(current.steering);
@@ -1979,21 +2258,53 @@ namespace WorkingVehicles
             float smoothing = Mathf.Lerp(1f, 0.45f, Mathf.Clamp01(Mathf.Abs(vel) / Mathf.Max(vmax, 1f)));
             float dy = dirVol * Cfg.F(Cfg.TurnMax, Cfg.CarTurnMax) * factor * smoothing * dt;
 
-            accelCurrent = accel ? 1f : 0f;
-            if (on) engine.Update(Mathf.Clamp01(Mathf.Abs(vel) / Mathf.Max(vmax, 1f)), accel ? 1f : 0f, dt);
+            accelCurrent = gearbox.throttle;
+            if (on) engine.Drive(current, gearbox, dt); else engine.ShutDown();
+            engine.Tires(current, air ? 0f : Mathf.Clamp01(Mathf.Abs(vel) / Mathf.Max(vmax, 1f)), dt);
+
+            // ---- 1.8.16: the physics (ground, suspension, collisions) wake up when the engine starts, not when you sit down.
+            //      With the engine off, once the vehicle has stopped and settled, they go back to sleep (and cost nothing).
+            if (on) { physicsOn = true; restT = 0f; }
+            else if (physicsOn && Mathf.Abs(vel) < 0.05f && !air && velV == 0f && withoutGroundT == 0f)
+            {
+                restT += dt;
+                if (restT > 1.5f) { physicsOn = false; susOn = false; restT = 0f; }
+            }
+            else restT = 0f;
+            if (!physicsOn) { vel = 0f; dy = 0f; }
 
             Vector3 pos = root.position;
             Vector3 fwd = Flat(root.TransformDirection(fwdLocal));
             Vector3 half = Quaternion.AngleAxis(dy * 0.5f, Vector3.up) * fwd;
             Vector3 step = half * (vel * dt);
 
-            RunOver(pos, fwd, dt);
+            if (physicsOn) RunOver(pos, fwd, dt);
+
+            // ---- thin ice: the vehicle brakes by itself and stops before it
+            if (physicsOn && Mathf.Abs(vel) > 0.01f)
+            {
+                float speed = Math.Abs(vel), most = IceSpeed(pos, vel > 0f ? half : -half, speed);
+                if (most < speed)
+                {
+                    vel = vel > 0f ? most : -most;
+                    step = half * (vel * dt);
+                    if (most <= 0f) dy = 0f;
+                }
+            }
+
+            // ---- region transitions: the vehicle cannot cross them (the game would take the player and leave it behind)
+            if (physicsOn && Mathf.Abs(vel) > 0.01f && BorderAhead(pos, vel > 0f ? half : -half, step))
+            {
+                vel = 0f;
+                step = Vector3.zero;
+                dy = 0f;
+            }
 
             // ---- collision: a box projected toward where it is heading
-            if (Mathf.Abs(vel) > 0.01f)
+            if (physicsOn && Mathf.Abs(vel) > 0.01f)
             {
                 Vector3 dir = vel > 0f ? half : -half;
-                if (Blocked(pos, fwd, dir, Mathf.Abs(vel * dt)))
+                if (Blocked(pos, fwd, dir, Mathf.Abs(vel * dt) + Beyond(vel > 0f)) || TowBlocked(pos + step, dy))
                 {
                     if (Cfg.DebugLog && Mathf.Abs(vel) > 3f) LoggerInstance.Msg("Collision at " + (vel * 3.6f).ToString("0") + " km/h.");
                     vel = -vel * 0.1f;
@@ -2005,18 +2316,24 @@ namespace WorkingVehicles
             Vector3 newPos = pos + step;
             Vector3 newFwd = Quaternion.AngleAxis(dy, Vector3.up) * fwd;
             Quaternion rot = Quaternion.AngleAxis(dy, Vector3.up) * root.rotation;
+            if (physicsOn && Mathf.Abs(vel) > 0.01f && PushOut(ref newPos, newFwd, vel > 0f ? half : -half)) vel = 0f;
 
-            // ---- terrain: 4 points (like wheels) to adjust height and tilt
-            float L = Cfg.F(Cfg.Length, Cfg.CarLength) * 0.4f, A = Cfg.F(Cfg.Width, Cfg.CarWidth) * 0.5f;
+            // ---- terrain: 4 points (like wheels) to adjust height and tilt (asleep while the vehicle is parked with the engine off)
+            if (physicsOn) {
+            float L = Cfg.Own != null ? Cfg.Own.halfBase : Cfg.F(Cfg.Length, Cfg.CarLength) * 0.4f, A = Cfg.F(Cfg.Width, Cfg.CarWidth) * 0.5f;
             Vector3 rgt = Vector3.Cross(Vector3.up, newFwd);
             Vector3 pFD, pFI, pTD, pTI;
-            bool ok = Ground(newPos + newFwd * L + rgt * A, pos.y, out pFD)
-                    & Ground(newPos + newFwd * L - rgt * A, pos.y, out pFI)
-                    & Ground(newPos - newFwd * L + rgt * A, pos.y, out pTD)
-                    & Ground(newPos - newFwd * L - rgt * A, pos.y, out pTI);
+            // how high each wheel is now, from the way the body leans: what is far above a wheel is a roof it goes under, not its ground
+            Vector3 f3 = root.TransformDirection(fwdLocal), r3 = root.up;
+            float sf = L * Climb(f3.x, f3.y, f3.z), sr = A * Climb(r3.y * f3.z - r3.z * f3.y, r3.z * f3.x - r3.x * f3.z, r3.x * f3.y - r3.y * f3.x), top = pos.y + WheelStep + Math.Abs(vel * dt);
+            bool ok = Ground(newPos + newFwd * L + rgt * A, pos.y, top + sf + sr, out pFD)
+                    & Ground(newPos + newFwd * L - rgt * A, pos.y, top + sf - sr, out pFI)
+                    & Ground(newPos - newFwd * L + rgt * A, pos.y, top - sf + sr, out pTD)
+                    & Ground(newPos - newFwd * L - rgt * A, pos.y, top - sf - sr, out pTI);
             if (ok)
             {
                 withoutGroundT = 0f;
+                if (current.own != null && current.own.sink > 0f) { float s = current.own.sink; pFD.y -= s; pFI.y -= s; pTD.y -= s; pTI.y -= s; }
                 float h = (pFD.y + pFI.y + pTD.y + pTI.y) * 0.25f;
                 Vector3 n = Vector3.Cross(pFI - pTD, pFD - pTI);
                 if (n.y < 0f) n = -n;
@@ -2025,10 +2342,19 @@ namespace WorkingVehicles
                 Quaternion tilt = Quaternion.FromToRotation(rot * Vector3.up, normalSmooth);
                 rot = tilt * rot;
                 float diff = h - newPos.y;
-                if (diff > 1.5f) { newPos.y = h; velV = 0f; }                                   // ground well above: climb onto it
+                if (diff > 1.5f) { newPos.y = h; velV = 0f; susOn = false; air = false; }        // ground well above: climb onto it
+                else if (air || (Settings.Suspension() && Launches(newPos.y, h, dt)))
+                {
+                    // off the ground over a crest: it keeps the speed it was rising with and flies until it lands
+                    if (!air) { air = true; velV = LiftOff(); susOn = false; }
+                    velV = Mathf.Max(velV - AirG * dt, -60f);
+                    newPos.y += velV * dt;
+                    if (newPos.y <= h) { newPos.y = h; susLand = velV; velV = 0f; air = false; }   // lands: the springs take the blow
+                }
                 else if (diff >= -0.35f)
                 {
-                    newPos.y = Mathf.Lerp(newPos.y, h, 1f - Mathf.Exp(-15f * dt));        // on the ground: follow it
+                    if (Settings.Suspension()) Suspend(ref newPos, ref rot, newFwd, rgt, h, pFD, pFI, pTD, pTI, L, A, dy, dt);
+                    else newPos.y = Mathf.Lerp(newPos.y, h, 1f - Mathf.Exp(-15f * dt));   // on the ground: follow it
                     velV = 0f;
                     goodT += dt;
                     if (goodT > 1f) { goodT = 0f; lastGood = newPos; lastRotGood = rot; hasGood = true; }
@@ -2038,13 +2364,15 @@ namespace WorkingVehicles
                     // ground clearly below (cliff, ramp): gravity, until it touches down
                     velV = Mathf.Max(velV - 20f * dt, -60f);
                     newPos.y += velV * dt;
-                    if (newPos.y <= h) { newPos.y = h; velV = 0f; }
+                    susOn = false;
+                    if (newPos.y <= h) { newPos.y = h; susLand = velV; velV = 0f; }      // touched down: the suspension takes the blow
                 }
             }
             else
             {
                 // no ground found (even far below): it falls; if it goes on for a few seconds, the truck is put back at its last safe spot
                 withoutGroundT += dt;
+                susOn = false; air = false;
                 if (withoutGroundT > 0.5f)
                 {
                     velV = Mathf.Max(velV - 20f * dt, -60f);
@@ -2058,6 +2386,7 @@ namespace WorkingVehicles
                     Notice(global::WorkingVehicles.L.T("Vehículo recuperado: había caído del mapa", "Vehicle recovered: it had fallen through the map"));
                 }
             }
+            }
 
             // ---- apply and drag the player along with the truck
             Vector3 before = dummyCam.position;
@@ -2065,6 +2394,9 @@ namespace WorkingVehicles
             Vector3 posOld = root.position;
             Quaternion rotOld = root.rotation;
             root.SetPositionAndRotation(newPos, rot);
+            if (current.body != null) current.body.Roll(Vector3.Dot(newPos - posOld, newFwd));
+            bodyVy = dt > 1e-4f ? Mathf.Clamp((newPos.y - posOld.y) / dt, -60f, 20f) : 0f;
+            if (physicsOn && current.towed != null) Tow(current.towed, current, dt, turn != 0f);
 
             if (carried.Count > 0)
             {
@@ -2077,11 +2409,11 @@ namespace WorkingVehicles
             }
 
             saveT += dt;
-            if (saveT > 10f) { saveT = 0f; SavePosition(); }
+            if (saveT > 10f) { saveT = 0f; if (root != null && current != null) { SaveVeh(current, false); if (current.towed != null) SaveVeh(current.towed, false); } }
             Vector3 delta = dummyCam.position - before;
 
             // Camera adjustment inside the truck (Mod Options): the player is offset from the seat and turns with the truck.
-            Vector3 offM = current.isTruck ? OffsetWorld(Settings.Cam(current.isCar)) : Vector3.zero;
+            Vector3 offM = current.isTruck ? OffsetWorld(Settings.Tune(current.Kind).camera) : Vector3.zero;
             Vector3 move = delta + (offM - camApplied);
             camApplied = offM;
             if (move.sqrMagnitude > 0f)
@@ -2109,51 +2441,292 @@ namespace WorkingVehicles
 
         // ------------------------------------------------------------------ physics
 
+        // one buffer for every physics query of the driving (nothing is allocated each frame)
+        static readonly Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<RaycastHit> hitBuf = new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<RaycastHit>(32);
+        // what each collider is, worked out once (looking up its parents for every hit of every ray, every frame, was slow)
+        readonly Dictionary<int, byte> ownCache = new Dictionary<int, byte>();
+        Transform ownRoot;
+
         bool Own(Collider c)
         {
-            Transform t = c.transform;
-            if (root != null && t.IsChildOf(root)) return true;
-            if (playerRoot != null && t.IsChildOf(playerRoot)) return true;
-            // Loose things (dropped inventory, boxes) don't stop the truck: it carries them or ignores them.
-            if (c.GetComponentInParent<GearItem>() != null) return true;
-            if (c.GetComponentInParent<Container>() != null) return true;
+            Transform tow = TowRoot;
+            if (root != ownRoot || !ReferenceEquals(tow, ownTow)) { ownCache.Clear(); ownRoot = root; ownTow = tow; }
+            int id = c.GetInstanceID();
+            byte k;
+            if (!ownCache.TryGetValue(id, out k))
+            {
+                Transform t = c.transform;
+                // the vehicle itself, the player, and loose things (dropped inventory, boxes: it carries them or ignores them)
+                if ((root != null && t.IsChildOf(root)) || (playerRoot != null && t.IsChildOf(playerRoot)) || (tow != null && t.IsChildOf(tow))
+                    || c.GetComponentInParent<GearItem>() != null || c.GetComponentInParent<Container>() != null) k = 1;
+                else if (c.GetComponentInParent<BaseAi>() != null) k = 2;
+                else k = 0;
+                if (ownCache.Count > 4096) ownCache.Clear();
+                ownCache[id] = k;
+            }
+            if (k == 1) return true;
             // at speed, animals do not stop the vehicle: they are run over (RunOver)
-            if (Settings.RunOver() && Mathf.Abs(vel) >= RunOverMin && c.GetComponentInParent<BaseAi>() != null) return true;
+            if (k == 2) return Settings.RunOver() && Mathf.Abs(vel) >= RunOverMin;
             return false;
         }
 
         bool Blocked(Vector3 pos, Vector3 fwd, Vector3 dir, float dist)
         {
             float height = Cfg.F(Cfg.Height, Cfg.CarHeight);
-            Vector3 center = pos + Vector3.up * (0.45f + height * 0.5f);
+            // the box leans with the vehicle (on a slope it goes along the road instead of digging into it)
+            Vector3 up = root != null ? root.up : Vector3.up;
+            if (up.y < 0.5f) up = Vector3.up;
+            Vector3 f3 = Vector3.ProjectOnPlane(fwd, up);
+            f3 = f3.sqrMagnitude > 1e-4f ? f3.normalized : fwd;
+            Vector3 d3 = Vector3.ProjectOnPlane(dir, up);
+            d3 = d3.sqrMagnitude > 1e-4f ? d3.normalized : dir;
+            Vector3 center = pos + up * (0.45f + height * 0.5f);
             Vector3 half = new Vector3(Cfg.F(Cfg.Width, Cfg.CarWidth) * 0.5f, height * 0.5f, Cfg.F(Cfg.Length, Cfg.CarLength) * 0.5f);
-            Quaternion orient = Quaternion.LookRotation(fwd, Vector3.up);
+            Quaternion orient = Quaternion.LookRotation(f3, up);
 
-            RaycastHit[] hits = Physics.BoxCastAll(center, half, dir, orient, dist + 0.05f, ~0, QueryTriggerInteraction.Ignore);
-            foreach (RaycastHit h in hits)
+            int n = Physics.BoxCastNonAlloc(center, half, d3, hitBuf, orient, dist + 0.05f, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
             {
-                if (h.collider == null || Own(h.collider)) continue;
-                if (h.distance <= 0f) continue;                          // was already touching (for example the snow under the wheels)
-                if (h.normal.y >= Cfg.NormalGround.Value) continue;       // it is the ground / a slope that can be climbed
-                if (h.point.y < pos.y + 0.4f) continue;                  // low edges (snow, curbs)
-                return true;
+                if (Stops(hitBuf[i], pos, up, d3)) return true;
             }
             return false;
         }
 
-        bool Ground(Vector3 xz, float yRef, out Vector3 point)
+        const float WheelStep = 0.9f;          // the highest thing a wheel gets onto (m)
+
+        /// <summary>How much a direction rises for each metre it goes ahead.</summary>
+        static float Climb(float x, float y, float z) { return Math.Max(-1.5f, Math.Min(1.5f, y / Math.Max(0.2f, (float)Math.Sqrt(x * x + z * z)))); }
+
+        /// <summary>How much farther than its collision box the body of the game's own pickups and cars goes (the box is short: their nose went half a meter into the walls).</summary>
+        float Beyond(bool ahead)
         {
-            point = Vector3.zero;
-            // first nearby; if nothing is found (cliff, hole) look much farther down
+            if (current.isBus || current.own != null) return 0f;
+            float end = current.isCar ? (ahead ? 2.88f : 2.60f) : (ahead ? 2.88f : 2.84f);
+            return Math.Max(0f, Math.Min(0.7f, end - Cfg.F(Cfg.Length, Cfg.CarLength) * 0.5f));
+        }
+
+        static BoxCollider feeler;                     // the vehicle's box, only to measure with: it is nowhere in the world
+        static readonly Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<Collider> pushBuf = new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<Collider>(24);
+        const float PushLow = 0.8f;                    // what is lower than this may be the ground it goes over
+
+        /// <summary>
+        /// Turning takes the nose and the tail sideways, where the box ahead does not look, and a box that already touches something finds
+        /// nothing else of it: the vehicle got into fences, walls and rocks and went through them. Whatever is inside the vehicle (from the
+        /// height of its lamps up) pushes it out, only sideways. True if that is against the way it goes.
+        /// </summary>
+        bool PushOut(ref Vector3 pos, Vector3 fwd, Vector3 dir)
+        {
+            Vector3 up = root.up;
+            if (up.y < 0.5f) up = Vector3.up;
+            float high = 0.45f + Cfg.F(Cfg.Height, Cfg.CarHeight), hy = (high - PushLow) * 0.5f;
+            if (hy < 0.1f) return false;
+            var half = new Vector3(Cfg.F(Cfg.Width, Cfg.CarWidth) * 0.5f, hy, Cfg.F(Cfg.Length, Cfg.CarLength) * 0.5f);
+            Quaternion q = Quaternion.LookRotation(Vector3.ProjectOnPlane(fwd, up), up);
+            bool against = false;
             for (int pass = 0; pass < 2; pass++)
             {
-                RaycastHit[] hits = Physics.RaycastAll(new Vector3(xz.x, yRef + 2.5f, xz.z), Vector3.down, pass == 0 ? 8f : 400f, ~0, QueryTriggerInteraction.Ignore);
+                Vector3 at = pos + up * (PushLow + hy);
+                int n = Physics.OverlapBoxNonAlloc(at, half, pushBuf, q, ~0, QueryTriggerInteraction.Ignore);
+                float deep = 0.01f, px = 0f, pz = 0f;
+                Collider by = null;
+                for (int i = 0; i < n; i++)
+                {
+                    Collider c = pushBuf[i];
+                    if (c == null || c.gameObject.layer == 8 || Own(c) || ownCache[c.GetInstanceID()] != 0 || c.name.StartsWith("Terrain")) continue;
+                    if (feeler == null)
+                    {
+                        var g = new GameObject("WV_Feeler") { layer = 2 };
+                        g.transform.position = new Vector3(0f, -9000f, 0f);
+                        feeler = g.AddComponent<BoxCollider>();
+                        feeler.isTrigger = true;
+                    }
+                    feeler.size = half * 2f;
+                    Transform t = c.transform;
+                    Vector3 d; float m;
+                    if (!Physics.ComputePenetration(feeler, at, q, c, t.position, t.rotation, out d, out m)) continue;
+                    float flat = (float)Math.Sqrt(d.x * d.x + d.z * d.z);
+                    if (m <= deep || flat < 0.75f) continue;                  // (pushed up or down: it stands on it, or goes under it)
+                    deep = m; px = d.x / flat; pz = d.z / flat; by = c;
+                }
+                if (by == null) break;
+                float far = Math.Min(deep, 0.25f);
+                pos.x += px * far; pos.z += pz * far;
+                if (px * dir.x + pz * dir.z < -0.6f) { against = true; LogBlock(by, pos, new Vector3(px, 0f, pz), PushLow); stopCol = by; }
+            }
+            return against;
+        }
+
+        Collider stopCol;                              // the last thing that stopped it
+
+        /// <summary>Is what a box found on its way something that stops it? pos and up: of what the box goes ahead of (the vehicle or its trailer).</summary>
+        bool Stops(RaycastHit h, Vector3 pos, Vector3 up, Vector3 dir)
+        {
+            Collider c = h.collider;
+            if (c == null || Own(c)) return false;
+            if (h.distance <= 0f) return false;                          // was already touching (for example the snow under the wheels)
+            float above = Vector3.Dot(h.point - pos, up);
+            if (above < 0.4f) return false;                              // low edges (snow, curbs)
+            if (above < WheelStep || c.gameObject.layer == 8)            // (higher up it is never the ground: a low roof was taken for a piece of road, and the vehicle ended on top of the house)
+            {
+                if (h.normal.y >= Cfg.NormalGround.Value) return false;   // it is the ground / a slope that can be climbed
+                if (h.normal.y >= 0.4f && above < WheelStep && (c.gameObject.layer == 8 || c.name.StartsWith("Terrain"))) return false;   // a mound of terrain / snow: the wheels go over it
+                if (SurfaceEdge(c, h.point, dir)) return false;          // the edge of a piece of road: it is ground
+            }
+            LogBlock(c, h.point, h.normal, Vector3.Dot(h.point - pos, up));
+            stopCol = c;
+            return true;
+        }
+
+        /// <summary>
+        /// Roads are separate objects laid in pieces over the terrain. Where two pieces meet, or where the road bends over a crest, the
+        /// box touches an EDGE of the mesh, and the physics engine then reports a sideways normal, as if it were a wall: the vehicle stopped
+        /// dead at those spots. The face right under the contact is checked: if it is ground at that same height, it was only an edge.
+        /// </summary>
+        static bool SurfaceEdge(Collider c, Vector3 p, Vector3 dir)
+        {
+            RaycastHit g;
+            Vector3 s = p - dir * 0.05f + Vector3.up * 0.3f;
+            if (!c.Raycast(new Ray(s, Vector3.down), out g, 0.6f)) return false;
+            return g.normal.y >= Cfg.NormalGround.Value && Mathf.Abs(g.point.y - p.y) < 0.15f;
+        }
+
+        readonly HashSet<int> blockLogged = new HashSet<int>();
+
+        /// <summary>What stopped the vehicle (once per object, only at speed): so reports from players say where and what.</summary>
+        void LogBlock(Collider c, Vector3 point, Vector3 normal, float above)
+        {
+            if (Mathf.Abs(vel) < 2f || blockLogged.Count >= 40 || !blockLogged.Add(c.GetInstanceID())) return;
+            try
+            {
+                LoggerInstance.Msg("[Collision] stopped by '" + c.name + "' (of '" + c.transform.root.name + "', layer " + c.gameObject.layer + ", " + c.GetType().Name + ") at "
+                    + point.ToString("F1") + " in '" + Scene() + "', normal " + normal.ToString("F2") + ", " + above.ToString("F2") + " m above the wheels, "
+                    + (Mathf.Abs(vel) * 3.6f).ToString("0") + " km/h");
+            }
+            catch (Exception) { }
+        }
+
+        // ------------------------------------------------------------------ suspension (only while driving: nothing runs for parked vehicles)
+
+        bool susOn;
+        bool air;                 // flying after a crest (suspension on)
+        float bodyVy;             // how fast the body moved up / down last frame (m/s)
+        const float AirG = 14f;   // gravity in the air (a bit more than real: the vehicle feels heavy)
+
+        /// <summary>
+        /// How fast it goes up when it leaves the ground. The driving moves it over the map at its speed however steep the ground is, so on
+        /// a very steep slope it rose faster than it was going, and flew over rocks and houses.
+        /// </summary>
+        float LiftOff() { return Math.Min(bodyVy, Math.Abs(vel) * 0.5f); }
+
+        /// <summary>
+        /// Does the vehicle leave the ground? When it was rising fast (a mound, a crest taken at speed) and the ground under it now drops
+        /// away faster than it can fall, it flies instead of being glued to the ground.
+        /// </summary>
+        bool Launches(float y, float h, float dt)
+        {
+            if (bodyVy < 1.2f || Mathf.Abs(vel) < 6f) return false;
+            float travel = current != null && current.isCar ? 0.08f : 0.16f;
+            float next = y + LiftOff() * dt - 0.5f * AirG * dt * dt;
+            return next > h + travel;
+        }
+        float susY, susYV, susP, susPV, susR, susRV;              // body height and its speed, pitch and roll (degrees) and their speeds
+        float susHPrev, susPGPrev, susRGPrev;                     // ground under the body last frame
+        float susVelPrev, susAcc, susLat, susLand;
+
+        /// <summary>
+        /// The body hangs from springs over the four wheels: it follows the ground through them instead of sticking to it. The truck has
+        /// soft springs and long travel (it floats over bumps); the car is stiff with short travel (it feels every bump and hits the stops
+        /// sooner). The body also dives when braking, squats when accelerating and leans out in turns. Only arithmetic on the same four
+        /// ground points the vehicle already used: no extra physics queries.
+        /// </summary>
+        void Suspend(ref Vector3 newPos, ref Quaternion rot, Vector3 f, Vector3 r, float h, Vector3 pFD, Vector3 pFI, Vector3 pTD, Vector3 pTI, float L, float A, float dy, float dt)
+        {
+            bool car = current.isCar;
+            float w = car ? 11f : 6.5f;                 // natural frequency (rad/s): car ~1.8 Hz, truck ~1 Hz
+            float z = car ? 0.35f : 0.45f;              // damping
+            float travel = car ? 0.08f : 0.16f;         // metres up / down before the bump stops
+            float travelAng = car ? 2.5f : 4.5f;        // degrees of pitch / roll the springs allow
+
+            float gF = (pFD.y + pFI.y) * 0.5f, gR = (pTD.y + pTI.y) * 0.5f;
+            float gRt = (pFD.y + pTD.y) * 0.5f, gLf = (pFI.y + pTI.y) * 0.5f;
+            float pitchG = Mathf.Atan2(gF - gR, 2f * L) * Mathf.Rad2Deg;
+            float rollG = Mathf.Atan2(gRt - gLf, 2f * A) * Mathf.Rad2Deg;
+
+            // weight transfer: braking dives the nose, accelerating squats it, turning leans the body out of the curve
+            float k = 1f - Mathf.Exp(-6f * dt);
+            susAcc = Mathf.Lerp(susAcc, Mathf.Clamp((vel - susVelPrev) / dt, -12f, 12f), k);
+            susVelPrev = vel;
+            susLat = Mathf.Lerp(susLat, Mathf.Clamp(vel * (dy / dt) * Mathf.Deg2Rad, -8f, 8f), k);
+            float pitchT = pitchG + Mathf.Clamp(susAcc * (car ? 0.15f : 0.3f), -travelAng, travelAng);
+            float rollT = rollG + Mathf.Clamp(susLat * (car ? 0.22f : 0.5f), -travelAng, travelAng);
+
+            if (!susOn)
+            {
+                susOn = true;
+                susY = h; susP = pitchG; susR = rollG;
+                susYV = susLand * 0.35f; susPV = 0f; susRV = 0f; susLand = 0f;
+                susHPrev = h; susPGPrev = pitchG; susRGPrev = rollG;
+            }
+            // the damper works on the speed of the ground under the wheels: on a steady slope the body does not lag behind,
+            // a sudden bump goes into the body (more with the car's stiff springs)
+            float hV = Mathf.Clamp((h - susHPrev) / dt, -4f, 4f);
+            float pV = Mathf.Clamp((pitchG - susPGPrev) / dt, -60f, 60f);
+            float rV = Mathf.Clamp((rollG - susRGPrev) / dt, -60f, 60f);
+            susHPrev = h; susPGPrev = pitchG; susRGPrev = rollG;
+
+            Spring(ref susY, ref susYV, h, hV, w, z, dt);
+            Spring(ref susP, ref susPV, pitchT, pV, w * 0.9f, z, dt);
+            Spring(ref susR, ref susRV, rollT, rV, w * 0.9f, z, dt);
+            Stop(ref susY, ref susYV, h, hV, travel);
+            Stop(ref susP, ref susPV, pitchG, pV, travelAng);
+            Stop(ref susR, ref susRV, rollG, rV, travelAng);
+
+            newPos.y = susY;
+            float pr = susP * Mathf.Deg2Rad, rr = susR * Mathf.Deg2Rad;
+            Vector3 fb = f * Mathf.Cos(pr) + Vector3.up * Mathf.Sin(pr);
+            Vector3 rb = r * Mathf.Cos(rr) + Vector3.up * Mathf.Sin(rr);
+            Vector3 nb = Vector3.Cross(fb, rb);
+            if (nb.y < 0f) nb = -nb;
+            if (nb.sqrMagnitude > 1e-6f) rot = Quaternion.FromToRotation(rot * Vector3.up, nb.normalized) * rot;
+        }
+
+        /// <summary>One spring-damper step (stable at any frame rate the game allows: dt is at most 0.05 s).</summary>
+        static void Spring(ref float x, ref float v, float target, float targetV, float w, float z, float dt)
+        {
+            v += (w * w * (target - x) + 2f * z * w * (targetV - v)) * dt;
+            x += v * dt;
+        }
+
+        /// <summary>Bump stops: past the travel the body moves with the ground.</summary>
+        static void Stop(ref float x, ref float v, float target, float targetV, float travel)
+        {
+            float e = x - target;
+            if (e > travel) { x = target + travel; if (v > targetV) v = targetV; }
+            else if (e < -travel) { x = target - travel; if (v < targetV) v = targetV; }
+        }
+
+        bool Ground(Vector3 xz, float yRef, out Vector3 point) { return Ground(xz, yRef, float.MaxValue, out point); }
+
+        /// <summary>The ground at this place, for something that is at the height yRef. top: what is higher than this is a roof over it (unless it is the terrain, or there is nothing else).</summary>
+        bool Ground(Vector3 xz, float yRef, float top, out Vector3 point)
+        {
+            point = Vector3.zero;
+            // 1) nearby, from 2.5 m above the vehicle; 2) on a very steep slope the ground ahead (or behind) is higher than that and the
+            // ray started INSIDE the hill (it hits nothing: the vehicle fell through the floor): again from 8 m higher, taking the ground
+            // closest to the vehicle's height (not a roof or a tree above it); 3) nothing yet (cliff, hole): much farther down
+            for (int pass = 0; pass < 3; pass++)
+            {
+                float y0 = yRef + (pass == 1 ? 10.5f : 2.5f);
+                int n = Physics.RaycastNonAlloc(new Vector3(xz.x, y0, xz.z), Vector3.down, hitBuf, pass == 0 ? 8f : pass == 1 ? 16f : 400f, ~0, QueryTriggerInteraction.Ignore);
                 float best = float.MaxValue;
                 bool exists = false;
-                foreach (RaycastHit h in hits)
+                for (int i = 0; i < n; i++)
                 {
+                    RaycastHit h = hitBuf[i];
                     if (h.collider == null || Own(h.collider)) continue;
-                    if (h.distance < best) { best = h.distance; point = h.point; exists = true; groundCol = h.collider; }
+                    float y = h.point.y;
+                    float score = pass == 1 ? Math.Abs(y - yRef) : pass == 0 && y > top && h.collider.gameObject.layer != 8 ? 1000f + y : h.distance;
+                    if (score < best) { best = score; point = h.point; exists = true; groundCol = h.collider; }
                 }
                 if (exists) return true;
             }

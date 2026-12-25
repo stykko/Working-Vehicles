@@ -42,10 +42,15 @@ namespace WorkingVehicles
         static bool artTried;
         static readonly Dictionary<long, float> glyph = new Dictionary<long, float>();
 
-        public static float Sc { get { return Mathf.Clamp(Screen.height / 1080f, 0.7f, 2f); } }
+        static float sc;                             // looked up once per drawing (it is asked for dozens of times)
+        static bool flat;                            // text over the near-black panel: its black shadow would not be seen, so it is not drawn
+        public static float Sc { get { if (sc <= 0f) sc = ScNow(); return sc; } }
+        static float ScNow() { return Mathf.Clamp(Screen.height / 1080f, 0.7f, 2f); }
 
         public static void Start()
         {
+            sc = ScNow();
+            flat = false;
             if (est == null)
             {
                 est = new GUIStyle(GUI.skin.label);
@@ -233,9 +238,17 @@ namespace WorkingVehicles
 
         // ------------------------------------------------------------------ primitives
 
+        // the fields directly: in this game even "new Rect" is a call into the engine
+        static Rect Box(float x, float y, float w, float h)
+        {
+            Rect r = default(Rect);
+            r.m_XMin = x; r.m_YMin = y; r.m_Width = w; r.m_Height = h;
+            return r;
+        }
+
         static Rect Snap(Rect r)
         {
-            return new Rect(Mathf.Round(r.x), Mathf.Round(r.y), Mathf.Max(1f, Mathf.Round(r.width)), Mathf.Max(1f, Mathf.Round(r.height)));
+            return Box(MathF.Round(r.m_XMin), MathF.Round(r.m_YMin), MathF.Max(1f, MathF.Round(r.m_Width)), MathF.Max(1f, MathF.Round(r.m_Height)));
         }
 
         /// <summary>Solid rectangle.</summary>
@@ -304,14 +317,41 @@ namespace WorkingVehicles
             return w;
         }
 
+        class Line { public string[] ch; public float[] x, w; public float total; }
+        static readonly Dictionary<(string, float, bool, float), Line> lines = new Dictionary<(string, float, bool, float), Line>();
+
+        /// <summary>Where each letter of a text goes (worked out once per text and size). The spaces are left out.</summary>
+        static Line Lay(string s, float size, bool bold)
+        {
+            var key = (s, size, bold, Sc);
+            Line l;
+            if (lines.TryGetValue(key, out l)) return l;
+            Setup(size, bold);
+            float tr = Tracking(s, size), x = 0f;
+            var ch = new List<string>(); var xs = new List<float>(); var ws = new List<float>();
+            foreach (char c in s)
+            {
+                float w = GlyphWidth(c, est.fontSize, bold);
+                if (c != ' ') { ch.Add(CharText(c)); xs.Add(x); ws.Add(w + 6f); }
+                x += w + tr;
+            }
+            l = new Line { ch = ch.ToArray(), x = xs.ToArray(), w = ws.ToArray(), total = x - tr };
+            if (lines.Count > 1000) lines.Clear();
+            lines[key] = l;
+            return l;
+        }
+
         /// <summary>Width of the text with the font and tracking in use.</summary>
         static float Width(string s, float size, bool bold)
         {
             if (est == null || string.IsNullOrEmpty(s)) return 0f;
-            Setup(size, bold);
-            float tr = Tracking(s, size), w = 0f;
-            foreach (char ch in s) w += GlyphWidth(ch, est.fontSize, bold) + tr;
-            return w - tr;
+            return Lay(s, size, bold).total;
+        }
+
+        static void Letters(Line l, float x, float y, float h, Color c)
+        {
+            est.normal.textColor = c;
+            for (int i = 0; i < l.ch.Length; i++) GUI.Label(Box(x + l.x[i], y, l.w[i], h), l.ch[i], est);
         }
 
         public static void Text(Rect r, string s, float size, Color c, TextAnchor toward, bool bold)
@@ -325,27 +365,14 @@ namespace WorkingVehicles
                 for (int i = 0; i < ls.Length; i++) Text(new Rect(r.x, top + i * lh, r.width, lh), ls[i], size, c, toward, bold);
                 return;
             }
+            Line l = Lay(s, size, bold);
             Setup(size, bold);
-            float e = Sc;
-            float tr = Tracking(s, size);
-            float total = Width(s, size, bold);
-            float x = r.x;
-            if (toward == TextAnchor.MiddleRight || toward == TextAnchor.UpperRight || toward == TextAnchor.LowerRight) x = r.xMax - total;
-            else if (toward == TextAnchor.MiddleCenter || toward == TextAnchor.UpperCenter || toward == TextAnchor.LowerCenter) x = r.x + (r.width - total) * 0.5f;
-            Color shadow = new Color(0f, 0f, 0f, 0.75f * c.a);
-            foreach (char ch in s)
-            {
-                float gw = GlyphWidth(ch, est.fontSize, bold);
-                if (ch != ' ')
-                {
-                    Rect cell = new Rect(x, r.y, gw + 6f, r.height);
-                    est.normal.textColor = shadow;
-                    GUI.Label(new Rect(cell.x + 1.3f * e, cell.y + 1.3f * e, cell.width, cell.height), CharText(ch), est);
-                    est.normal.textColor = c;
-                    GUI.Label(cell, CharText(ch), est);
-                }
-                x += gw + tr;
-            }
+            float e = Sc, total = l.total;
+            float x = r.m_XMin;
+            if (toward == TextAnchor.MiddleRight || toward == TextAnchor.UpperRight || toward == TextAnchor.LowerRight) x = r.m_XMin + r.m_Width - total;
+            else if (toward == TextAnchor.MiddleCenter || toward == TextAnchor.UpperCenter || toward == TextAnchor.LowerCenter) x = r.m_XMin + (r.m_Width - total) * 0.5f;
+            if (!flat) Letters(l, x + 1.3f * e, r.m_YMin + 1.3f * e, r.m_Height, new Color(0f, 0f, 0f, 0.75f * c.a));
+            Letters(l, x, r.m_YMin, r.m_Height, c);
         }
 
         // ------------------------------------------------------------------ bars
@@ -387,14 +414,19 @@ namespace WorkingVehicles
             float tx = r.x + (withIcon ? 143f : 44f) * k;
             if (withIcon) Icon(new Rect(r.x + 44f * k - 10f * k, r.y + 61f * k - 36f * k, 72f * k, 72f * k), icon, Color.white);
             float ty = withIcon ? 53f : (string.IsNullOrEmpty(subtitle) ? 50f : 46f);
-            Text(new Rect(tx, r.y + (ty - 20f) * k, r.width - (tx - r.x) - 30f * k, 40f * k), Upper(title), Fit(30f, k), White, TextAnchor.MiddleLeft, false);
+            string head = Upper(title);
+            float big = Fit(30f, k), space = r.width - (tx - r.x) - 36f * k, wide = TextWidth(head, big, false);
+            if (wide > space) big *= space / wide;                         // the long name of a model
+            Text(new Rect(tx, r.y + (ty - 20f) * k, r.width - (tx - r.x) - 30f * k, 40f * k), head, big, White, TextAnchor.MiddleLeft, false);
             float line = withIcon ? 125f : 98f;
+            flat = frame != null;
             if (!string.IsNullOrEmpty(subtitle))
             {
                 Color sc = accent == Red ? Color.Lerp(Light, Red, 0.55f) : accent == Yellow ? Color.Lerp(Light, Yellow, 0.6f) : Light;
-                Text(new Rect(tx, r.y + (withIcon ? 83f : 78f) * k - 14f * k, r.width - (tx - r.x) - 30f * k, 28f * k), subtitle, Fit(17f, k), sc, TextAnchor.MiddleLeft, false);
+                Text(new Rect(tx, r.y + (withIcon ? 83f : 78f) * k - 14f * k, r.width - (tx - r.x) - 30f * k, 28f * k), Shorten(subtitle, Fit(17f, k), false, r.width - (tx - r.x) - 36f * k), Fit(17f, k), sc, TextAnchor.MiddleLeft, false);
             }
             else line = 78f;
+            flat = false;
             Fill(new Rect(r.x + 36f * k, r.y + line * k, r.width - 72f * k, Mathf.Max(1f, Sc)), Sep);
             return new Rect(r.x + 36f * k, r.y + line * k + 1f, r.width - 72f * k, r.height - line * k - 24f * k);
         }
@@ -413,11 +445,13 @@ namespace WorkingVehicles
 
             bool withBar = bar >= 0f;
             float heightText = withBar ? r.height * 0.64f : r.height;
-            Text(new Rect(tile.x + 20f * e, r.y, r.width * 0.60f, heightText), names, 20f, sel ? White : Light, TextAnchor.MiddleLeft, sel);
-            float vw = 0f;
-            if (!string.IsNullOrEmpty(value))
+            float vw = 0f, room = r.width - 40f * e, size = 20f;
+            if (!string.IsNullOrEmpty(value)) { vw = Width(value, 17f, false); room -= vw + 14f * e; }
+            float full = Width(names, size, true);
+            if (full > room) size = Mathf.Max(12f, size * room / full);          // a long name: smaller letters, never over the value or out of the panel
+            Text(new Rect(tile.x + 20f * e, r.y, r.width * 0.60f, heightText), names, size, sel ? White : Light, TextAnchor.MiddleLeft, sel);
+            if (vw > 0f)
             {
-                vw = Width(value, 17f, false);
                 Text(new Rect(tile.xMax - 20f * e - r.width * 0.5f, r.y, r.width * 0.5f, heightText), value, 17f, colValue == Green ? White : colValue, TextAnchor.MiddleRight, false);
             }
             if (withBar) Bar(new Rect(tile.x + 20f * e, r.y + r.height * 0.74f, tile.width - 40f * e, 8f * e), bar, colBar);
@@ -438,14 +472,18 @@ namespace WorkingVehicles
             if (picture != null) Tex(new Rect(ir.x + 6f * k, ir.y + 6f * k, ir.width - 12f * k, ir.height - 12f * k), picture, sel ? Color.white : new Color(0.92f, 0.92f, 0.92f));
             else Icon(ir, icon, sel ? Color.white : new Color(0.92f, 0.92f, 0.92f));
 
+            flat = !sel;
             float xt = row.x + 107f * k;
             float right = row.xMax - 14f * k;
             float tw = string.IsNullOrEmpty(tag) ? 0f : Width(Upper(tag), Fit(15f, k), false) + 12f * k;
             float vw = Width(value, Fit(21f, k), false);
             float groupL = right - tw - vw;
-            Text(new Rect(xt, row.y + 26f * k - 15f * k, 340f * k, 30f * k), Upper(name), Fit(19f, k), sel ? White : new Color(0.84f, 0.86f, 0.86f), TextAnchor.MiddleLeft, sel);
+            float ns = Fit(19f, k), nw = Width(Upper(name), ns, sel), room = groupL - 10f * k - xt;      // a long name is written smaller, not over the value
+            if (nw > room && room > 0f) ns *= Mathf.Max(0.70f, room / nw);
+            Text(new Rect(xt, row.y + 26f * k - 15f * k, 340f * k, 30f * k), Upper(name), ns, sel ? White : new Color(0.84f, 0.86f, 0.86f), TextAnchor.MiddleLeft, sel);
             Text(new Rect(groupL, row.y + 33f * k - 16f * k, vw + 12f, 32f * k), value, Fit(21f, k), colValue, TextAnchor.MiddleLeft, false);
             if (tw > 0f) Text(new Rect(right - tw + 12f * k, row.y + 34f * k - 14f * k, tw + 12f, 28f * k), Upper(tag), Fit(15f, k), colTag, TextAnchor.MiddleLeft, false);
+            flat = false;
             float barR = groupL - 30f * k;
             Rect track = new Rect(xt, row.y + 48f * k - 4.5f * k, Mathf.Max(20f, barR - xt), 9f * k);
             Bar(track, frac, colBar);
@@ -456,6 +494,17 @@ namespace WorkingVehicles
         {
             Paint(r, sel ? C(0, 56, 84) : C(32, 38, 40));
             Text(r, Upper(text), Fit(19f, k), sel ? White : new Color(0.88f, 0.9f, 0.9f), TextAnchor.MiddleCenter, false);
+        }
+
+        /// <summary>The text cut to a width (in pixels), ending in dots if it does not fit.</summary>
+        public static string Shorten(string s, float size, bool bold, float width)
+        {
+            if (est == null || Width(s, size, bold) <= width) return s;
+            Setup(size, bold);
+            float tr = Tracking(s, size), x = 3f * (GlyphWidth('.', est.fontSize, bold) + tr);
+            int n = 0;
+            while (n < s.Length && (x += GlyphWidth(s[n], est.fontSize, bold) + tr) <= width) n++;
+            return s.Substring(0, n).TrimEnd() + "...";
         }
 
         /// <summary>Width the text will take with the mod's font and tracking (for centering and sizing buttons).</summary>
@@ -488,16 +537,16 @@ namespace WorkingVehicles
 
         // ------------------------------------------------------------------ button prompts
 
-        static void Key(ref float x, float y, string t, string action)
+        static void Key(ref float x, float y, string t, string action, float k = 1f)
         {
-            float e = Sc;
+            float e = Sc * k, f = 15f * k;
             string act = Upper(action);
-            float kw = Width(t, 15f, true), aw = Width(act, 15f, false);
+            float kw = Width(t, f, true), aw = Width(act, f, false);
             float w = 14f * e + kw + 12f * e + aw + 14f * e;
-            Rect b = new Rect(x, y, w, 30f * e);
+            Rect b = new Rect(x, y, w, 30f * Sc);
             Fill(b, Button);
-            Text(new Rect(b.x + 14f * e, b.y, kw + 8f, b.height), t, 15f, White, TextAnchor.MiddleLeft, true);
-            Text(new Rect(b.x + 14f * e + kw + 12f * e, b.y, aw + 8f, b.height), act, 15f, Gray, TextAnchor.MiddleLeft, false);
+            Text(new Rect(b.x + 14f * e, b.y, kw + 8f, b.height), t, f, White, TextAnchor.MiddleLeft, true);
+            Text(new Rect(b.x + 14f * e + kw + 12f * e, b.y, aw + 8f, b.height), act, f, Gray, TextAnchor.MiddleLeft, false);
             x += w + 8f * e;
         }
 
@@ -507,8 +556,9 @@ namespace WorkingVehicles
             float e = Sc;
             float y = panel.yMax - 44f * e;
             Fill(new Rect(panel.x + 22f * e, y - 10f * e, panel.width - 44f * e, Mathf.Max(1f, e)), Hair);
-            float x = panel.x + 22f * e;
-            for (int i = 0; i + 1 < pairs.Length; i += 2) Key(ref x, y, pairs[i], pairs[i + 1]);
+            float x = panel.x + 22f * e, total = -8f * e, room = panel.width - 44f * e;
+            for (int i = 0; i + 1 < pairs.Length; i += 2) total += Width(pairs[i], 15f, true) + Width(Upper(pairs[i + 1]), 15f, false) + 48f * e;
+            for (int i = 0; i + 1 < pairs.Length; i += 2) Key(ref x, y, pairs[i], pairs[i + 1], total > room ? Mathf.Max(0.75f, room / total) : 1f);     // long words: a little smaller
         }
 
         // ------------------------------------------------------------------ on-screen messages
@@ -568,8 +618,9 @@ namespace WorkingVehicles
         /// <summary>Instruction box for the dashboard adjustment mode.</summary>
         public static void Calibration(float W, float H, string text)
         {
-            float e = Sc;
-            Rect r = new Rect(W * 0.5f - 480f * e, H * 0.05f, 960f * e, 104f * e);
+            float e = Sc, w = 960f * e;
+            foreach (string line in text.Split('\n')) w = Mathf.Max(w, Width(line, 19f, false) + 130f * e);     // as wide as its text, in any language
+            Rect r = new Rect((W - w) * 0.5f, H * 0.05f, w, 104f * e);
             for (int i = 3; i >= 1; i--)
             {
                 float g = i * 8f * e;

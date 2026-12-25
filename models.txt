@@ -1,0 +1,537 @@
+V	CarSedan
+N	0	-1	1	0	Untagged	ENCAMPMENT_CarSedan	0 0 0 0 0 0 1 1 1 1
+S	Audio.SimpleAudio.PlayAudioSimple, Assembly-CSharp	0	{"m_IsGameObjectStatic":false,"m_Event":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/B3287154-7923-4515-A177-081F7147133C.asset"}},"m_EventName":"","m_Radius":300.0,"m_StopWhenDisabled":false,"m_TrackPosition":false}
+X
+S	Audio.SimpleAudio.PlayAudioSimple, Assembly-CSharp	0	{"m_IsGameObjectStatic":false,"m_Event":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/B3287154-7923-4515-A177-081F7147133C.asset"}},"m_EventName":"","m_Radius":300.0,"m_StopWhenDisabled":false,"m_TrackPosition":false}
+S	BlockPlacement, Assembly-CSharp	1	{"m_BlockBedrollPlacement":false,"m_BlockCampfirePlacement":false,"m_BlockBodyPlacement":true,"m_BlockSnowShelterPlacement":false,"m_BlockGearItemPlacement":true,"m_BlockDecorationItemPlacement":false}
+X
+S	ObjectGuid, Assembly-CSharp	1	{}
+N	1	0	1	2	Untagged	AuroraField_trigger	0 0 0 0 0 -0 1 -0.04104 -0.04104 -0.04104
+S	AuroraField, Assembly-CSharp	1	{"m_ChanceActive":60.0,"m_IsStaticField":true,"m_Radius":8.0,"m_InfluencedObjects":[{"instanceID":"@n31"},{"instanceID":"@n38"},{"instanceID":"@n34"},{"instanceID":"@n36"},{"instanceID":"@n41"}]}
+S	ObjectGuid, Assembly-CSharp	1	{}
+N	2	0	1	9	Glass	CarSedanFrontGlass_Prefab	0.002 -0 0.003 -0 -0 -0 1 1 1 1
+F	CarSedanFrontGlassMesh@~OBJ_CarSedan/OBJ_CarSedanFrontGlass.fbx
+R	!OBJ_CarSedanGlass_A01.mat	0	1	1	0	1
+K	CarSedanFrontGlassMesh@~OBJ_CarSedan/OBJ_CarSedanFrontGlass.fbx	1	0	1
+N	3	0	1	24	Untagged	CarSedanFuelCover_Prefab	1.021 1.018 -1.786 -0.00409 0.02611 0.0763 0.99673 1 1 1
+F	Cube
+S	ObjectAnim, Assembly-CSharp	1	{"m_Target":{"instanceID":"@n4"}}
+S	OpenClose, Assembly-CSharp	1	{"m_DefaultHoverText":{"m_LocalizationID":""},"m_EventEntries":[],"m_DefaultHoldText":{"m_LocalizationID":""},"m_DefaultHoldTime":0.0,"m_HUD":{"m_PanelReference":{"instanceID":0}},"m_LocalizedDisplayName":{"m_LocalizationID":"GAMEPLAY_FuelCover"},"m_OpenAudioEvent":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/B0D5DA12-210F-4168-81B5-9A5697F356A4.asset"}},"m_CloseAudioEvent":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/C216977C-4A2E-4673-A62C-A7168AA0C0CC.asset"}},"m_OpenAudio":"","m_CloseAudio":"","m_ReverseAnimLocator":{"instanceID":0},"m_AllowInteractionWhileCarrying":false,"m_StartOpened":false,"m_IsBlocked":false,"m_DisableOnClose":false,"m_DisableOnOpen":false,"m_DisableCollisionDuringAnimation":false,"m_SendInteractionCompleteEvent":false,"m_AnimParameter_IsOpen":"IsOpen","m_AnimParameter_SpeedMultiplier":"OpenCloseSpeedMultiplier","m_LinkedObjects":[],"m_NavmeshObstaclePadding":0.0,"m_TimelinePlayback":{"instanceID":0},"m_OpenTimelineInfo":{"m_TimelineReference":{"m_AssetGUID":"","m_SubObjectName":"","m_SubObjectType":""},"m_SkipDisableCrouch":false,"m_BindingAnimator":{"instanceID":0},"m_BindingTrackName":"","m_SyncBone":{"instanceID":0},"m_WrapMode":2,"m_TimeToSyncPlayerToSyncBone":0.0,"m_TimeToTransitionOut":0.0,"m_DesiredFov":0.0,"m_UnloadAfterPlay":true,"m_PlayerTimelineFlags":1,"m_OptionalPlayerCameraRotation":{"m_AllowPlayerFreeCameraLook":false,"m_HoldPlayerFreeCameraLookForNextTimeline":false,"m_PitchLimit":{"x":0.0,"y":0.0},"m_YawLimit":{"x":0.0,"y":0.0}},"m_UnCrouchOptions":1},"m_CloseTimelineInfo":{"m_TimelineReference":{"m_AssetGUID":"","m_SubObjectName":"","m_SubObjectType":""},"m_SkipDisableCrouch":false,"m_BindingAnimator":{"instanceID":0},"m_BindingTrackName":"","m_SyncBone":{"instanceID":0},"m_WrapMode":2,"m_TimeToSyncPlayerToSyncBone":0.0,"m_TimeToTransitionOut":0.0,"m_DesiredFov":0.0,"m_UnloadAfterPlay":true,"m_PlayerTimelineFlags":1,"m_OptionalPlayerCameraRotation":{"m_AllowPlayerFreeCameraLook":false,"m_HoldPlayerFreeCameraLookForNextTimeline":false,"m_PitchLimit":{"x":0.0,"y":0.0},"m_YawLimit":{"x":0.0,"y":0.0}},"m_UnCrouchOptions":1},"m_Renderers":[]}
+S	ObjectGuid, Assembly-CSharp	1	{}
+N	4	3	1	24	Untagged	CarSedanFuelCoverHinge	-0.01033 -0.00227 0.0785 0.00409 -0.02611 -0.0763 0.99673 1 1 1
+S	iTweenEvent, Assembly-CSharp	1	{"tweenName":"open","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":0.0,"y":-0.11999999731779099,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+S	iTweenEvent, Assembly-CSharp	1	{"tweenName":"close","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":0.0,"y":0.11999999731779099,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+N	5	4	1	24	Metal	OBJ_CarSedanFuelCover	-0.00996 0.00042 -0.07957 0 0 0 1 1 1 1
+F	CarSedanFuelCoverMesh@~OBJ_CarSedan/OBJ_CarSedanFuelCover.fbx
+R	!OBJ_CarSedanGrey_A01.mat	0	1	1	0	1
+K	CarSedanFuelCoverMesh@~OBJ_CarSedan/OBJ_CarSedanFuelCover.fbx	0	0	1
+N	6	0	1	18	Untagged	CarSedanGloveBox_Prefab	0.534 1.177 1.19 -0.00142 -0.04616 -0.03072 0.99846 1 1 1
+F	Cube
+S	ObjectAnim, Assembly-CSharp	1	{"m_Target":{"instanceID":"@n7"}}
+S	Container, Assembly-CSharp	1	{"m_DecorationItems":[],"m_ScriptedItemPrefabs":[],"m_ScriptedItemFilter":[],"m_ContainerFilterName":"GAMEPLAY_FilterAll","m_ContainerSortName":"GAMEPLAY_SortAlphabetic","m_DestoryPending":false,"m_Restored":true,"m_MarkedInactiveInSaveData":false,"m_LocalizedDisplayName":{"m_LocalizationID":"GAMEPLAY_GloveBox"},"m_EmptyPostfixOverride":{"m_LocalizationID":""},"m_SearchedPostfixOverride":{"m_LocalizationID":""},"m_Capacity":{"m_Units":5000000000},"m_SpawnChance":100.0,"m_IsCorpse":false,"m_CanStickToGroundAfterBreakdown":false,"m_DisableSerialization":false,"m_AllowDropAll":false,"m_AllowDeployDecorationItem":false,"m_DefaultFilter":0,"m_FilterLocked":false,"m_ShowOnlyGearType":4,"m_OnlyShowSpecifiedGearType":false,"m_StartSelectionMode":0,"m_StartInspected":false,"m_OpenAudio":"Play_SndMechGloveboxOpen1","m_CloseAudio":"Play_SndMechGloveboxClose1","m_SearchAudio":"Play_SearchGlovebox","m_LootTableData":{"instanceID":0},"m_LockedLootTableData":{"instanceID":0},"m_LootTablePrefab":{"instanceID":0},"m_LockedLootTablePrefab":{"instanceID":0},"m_ChanceEmpty":35.0,"m_MinRandomItems":1,"m_MaxRandomItems":2,"m_MinRandomItemsLocked":0,"m_MaxRandomItemsLocked":0,"m_SkipInspectVO":false,"m_DecayScalar":1.0,"m_MissionSupplyObjectiveId":"","m_MissionObject":{"instanceID":0},"m_ContainerPanel":{"m_PanelReference":{"instanceID":"@aPanel_Container_Reference"}},"m_SkinnedMeshRenderers":{"instanceID":0},"m_DynamicMeshPieces":[]}
+S	ContainerInteraction, Assembly-CSharp	1	{"m_DefaultHoverText":{"m_LocalizationID":"GAMEPLAY_GloveBox"},"m_EventEntries":[],"m_DefaultHoldText":{"m_LocalizationID":""},"m_DefaultHoldTime":0.0,"m_HUD":{"m_PanelReference":{"instanceID":"@aPanel_HUD_Reference"}}}
+S	ObjectGuid, Assembly-CSharp	1	{}
+N	7	6	1	18	Untagged	CarSedanGloveBoxLidHinge	-0.00366 -0.0425 -0.02988 0.00142 0.04616 0.03072 0.99846 1 1 1
+S	iTweenEvent, Assembly-CSharp	1	{"tweenName":"open","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":-0.11999999731779099,"y":0.0,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+S	iTweenEvent, Assembly-CSharp	1	{"tweenName":"close","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":0.11999999731779099,"y":0.0,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+N	8	7	1	18	Metal	OBJ_CarSedanGloveBoxLid	0.01031 0.05443 0.01533 0 0 0 1 1 1 1
+F	CarSedanGloveBoxLidMesh@~OBJ_CarSedan/OBJ_CarSedanGloveBoxLid.fbx
+R	!OBJ_CarSedanInterior_A.mat	0	1	1	0	1
+K	CarSedanGloveBoxLidMesh@~OBJ_CarSedan/OBJ_CarSedanGloveBoxLid.fbx	0	0	1
+N	9	0	1	19	Untagged	CarSedanHoodDoor_Prefab	0.008 1.125 2.22 0.75688 -0 -0 0.65355 1 1 1
+F	Cube
+S	ObjectAnim, Assembly-CSharp	1	{"m_Target":{"instanceID":"@n10"}}
+S	OpenClose, Assembly-CSharp	1	{"m_DefaultHoverText":{"m_LocalizationID":""},"m_EventEntries":[],"m_DefaultHoldText":{"m_LocalizationID":""},"m_DefaultHoldTime":0.0,"m_HUD":{"m_PanelReference":{"instanceID":"@aPanel_HUD_Reference"}},"m_LocalizedDisplayName":{"m_LocalizationID":"GAMEPLAY_Hood"},"m_OpenAudioEvent":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/7F346A6D-37B9-41F7-9C17-4336E45554A3.asset"}},"m_CloseAudioEvent":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/D1400111-CB41-4969-84E3-5C2F9E6F50AA.asset"}},"m_OpenAudio":"","m_CloseAudio":"","m_ReverseAnimLocator":{"instanceID":0},"m_AllowInteractionWhileCarrying":false,"m_StartOpened":false,"m_IsBlocked":false,"m_DisableOnClose":false,"m_DisableOnOpen":false,"m_DisableCollisionDuringAnimation":false,"m_SendInteractionCompleteEvent":false,"m_AnimParameter_IsOpen":"IsOpen","m_AnimParameter_SpeedMultiplier":"OpenCloseSpeedMultiplier","m_LinkedObjects":[],"m_NavmeshObstaclePadding":0.0,"m_TimelinePlayback":{"instanceID":0},"m_OpenTimelineInfo":{"m_TimelineReference":{"m_AssetGUID":"","m_SubObjectName":"","m_SubObjectType":""},"m_SkipDisableCrouch":false,"m_BindingAnimator":{"instanceID":0},"m_BindingTrackName":"","m_SyncBone":{"instanceID":0},"m_WrapMode":2,"m_TimeToSyncPlayerToSyncBone":0.0,"m_TimeToTransitionOut":0.0,"m_DesiredFov":0.0,"m_UnloadAfterPlay":true,"m_PlayerTimelineFlags":1,"m_OptionalPlayerCameraRotation":{"m_AllowPlayerFreeCameraLook":false,"m_HoldPlayerFreeCameraLookForNextTimeline":false,"m_PitchLimit":{"x":0.0,"y":0.0},"m_YawLimit":{"x":0.0,"y":0.0}},"m_UnCrouchOptions":1},"m_CloseTimelineInfo":{"m_TimelineReference":{"m_AssetGUID":"","m_SubObjectName":"","m_SubObjectType":""},"m_SkipDisableCrouch":false,"m_BindingAnimator":{"instanceID":0},"m_BindingTrackName":"","m_SyncBone":{"instanceID":0},"m_WrapMode":2,"m_TimeToSyncPlayerToSyncBone":0.0,"m_TimeToTransitionOut":0.0,"m_DesiredFov":0.0,"m_UnloadAfterPlay":true,"m_PlayerTimelineFlags":1,"m_OptionalPlayerCameraRotation":{"m_AllowPlayerFreeCameraLook":false,"m_HoldPlayerFreeCameraLookForNextTimeline":false,"m_PitchLimit":{"x":0.0,"y":0.0},"m_YawLimit":{"x":0.0,"y":0.0}},"m_UnCrouchOptions":1},"m_Renderers":[]}
+S	ObjectGuid, Assembly-CSharp	1	{}
+N	10	9	1	19	Untagged	CarSedanHoodHinge	-0.0065 -0.7424 -0.02078 -0.75688 0 0 0.65355 1 1 1
+S	iTweenEvent, Assembly-CSharp	1	{"tweenName":"open","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":-0.10000000149011612,"y":0.0,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+S	iTweenEvent, Assembly-CSharp	1	{"tweenName":"close","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":0.10000000149011612,"y":0.0,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+N	11	10	1	19	Metal	OBJ_CarSedanHood	0 -0.15849 0.6824 0 0 0 1 1 1 1
+F	CarSedanHoodMesh@~OBJ_CarSedan/OBJ_CarSedanHood.fbx
+R	!OBJ_CarSedanGrey_A01.mat	0	1	1	0	1
+K	CarSedanHoodMesh_Col@~OBJ_CarSedan/OBJ_CarSedanHood_Col.fbx	0	0	1
+N	12	11	1	9	Snow	TRN_SnowCarHood_Prefab	-0 0.066 -0.037 0 0 0 1 0.96 0.88282 0.96
+X
+X
+N	13	12	1	0	Untagged	Obj_SnowCarHood_LOD0	0 0 0 0 0 0 1 1 1 1
+F	Obj_SnowCarHood_LOD0@Assets/ArtAssets/Env/Terrains/Objects/TRN_SnowDetail_Group/TRN_SnowCarHood.FBX
+R	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	0	1	1	0	1
+N	15	0	1	19	Untagged	CarSedanRadio_Prefab	0.012 1.093 1.131 0 0 0 1 0.30392 0.12292 0.13763
+F	Cube
+B	0 0 0 1 1 1	0	1
+S	AuroraActivatedToggle, Assembly-CSharp	1	{"m_ToggleState":1,"m_ToggleOnAudio":"PLAY_SNDELECCARRADIOONNOBUZZ","m_ToggleOffAudio":"PLAY_SNDELECCARRADIOOFF","m_RequiresAuroraField":false}
+S	TLD.Interactions.SimpleInteraction, Assembly-CSharp	1	{"m_DefaultHoverText":{"m_LocalizationID":"GAMEPLAY_Radio"},"m_EventEntries":[{"m_EventType":2,"m_Event":{"m_PersistentCalls":{"m_Calls":[{"m_Target":{"instanceID":"@c15.2"},"m_TargetAssemblyTypeName":"AuroraActivatedToggle, Assembly-CSharp","m_MethodName":"PerformInteraction","m_Mode":1,"m_Arguments":{"m_ObjectArgument":{"instanceID":0},"m_ObjectArgumentAssemblyTypeName":"UnityEngine.Object, UnityEngine","m_IntArgument":0,"m_FloatArgument":0.0,"m_StringArgument":"","m_BoolArgument":false},"m_CallState":2}]}}}],"m_EnableInSafehouseEditMode":false}
+N	16	15	0	19	Untagged	PlayAudio	0 0 0 0 0 0 1 1 1 1
+S	PlayWhenEnabled, Assembly-CSharp	1	{"m_Audio":"PLAY_SNDMUSICEXPLORATION1"}
+N	17	0	1	0	Glass	CarSedanRearGlass_Prefab	0.002 -0.007 0.003 -0 -0 -0 1 1 1 1
+F	CarSedanRearGlassMesh@~OBJ_CarSedan/OBJ_CarSedanRearGlass.fbx
+R	!OBJ_CarSedanGlass_A01.mat	0	1	1	0	1
+K	CarSedanRearGlassMesh@~OBJ_CarSedan/OBJ_CarSedanRearGlass.fbx	0	0	1
+N	18	0	1	18	Untagged	CarSedanTrunkDoor_Prefab	0.016 1.169 -2.396 0.50011 -0 -0 0.86596 1 1 1
+F	Cube
+S	ObjectAnim, Assembly-CSharp	1	{"m_Target":{"instanceID":"@n19"}}
+S	Container, Assembly-CSharp	1	{"m_DecorationItems":[],"m_ScriptedItemPrefabs":[],"m_ScriptedItemFilter":[],"m_ContainerFilterName":"GAMEPLAY_FilterAll","m_ContainerSortName":"GAMEPLAY_SortAlphabetic","m_DestoryPending":false,"m_Restored":true,"m_MarkedInactiveInSaveData":false,"m_LocalizedDisplayName":{"m_LocalizationID":"GAMEPLAY_Trunk"},"m_EmptyPostfixOverride":{"m_LocalizationID":""},"m_SearchedPostfixOverride":{"m_LocalizationID":""},"m_Capacity":{"m_Units":40000000000},"m_SpawnChance":100.0,"m_IsCorpse":false,"m_CanStickToGroundAfterBreakdown":false,"m_DisableSerialization":false,"m_AllowDropAll":false,"m_AllowDeployDecorationItem":false,"m_DefaultFilter":0,"m_FilterLocked":false,"m_ShowOnlyGearType":4,"m_OnlyShowSpecifiedGearType":false,"m_StartSelectionMode":0,"m_StartInspected":false,"m_OpenAudio":"Play_SndMechMetalCarTrunkOpen1","m_CloseAudio":"Play_SndMechMetalCarTrunkClose1","m_SearchAudio":"Play_SearchToolbox","m_LootTableData":{"instanceID":0},"m_LockedLootTableData":{"instanceID":"@aAssets/ScriptableObjects/LootTables/LootTableVehicleTrunkLocked.asset"},"m_LootTablePrefab":{"instanceID":0},"m_LockedLootTablePrefab":{"instanceID":0},"m_ChanceEmpty":0.0,"m_MinRandomItems":0,"m_MaxRandomItems":1,"m_MinRandomItemsLocked":1,"m_MaxRandomItemsLocked":2,"m_SkipInspectVO":false,"m_DecayScalar":1.0,"m_MissionSupplyObjectiveId":"","m_MissionObject":{"instanceID":0},"m_ContainerPanel":{"m_PanelReference":{"instanceID":"@aPanel_Container_Reference"}},"m_SkinnedMeshRenderers":{"instanceID":0},"m_DynamicMeshPieces":[]}
+S	Lock, Assembly-CSharp	1	{"m_ModeFilter":0,"m_ChanceLocked":75.0,"m_CompanionLockGuid":"","m_LockedAudio":"Play_SndMechDoorMetalLocked01","m_UnlockAudio":"","m_AttachedKeypad":{"instanceID":0},"m_LockedKeypadText":{"m_LocalizationID":""},"m_ForceLockDurationSecondsMin":3.0,"m_ForceLockDurationSecondsMax":4.0,"m_GearPrefabToForceLock":{"instanceID":"@gGEAR_Prybar"},"m_HideToolRequiredToForceOpenHintText":false,"m_UseHoverTextColor":false,"m_AnimatedInteraction":{"instanceID":0},"m_AnimatedObjectAnimator":{"instanceID":0},"m_AnimatedObjectTrackName":""}
+S	ContainerInteraction, Assembly-CSharp	1	{"m_DefaultHoverText":{"m_LocalizationID":"GAMEPLAY_Trunk"},"m_EventEntries":[],"m_DefaultHoldText":{"m_LocalizationID":""},"m_DefaultHoldTime":0.0,"m_HUD":{"m_PanelReference":{"instanceID":"@aPanel_HUD_Reference"}}}
+S	ObjectGuid, Assembly-CSharp	1	{}
+N	19	18	1	18	Untagged	CarSedanTrunkHinge	-0.014 0.591 0.22 -0.50011 0 0 0.86596 1 1 1
+S	iTweenEvent, Assembly-CSharp	1	{"tweenName":"open","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":0.03999999910593033,"y":0.0,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+S	iTweenEvent, Assembly-CSharp	1	{"tweenName":"close","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":-0.03999999910593033,"y":0.0,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+N	20	19	1	18	Metal	OBJ_CarSedanTrunk	0 -0.14819 -0.35137 0 0 0 1 1 1 1
+F	CarSedanTrunkMesh@~OBJ_CarSedan/OBJ_CarSedanTrunk.fbx
+R	!OBJ_CarSedanGrey_A01.mat	0	1	1	0	1
+K	CarSedanTrunkMesh@~OBJ_CarSedan/OBJ_CarSedanTrunk.fbx	0	0	1
+N	21	20	1	9	Snow	TRN_SnowCarTrunk_Prefab	-0.02505 0.08276 0.02419 0 0 0 1 1 1 1
+X
+X
+N	22	21	1	0	Untagged	Obj_SnowB_LOD0	0 0 0 0 0 0 1 1 1 1
+F	Obj_SnowCarTrunk_LOD0@Assets/ArtAssets/Env/Terrains/Objects/TRN_SnowDetail_Group/TRN_SnowCarTrunk.FBX
+R	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	0	1	1	0	1
+N	24	0	1	9	Snow	TRN_SnowCarTop_Prefab	-0.03632 1.99628 -0.14704 0 0 0 1 1 1 1
+X
+N	25	24	1	0	Untagged	Obj_SnowCarTop_LOD0	0.043 -0.084 -0 0 0 0 1 0.97 0.97 0.97
+F	Obj_SnowCarTop_LOD0@Assets/ArtAssets/Env/Terrains/Objects/TRN_SnowDetail_Group/TRN_SnowCarTop.FBX
+R	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	0	1	1	0	0
+N	27	0	1	0	Untagged	VehicleBed	0.002 -0 0.003 0 -0 -0 1 1 1 1
+S	Bed, Assembly-CSharp	1	{"m_Rest":{"m_PanelReference":{"instanceID":"@aPanel_Rest_Reference"}},"m_BedRollMesh":{"instanceID":0},"m_BedRollPlacedMesh":{"instanceID":0},"m_ConditionPercentGainPerHour":2.0,"m_WarmthBonusCelsius":3.0,"m_UinterruptedRestPercentGainPerHour":1.0,"m_PercentChanceReduceWolfAttackWhenSleeping":0.0,"m_PercentChanceReduceBearAttackWhenSleeping":0.0,"m_OpenAudio":"Play_SndGenBedrollOpen","m_CloseAudio":"Play_SndGenBedrollClose","m_BodyPlacementTransform":{"instanceID":"@t27"},"m_VisCheckLength":0.30000001192092898}
+S	ObjectGuid, Assembly-CSharp	1	{}
+X
+N	28	27	1	0	Untagged	CenterPoint	0 0.45 0 0 -0.63044 -0 0.77624 1 1 1
+N	29	0	1	13	Untagged	ParticleKiller	0.002 1.155 -0.108 0 -0 -0 1 1.2125 1.45 1.275
+B	0 0 0 1.85 1.53 2.9	1	1
+N	30	0	1	31	Untagged	Reverb	0.002 0 0.003 0 -0 -0 1 1 1 1
+B	0 0 0 1.8 10 3	1	1
+P	1	0	1
+S	AkEnvironment, AK.Wwise.Unity.MonoBehaviour	1	{"excludeOthers":true,"isDefault":false,"data":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/AuxBus/85DB9B18-68B7-4EAB-9909-38F0215B32D8.asset"}},"priority":0,"auxBusIdInternal":0,"valueGuidInternal":[]}
+N	31	0	1	0	Untagged	AuroraElectrolizer_Headlight_Right (1)	0 0 0 -0 -0 -0 1 1 1 1
+S	TLD.ModularElectrolizer.AuroraModularElectrolizer, Assembly-CSharp	0	{"m_ActivationParameters":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultActivation.asset"},"m_RequiresAuroraField":true,"m_RequiresExternalPower":false,"m_DynamicPosition":false,"m_LocalLights":[{"instanceID":"@c32.0"},{"instanceID":"@c33.0"}],"m_EmissiveObjects":[],"m_HighlightFogObject":{"instanceID":0},"m_AudioEvent":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/7411C2BC-3961-45D6-A309-642E5ACD6C90.asset"}},"m_IntensityParameters":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/Intensity_VehicleHeadlights.asset"},"m_FlickerSet":[{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/DoubleFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SingleFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SharpNoiseFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SmoothNoiseFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/MainlyOnFlicker_Unstable.asset"}],"m_OutdoorDistance":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultOutdoorDistance.asset"},"m_IndoorDistance":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultIndoorDistance.asset"}}
+N	32	31	0	0	Untagged	Light	0.59 0.862 3.229 -0 -0.70711 0.70711 -0 1 1 1
+L	2	0.51651 0.8414 0.89531 1 0 0.7 30 21.80208 1 1	0	0	-8388745	Assets/ArtAssets/Materials/FX/_LIGHTING/CUB_cookies_mix/CUB_CarSedanA_headlightB.jpg	1
+S	LightTracking, Assembly-CSharp	1	{"m_LightComponent":{"instanceID":"@c32.0"},"m_WorldPosition":{"x":0.0,"y":0.0,"z":0.0},"m_StaticPosition":true}
+N	33	31	0	0	Untagged	Lightshaft	0.65 0.952 2.056 0.00853 -0.21132 0.97738 0.00184 1 1 1
+L	0	0.51651 0.8414 0.89531 1 0 5 40 4 1 1	0	0	-1	Assets/ArtAssets/Materials/FX/_LIGHTING/COO_cookies/COO_CarTruck_headlightH.jpg	1
+S	LightTracking, Assembly-CSharp	1	{"m_LightComponent":{"instanceID":"@c33.0"},"m_WorldPosition":{"x":0.0,"y":0.0,"z":0.0},"m_StaticPosition":true}
+N	34	0	1	0	Untagged	AuroraElectrolizer_Taillight_Left (1)	0 0 0 -0 -0 -0 1 1 1 1
+S	TLD.ModularElectrolizer.AuroraModularElectrolizer, Assembly-CSharp	0	{"m_ActivationParameters":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultActivation.asset"},"m_RequiresAuroraField":true,"m_RequiresExternalPower":false,"m_DynamicPosition":false,"m_LocalLights":[{"instanceID":"@c35.0"}],"m_EmissiveObjects":[],"m_HighlightFogObject":{"instanceID":0},"m_AudioEvent":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/7411C2BC-3961-45D6-A309-642E5ACD6C90.asset"}},"m_IntensityParameters":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultIntensity.asset"},"m_FlickerSet":[{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/DoubleFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SingleFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SharpNoiseFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SmoothNoiseFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/MainlyOnFlicker_Unstable.asset"}],"m_OutdoorDistance":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultOutdoorDistance.asset"},"m_IndoorDistance":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultIndoorDistance.asset"}}
+N	35	34	0	0	Untagged	Light	-0.662 0.918 -2.548 0 0 0 1 1 1 1
+L	2	0.58039 0.33333 0.28235 1 0 1 30 21.80208 1 1	0	0	-8388745	-	1
+S	LightTracking, Assembly-CSharp	1	{"m_LightComponent":{"instanceID":"@c35.0"},"m_WorldPosition":{"x":0.0,"y":0.0,"z":0.0},"m_StaticPosition":true}
+N	36	0	1	0	Untagged	AuroraElectrolizer_Taillight_Right (1)	0 0 0 -0 -0 -0 1 1 1 1
+S	TLD.ModularElectrolizer.AuroraModularElectrolizer, Assembly-CSharp	0	{"m_ActivationParameters":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultActivation.asset"},"m_RequiresAuroraField":true,"m_RequiresExternalPower":false,"m_DynamicPosition":false,"m_LocalLights":[{"instanceID":"@c37.0"}],"m_EmissiveObjects":[],"m_HighlightFogObject":{"instanceID":0},"m_AudioEvent":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/7411C2BC-3961-45D6-A309-642E5ACD6C90.asset"}},"m_IntensityParameters":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultIntensity.asset"},"m_FlickerSet":[{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/DoubleFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SingleFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SharpNoiseFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SmoothNoiseFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/MainlyOnFlicker_Unstable.asset"}],"m_OutdoorDistance":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultOutdoorDistance.asset"},"m_IndoorDistance":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultIndoorDistance.asset"}}
+N	37	36	0	0	Untagged	Light	0.673 0.919 -2.549 0 0 0 1 1 1 1
+L	2	0.58039 0.33333 0.28235 1 0 1 30 21.80208 1 1	0	0	-8388745	-	1
+S	LightTracking, Assembly-CSharp	1	{"m_LightComponent":{"instanceID":"@c37.0"},"m_WorldPosition":{"x":0.0,"y":0.0,"z":0.0},"m_StaticPosition":true}
+N	38	0	1	0	Untagged	AuroraElectrolizer_Headlight_Left (1)	0 0 0 -0 -0 -0 1 1 1 1
+S	TLD.ModularElectrolizer.AuroraModularElectrolizer, Assembly-CSharp	0	{"m_ActivationParameters":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultActivation.asset"},"m_RequiresAuroraField":true,"m_RequiresExternalPower":false,"m_DynamicPosition":false,"m_LocalLights":[{"instanceID":"@c39.0"},{"instanceID":"@c40.0"}],"m_EmissiveObjects":[],"m_HighlightFogObject":{"instanceID":0},"m_AudioEvent":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/7411C2BC-3961-45D6-A309-642E5ACD6C90.asset"}},"m_IntensityParameters":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/Intensity_VehicleHeadlights.asset"},"m_FlickerSet":[{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/DoubleFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SingleFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SharpNoiseFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SmoothNoiseFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/MainlyOnFlicker_Unstable.asset"}],"m_OutdoorDistance":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultOutdoorDistance.asset"},"m_IndoorDistance":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultIndoorDistance.asset"}}
+N	39	38	0	0	Untagged	Light	-0.597 0.862 3.229 -0 0.70711 -0.70711 -0 1 1 1
+L	2	0.24849 0.4714 0.53217 1 0 0.7 30 21.80208 1 1	0	0	-8388745	Assets/ArtAssets/Materials/FX/_LIGHTING/CUB_cookies_mix/CUB_CarSedanA_headlightB.jpg	1
+S	LightTracking, Assembly-CSharp	1	{"m_LightComponent":{"instanceID":"@c39.0"},"m_WorldPosition":{"x":0.0,"y":0.0,"z":0.0},"m_StaticPosition":true}
+N	40	38	0	0	Untagged	Lightshaft	-0.63 0.95 2.05 -0 -0.2112 0.97744 -0 1 1 1
+L	0	0.24849 0.4714 0.53217 1 0 5 40 4 1 1	0	0	-1	Assets/ArtAssets/Materials/FX/_LIGHTING/COO_cookies/COO_CarTruck_headlightH.jpg	1
+S	LightTracking, Assembly-CSharp	1	{"m_LightComponent":{"instanceID":"@c40.0"},"m_WorldPosition":{"x":0.0,"y":0.0,"z":0.0},"m_StaticPosition":true}
+N	41	0	1	0	Untagged	AuroraElectrolizer_Interiorlight (1)	0 0 0 -0 -0 -0 1 1 1 1
+S	TLD.ModularElectrolizer.AuroraModularElectrolizer, Assembly-CSharp	0	{"m_ActivationParameters":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultActivation.asset"},"m_RequiresAuroraField":true,"m_RequiresExternalPower":false,"m_DynamicPosition":false,"m_LocalLights":[{"instanceID":"@c42.0"}],"m_EmissiveObjects":[],"m_HighlightFogObject":{"instanceID":0},"m_AudioEvent":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/7411C2BC-3961-45D6-A309-642E5ACD6C90.asset"}},"m_IntensityParameters":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/Intensity_BasicRngColorFade.asset"},"m_FlickerSet":[{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/DoubleFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SingleFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SharpNoiseFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SmoothNoiseFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/MainlyOnFlicker_Unstable.asset"}],"m_OutdoorDistance":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultOutdoorDistance.asset"},"m_IndoorDistance":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultIndoorDistance.asset"}}
+N	42	41	0	0	Untagged	Light	0.005 1.645 0.337 0 0 0 1 1 1 1
+L	2	0.28188 0.45126 0.43214 1 0 1.7 85.4 67.10813 1 1	0	0	-1	-	1
+S	LightTracking, Assembly-CSharp	1	{"m_LightComponent":{"instanceID":"@c42.0"},"m_WorldPosition":{"x":0.0,"y":0.0,"z":0.0},"m_StaticPosition":true}
+N	51	0	1	19	Untagged	CarSedanLeftFrontDoor_Prefab	-1.022 1.021 0.487 -0 -0 -0 1 0.14411 0.22768 0.90557
+F	Cube
+S	VehicleDoor, Assembly-CSharp	1	{"m_DefaultHoverText":{"m_LocalizationID":""},"m_EventEntries":[],"m_DefaultHoldText":{"m_LocalizationID":""},"m_DefaultHoldTime":0.0,"m_OpenAudio":"Play_SndMechMetalCarDoorOpen1","m_CloseAudio":"Play_SndMechMetalCarDoorClose1","m_CameraDummy":{"instanceID":"@n55"},"m_ExitPoint":{"instanceID":"@n56"},"m_ItemDropBox":{"instanceID":"@c57.0"},"m_Bed":{"instanceID":"@c27.0"},"m_BlockSavingWhileInside":false}
+X
+N	52	51	1	19	Untagged	CarSedanLeftFrontDoorHinge	-0.18074 -0.79264 0.91016 0 0 0 1 6.93921 4.39217 1.10427
+S	iTweenEvent, Assembly-CSharp	0	{"tweenName":"open","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":0.0,"y":0.03799999877810478,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+S	iTweenEvent, Assembly-CSharp	0	{"tweenName":"close","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":0.0,"y":-0.03799999877810478,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+N	53	52	1	19	Metal	OBJ_CarSedanLeftFrontDoor	0.00034 0.25712 -0.00338 0 0 0 1 1 1 1
+F	-
+R	!OBJ_CarSedanGrey_A01.mat	0	1	1	0	1
+K	CarSedanLeftFrontDoorMesh@~OBJ_CarSedan/OBJ_CarSedanLeftFrontDoor.fbx	0	0	1
+N	54	53	1	19	Metal	OBJ_CarSedanLeftFrontDoorGlass	0.00522 0.00031 0.003 0 0 0 1 1 1 1.009
+F	CarSedanLeftFrontDoorGlassMesh@~OBJ_CarSedan/OBJ_CarSedanLeftFrontDoorGlass.fbx
+R	!OBJ_CarSedanGlass_A01.mat	0	1	1	0	1
+K	CarSedanLeftFrontDoorGlassMesh@~OBJ_CarSedan/OBJ_CarSedanLeftFrontDoorGlass.fbx	0	0	1
+N	55	51	1	0	Untagged	FrontLeftCameraDummy	3.46266 2.45083 -0.27607 0 0 0 1 6.93921 4.39217 1.10427
+N	56	51	1	0	Untagged	ExitPointLeftFront	-4.9693 -1.10428 -0.32499 0 0 0 1 6.93921 4.39217 1.10427
+N	57	51	1	2	Untagged	ItemDropArea	2.9967 -1.593 0.64397 0 0 0 1 4.88443 1.3667 0.76414
+B	0.10976 -0.44438 0.27128 0.78048 0.11125 0.41686	1	1
+N	58	51	1	9	Untagged	OBJ_CarSedanFrontDoorA	-0.17613 0.33776 0.90645 0 0 0 1 7.11859 4.4 1.106
+X
+N	59	58	1	9	Untagged	OBJ_DoorFrontExt_Sedan_LOD0	-0 0 0 0 -0 -0 1 1 1 1
+F	OBJ_DoorFrontExt_Sedan_LOD0@~OBJ_CarSedan/OBJ_CarSedanFrontDoorA.fbx
+R	!OBJ_CarSedanGrey_A01.mat	1	1	1	1	1
+N	62	58	1	9	Untagged	OBJ_DoorFrontInt_Sedan_LOD0	-0 0 0 0 -0 -0 1 1 1 1
+F	OBJ_DoorFrontInt_Sedan_LOD0@~OBJ_CarSedan/OBJ_CarSedanFrontDoorA.fbx
+R	!OBJ_CarSedanInterior_A.mat	1	1	1	1	1
+N	65	0	1	19	Untagged	CarSedanLeftRearDoor_Prefab	-1.021 1.043 -0.895 -0 -0 -0 1 0.14411 0.1797 0.63859
+F	Cube
+S	VehicleDoor, Assembly-CSharp	1	{"m_DefaultHoverText":{"m_LocalizationID":""},"m_EventEntries":[],"m_DefaultHoldText":{"m_LocalizationID":""},"m_DefaultHoldTime":0.0,"m_OpenAudio":"Play_SndMechMetalCarDoorOpen1","m_CloseAudio":"Play_SndMechMetalCarDoorClose1","m_CameraDummy":{"instanceID":"@n69"},"m_ExitPoint":{"instanceID":"@n70"},"m_ItemDropBox":{"instanceID":"@c71.0"},"m_Bed":{"instanceID":"@c27.0"},"m_BlockSavingWhileInside":false}
+X
+N	66	65	1	19	Untagged	CarSedanLeftRearDoorHinge	-0.43807 -1.12907 1.41477 0 0 0 1 6.93921 5.56483 1.56594
+S	iTweenEvent, Assembly-CSharp	0	{"tweenName":"open","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":0.0,"y":0.03799999877810478,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+S	iTweenEvent, Assembly-CSharp	0	{"tweenName":"close","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":0.0,"y":-0.03799999877810478,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+N	67	66	1	19	Metal	OBJ_CarSedanLeftRearDoor	0.01093 0.26495 0.00046 0 0 0 1 1 1 1
+F	-
+R	!OBJ_CarSedanGrey_A01.mat	0	1	1	0	1
+K	CarSedanLeftRearDoorMesh@~OBJ_CarSedan/OBJ_CarSedanLeftRearDoor.fbx	0	0	1
+N	68	67	1	19	Metal	OBJ_CarSedanLeftRearDoorGlass	0.00339 -0.00108 0.005 0 0 0 1 1 1 1
+F	CarSedanLeftRearDoorGlassMesh@~OBJ_CarSedan/OBJ_CarSedanLeftRearDoorGlass.fbx
+R	!OBJ_CarSedanGlass_A01.mat	0	1	1	0	1
+K	CarSedanLeftRearDoorGlassMesh@~OBJ_CarSedan/OBJ_CarSedanLeftRearDoorGlass.fbx	0	0	1
+N	69	65	1	0	Untagged	BacktLeftCameraDummy	3.67084 2.98275 0.03132 0 0 0 1 6.93921 5.56483 1.56594
+N	70	65	1	0	Untagged	ExitPointLeftRear	-5.72945 -1.52392 0.04695 0 0 0 1 6.93921 5.56483 1.56594
+N	71	65	1	21	Untagged	ItemDropArea	2.76 -2.03 0.852 0 0 0 1 4.88442 1.6589 0.98355
+B	0.10976 -0.44438 0.27128 0.78048 0.11125 0.41686	1	1
+N	72	65	1	9	Untagged	OBJ_CarSedanRearDoorA	-0.49215 0.34203 1.4155 -0 -0 -0 1 6.93921 5.56483 1.56594
+X
+N	73	72	1	9	Untagged	OBJ_DoorRearExt_Sedan_LOD0	-0 0 0 0 -0 -0 1 1 1 1
+F	OBJ_DoorRearExt_Sedan_LOD0@~OBJ_CarSedan/OBJ_CarSedanRearDoorA.fbx
+R	!OBJ_CarSedanGrey_A01.mat	1	1	1	1	1
+N	76	72	1	9	Untagged	OBJ_DoorRearInt_Sedan_LOD0	-0 0 0 0 -0 -0 1 1 1 1
+F	OBJ_DoorRearInt_Sedan_LOD0@~OBJ_CarSedan/OBJ_CarSedanRearDoorA.fbx
+R	!OBJ_CarSedanInterior_A.mat	1	1	1	1	1
+N	79	0	1	19	Untagged	CarSedanRightFrontDoor_Prefab	1.027 1.021 0.485 -0 -0 -0 1 0.14411 0.22768 0.90557
+F	Cube
+S	VehicleDoor, Assembly-CSharp	1	{"m_DefaultHoverText":{"m_LocalizationID":""},"m_EventEntries":[],"m_DefaultHoldText":{"m_LocalizationID":""},"m_DefaultHoldTime":0.0,"m_OpenAudio":"Play_SndMechMetalCarDoorOpen1","m_CloseAudio":"Play_SndMechMetalCarDoorClose1","m_CameraDummy":{"instanceID":"@n83"},"m_ExitPoint":{"instanceID":"@n84"},"m_ItemDropBox":{"instanceID":"@c85.0"},"m_Bed":{"instanceID":"@c27.0"},"m_BlockSavingWhileInside":false}
+X
+N	80	79	1	19	Untagged	CarSedanRightFrontDoorHinge	0.22503 -0.79264 0.91016 0 0 0 1 6.93921 4.39217 1.10427
+S	iTweenEvent, Assembly-CSharp	0	{"tweenName":"open","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":0.0,"y":-0.03799999877810478,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+S	iTweenEvent, Assembly-CSharp	0	{"tweenName":"close","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":0.0,"y":0.03799999877810478,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+N	81	80	1	19	Metal	OBJ_CarSedanRightFrontDoor	-0.00342 0.26009 -0.00363 0 0 0 1 1 1 1
+F	-
+R	!OBJ_CarSedanGrey_A01.mat	0	1	1	0	1
+K	CarSedanRightFrontDoorMesh@~OBJ_CarSedan/OBJ_CarSedanRightFrontDoor.fbx	0	0	1
+N	82	81	1	19	Metal	OBJ_CarSedanRightFrontDoorGlass	-0.0006 -0.001 0.013 0 0 0 1 1 0.9727 1
+F	CarSedanRightFrontDoorGlassMesh@~OBJ_CarSedan/OBJ_CarSedanRightFrontDoorGlass.fbx
+R	!OBJ_CarSedanGlass_A01.mat	0	1	1	0	1
+K	CarSedanRightFrontDoorGlassMesh@~OBJ_CarSedan/OBJ_CarSedanRightFrontDoorGlass.fbx	0	0	1
+N	83	79	1	0	Untagged	FrontRightCameraDummy	-3.73329 2.45083 -0.27386 0 0 0 1 6.93921 4.39217 1.10427
+N	84	79	1	0	Untagged	ExitPointRightFront	4.89844 -1.10428 -0.32499 0 0 0 1 6.93921 4.39217 1.10427
+N	85	79	1	2	Untagged	ItemDropArea	-4.13 -1.301 0.581 0 0 0 1 4.20511 1.67756 0.90557
+B	0.10976 -0.44438 0.27128 0.78048 0.11125 0.41686	1	1
+N	86	79	1	9	Untagged	OBJ_CarSedanFrontDoorA	0.22486 0.3458 0.90834 0 0 0 1 -7.11859 4.4 1.106
+X
+N	87	86	1	9	Untagged	OBJ_DoorFrontExt_Sedan_LOD0	-0 0 0 0 -0 -0 1 1 1 1
+F	OBJ_DoorFrontExt_Sedan_LOD0@~OBJ_CarSedan/OBJ_CarSedanFrontDoorA.fbx
+R	!OBJ_CarSedanGrey_A01.mat	1	1	1	1	1
+N	90	86	1	9	Untagged	OBJ_DoorFrontInt_Sedan_LOD0	-0 0 0 0 -0 -0 1 1 1 1
+F	OBJ_DoorFrontInt_Sedan_LOD0@~OBJ_CarSedan/OBJ_CarSedanFrontDoorA.fbx
+R	!OBJ_CarSedanInterior_A.mat	1	1	1	1	1
+N	93	0	1	19	Untagged	CarSedanRightRearDoor_Prefab	1.0334 1.041 -0.8977 -0 -0 -0 1 -0.14411 0.1797 0.63859
+F	Cube
+S	VehicleDoor, Assembly-CSharp	1	{"m_DefaultHoverText":{"m_LocalizationID":""},"m_EventEntries":[],"m_DefaultHoldText":{"m_LocalizationID":""},"m_DefaultHoldTime":0.0,"m_OpenAudio":"Play_SndMechMetalCarDoorOpen1","m_CloseAudio":"Play_SndMechMetalCarDoorClose1","m_CameraDummy":{"instanceID":"@n97"},"m_ExitPoint":{"instanceID":"@n98"},"m_ItemDropBox":{"instanceID":"@c99.0"},"m_Bed":{"instanceID":"@c27.0"},"m_BlockSavingWhileInside":false}
+X
+N	94	93	1	19	Untagged	CarSedanLeftRearDoorHinge	-0.43807 -1.12907 1.41477 0 0 0 1 6.93921 5.56483 1.56594
+S	iTweenEvent, Assembly-CSharp	0	{"tweenName":"open","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":0.0,"y":0.03799999877810478,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+S	iTweenEvent, Assembly-CSharp	0	{"tweenName":"close","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":0.0,"y":-0.03799999877810478,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+N	95	94	1	19	Metal	OBJ_CarSedanLeftRearDoor	0.01093 0.26495 0.00046 0 0 0 1 1 1 1
+F	-
+R	!OBJ_CarSedanGrey_A01.mat	0	1	1	0	1
+K	CarSedanLeftRearDoorMesh@~OBJ_CarSedan/OBJ_CarSedanLeftRearDoor.fbx	0	0	1
+N	96	95	1	19	Metal	OBJ_CarSedanLeftRearDoorGlass	0.00339 -0.00108 0.005 0 0 0 1 1 1 1
+F	CarSedanLeftRearDoorGlassMesh@~OBJ_CarSedan/OBJ_CarSedanLeftRearDoorGlass.fbx
+R	!OBJ_CarSedanGlass_A01.mat	0	1	1	0	1
+K	CarSedanLeftRearDoorGlassMesh@~OBJ_CarSedan/OBJ_CarSedanLeftRearDoorGlass.fbx	0	0	1
+N	97	93	1	0	Untagged	BacktLeftCameraDummy	3.67084 2.98275 0.03132 0 0 0 1 6.93921 5.56483 1.56594
+N	98	93	1	0	Untagged	ExitPointLeftRear	-5.72945 -1.52392 0.04695 0 0 0 1 6.93921 5.56483 1.56594
+N	99	93	1	21	Untagged	ItemDropArea	2.76 -2.03 0.852 0 0 0 1 4.88442 1.6589 0.98355
+B	0.10976 -0.44438 0.27128 0.78048 0.11125 0.41686	1	1
+N	100	93	1	9	Untagged	OBJ_CarSedanRearDoorA	-0.465 0.34203 1.4155 -0 -0 -0 1 6.93921 5.56483 1.56594
+X
+N	101	100	1	9	Untagged	OBJ_DoorRearExt_Sedan_LOD0	-0 0 0 0 -0 -0 1 1 1 1
+F	OBJ_DoorRearExt_Sedan_LOD0@~OBJ_CarSedan/OBJ_CarSedanRearDoorA.fbx
+R	!OBJ_CarSedanGrey_A01.mat	1	1	1	1	1
+N	104	100	1	9	Untagged	OBJ_DoorRearInt_Sedan_LOD0	-0 0 0 0 -0 -0 1 1 1 1
+F	OBJ_DoorRearInt_Sedan_LOD0@~OBJ_CarSedan/OBJ_CarSedanRearDoorA.fbx
+R	!OBJ_CarSedanInterior_A.mat	1	1	1	1	1
+N	107	0	1	0	Untagged	OBJ_CarSedanInteriorDetail_Prefab	0.002 0 0.003 -0 -0 -0 1 1 1 1
+X
+X
+K	OBJ_CarSedanInterior_A_LOD2@~OBJ_CarSedan/OBJ_CarSedanInteriorDetail.fbx	0	0	1
+K	OBJ_CarSedanBase_Interior_LOD2@~OBJ_CarSedan/OBJ_CarSedanInteriorDetail.fbx	0	0	1
+N	108	107	1	0	Untagged	OBJ_CarSedanBase_Interior_LOD0	-0 0 0 0 -0 -0 1 1 1 1
+F	OBJ_CarSedanBase_Interior_LOD0@~OBJ_CarSedan/OBJ_CarSedanInteriorDetail.fbx
+R	!OBJ_CarSedanInterior_A.mat	1	1	1	1	1
+N	111	107	1	0	Untagged	OBJ_CarSedanInterior_A_LOD0	-0 0 0 0 -0 -0 1 1 1 1
+F	OBJ_CarSedanInterior_A_LOD0@~OBJ_CarSedan/OBJ_CarSedanInteriorDetail.fbx
+R	!OBJ_CarSedanInterior_A.mat	1	1	1	1	1
+N	114	0	1	9	Metal	OBJ_CarSedanBase_Prefab	0.002 0 0.003 -0 -0 -0 1 1 1 1
+X
+K	OBJ_CarSedanBase_LOD2@~OBJ_CarSedan/OBJ_CarSedanBase.fbx	0	0	1
+N	115	114	1	9	Untagged	OBJ_CarSedanBase_Interior_LOD0	-0 0 0 0 -0 -0 1 1 1 1
+F	-
+R	!OBJ_CarSedanInterior_A.mat	1	1	1	1	1
+N	118	114	1	9	Untagged	OBJ_CarSedanBase_LOD0	-0 0 0 0 -0 -0 1 1 1 1
+F	OBJ_CarSedanBase_LOD0@~OBJ_CarSedan/OBJ_CarSedanBase.fbx
+R	!OBJ_CarSedanGrey_A01.mat	1	1	1	1	1
+N	121	114	1	9	Metal	OBJ_CarSedanEngine_Prefab	0 0 0 0 0 0 1 1 1 1
+X
+K	OBJ_CarSedanEngine_LOD2@~OBJ_CarSedan/OBJ_CarSedanEngine.fbx	0	0	1
+N	122	121	1	9	Untagged	OBJ_CarSedanEngine_LOD0	-0 0 0 0 -0 -0 1 1 1 1
+F	OBJ_CarSedanEngine_LOD0@~OBJ_CarSedan/OBJ_CarSedanEngine.fbx
+R	!OBJ_CarSedanGrey_A01.mat	1	1	1	1	1
+N	125	0	1	24	Untagged	CarSedanLeftVisor_Prefab	-0.399 1.781 0.499 -0 -0 -0 1 1 1 1
+F	Cube
+S	ObjectAnim, Assembly-CSharp	1	{"m_Target":{"instanceID":"@n126"}}
+S	OpenClose, Assembly-CSharp	1	{"m_DefaultHoverText":{"m_LocalizationID":""},"m_EventEntries":[{"m_EventType":20,"m_Event":{"m_PersistentCalls":{"m_Calls":[{"m_Target":{"instanceID":"@c125.4"},"m_TargetAssemblyTypeName":"GearItemInteractabilityControl, Assembly-CSharp","m_MethodName":"SetInteractive","m_Mode":6,"m_Arguments":{"m_ObjectArgument":{"instanceID":0},"m_ObjectArgumentAssemblyTypeName":"UnityEngine.Object, UnityEngine","m_IntArgument":0,"m_FloatArgument":0.0,"m_StringArgument":"","m_BoolArgument":true},"m_CallState":2}]}}},{"m_EventType":22,"m_Event":{"m_PersistentCalls":{"m_Calls":[{"m_Target":{"instanceID":"@c125.4"},"m_TargetAssemblyTypeName":"GearItemInteractabilityControl, Assembly-CSharp","m_MethodName":"SetInteractive","m_Mode":6,"m_Arguments":{"m_ObjectArgument":{"instanceID":0},"m_ObjectArgumentAssemblyTypeName":"UnityEngine.Object, UnityEngine","m_IntArgument":0,"m_FloatArgument":0.0,"m_StringArgument":"","m_BoolArgument":false},"m_CallState":2}]}}}],"m_DefaultHoldText":{"m_LocalizationID":""},"m_DefaultHoldTime":0.0,"m_HUD":{"m_PanelReference":{"instanceID":"@aPanel_HUD_Reference"}},"m_LocalizedDisplayName":{"m_LocalizationID":"GAMEPLAY_Visor"},"m_OpenAudioEvent":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/996435B8-624B-4A3F-AF46-09B39AD06551.asset"}},"m_CloseAudioEvent":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/2ECCE0D3-A2C9-4782-80AA-9D9F87CBDF97.asset"}},"m_OpenAudio":"","m_CloseAudio":"","m_ReverseAnimLocator":{"instanceID":0},"m_AllowInteractionWhileCarrying":false,"m_StartOpened":false,"m_IsBlocked":false,"m_DisableOnClose":false,"m_DisableOnOpen":false,"m_DisableCollisionDuringAnimation":false,"m_SendInteractionCompleteEvent":false,"m_AnimParameter_IsOpen":"IsOpen","m_AnimParameter_SpeedMultiplier":"OpenCloseSpeedMultiplier","m_LinkedObjects":[],"m_NavmeshObstaclePadding":0.0,"m_TimelinePlayback":{"instanceID":0},"m_OpenTimelineInfo":{"m_TimelineReference":{"m_AssetGUID":"","m_SubObjectName":"","m_SubObjectType":""},"m_SkipDisableCrouch":false,"m_BindingAnimator":{"instanceID":0},"m_BindingTrackName":"","m_SyncBone":{"instanceID":0},"m_WrapMode":2,"m_TimeToSyncPlayerToSyncBone":0.0,"m_TimeToTransitionOut":0.0,"m_DesiredFov":0.0,"m_UnloadAfterPlay":true,"m_PlayerTimelineFlags":1,"m_OptionalPlayerCameraRotation":{"m_AllowPlayerFreeCameraLook":false,"m_HoldPlayerFreeCameraLookForNextTimeline":false,"m_PitchLimit":{"x":0.0,"y":0.0},"m_YawLimit":{"x":0.0,"y":0.0}},"m_UnCrouchOptions":1},"m_CloseTimelineInfo":{"m_TimelineReference":{"m_AssetGUID":"","m_SubObjectName":"","m_SubObjectType":""},"m_SkipDisableCrouch":false,"m_BindingAnimator":{"instanceID":0},"m_BindingTrackName":"","m_SyncBone":{"instanceID":0},"m_WrapMode":2,"m_TimeToSyncPlayerToSyncBone":0.0,"m_TimeToTransitionOut":0.0,"m_DesiredFov":0.0,"m_UnloadAfterPlay":true,"m_PlayerTimelineFlags":1,"m_OptionalPlayerCameraRotation":{"m_AllowPlayerFreeCameraLook":false,"m_HoldPlayerFreeCameraLookForNextTimeline":false,"m_PitchLimit":{"x":0.0,"y":0.0},"m_YawLimit":{"x":0.0,"y":0.0}},"m_UnCrouchOptions":1},"m_Renderers":[]}
+X
+S	GearItemInteractabilityControl, Assembly-CSharp	1	{"m_InteractiveOnStart":false,"m_InvisibleToRaycasts":true,"m_AttachmentTransform":{"instanceID":"@t127"}}
+S	ObjectGuid, Assembly-CSharp	1	{}
+N	126	125	1	24	Untagged	CarSedanLeftVisorHinge	-0.01699 0.01117 0.10041 0 0 0 1 1 1 1
+S	iTweenEvent, Assembly-CSharp	1	{"tweenName":"open","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":-0.1599999964237213,"y":0.0,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+S	iTweenEvent, Assembly-CSharp	1	{"tweenName":"close","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":0.1599999964237213,"y":0.0,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+N	127	126	1	24	Metal	OBJ_CarSedanLeftVisor	0.01974 -0.00462 -0.09534 0 0 0 1 1 1 1
+F	CarSedanLeftVisorMesh@~OBJ_CarSedan/OBJ_CarSedanLeftVisor.fbx
+R	!OBJ_CarSedanGrey_A01.mat	0	1	1	0	1
+K	CarSedanLeftVisorMesh@~OBJ_CarSedan/OBJ_CarSedanLeftVisor.fbx	0	0	1
+N	128	0	1	24	Untagged	CarSedanRightVisor_Prefab	0.401 1.774 0.499 -0 -0 -0 1 1 1 1
+F	Cube
+S	ObjectAnim, Assembly-CSharp	1	{"m_Target":{"instanceID":"@n129"}}
+S	OpenClose, Assembly-CSharp	1	{"m_DefaultHoverText":{"m_LocalizationID":""},"m_EventEntries":[{"m_EventType":20,"m_Event":{"m_PersistentCalls":{"m_Calls":[{"m_Target":{"instanceID":"@c128.4"},"m_TargetAssemblyTypeName":"GearItemInteractabilityControl, Assembly-CSharp","m_MethodName":"SetInteractive","m_Mode":6,"m_Arguments":{"m_ObjectArgument":{"instanceID":0},"m_ObjectArgumentAssemblyTypeName":"UnityEngine.Object, UnityEngine","m_IntArgument":0,"m_FloatArgument":0.0,"m_StringArgument":"","m_BoolArgument":true},"m_CallState":2}]}}},{"m_EventType":22,"m_Event":{"m_PersistentCalls":{"m_Calls":[{"m_Target":{"instanceID":"@c128.4"},"m_TargetAssemblyTypeName":"GearItemInteractabilityControl, Assembly-CSharp","m_MethodName":"SetInteractive","m_Mode":6,"m_Arguments":{"m_ObjectArgument":{"instanceID":0},"m_ObjectArgumentAssemblyTypeName":"UnityEngine.Object, UnityEngine","m_IntArgument":0,"m_FloatArgument":0.0,"m_StringArgument":"","m_BoolArgument":false},"m_CallState":2}]}}}],"m_DefaultHoldText":{"m_LocalizationID":""},"m_DefaultHoldTime":0.0,"m_HUD":{"m_PanelReference":{"instanceID":"@aPanel_HUD_Reference"}},"m_LocalizedDisplayName":{"m_LocalizationID":"GAMEPLAY_Visor"},"m_OpenAudioEvent":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/996435B8-624B-4A3F-AF46-09B39AD06551.asset"}},"m_CloseAudioEvent":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/2ECCE0D3-A2C9-4782-80AA-9D9F87CBDF97.asset"}},"m_OpenAudio":"","m_CloseAudio":"","m_ReverseAnimLocator":{"instanceID":0},"m_AllowInteractionWhileCarrying":false,"m_StartOpened":false,"m_IsBlocked":false,"m_DisableOnClose":false,"m_DisableOnOpen":false,"m_DisableCollisionDuringAnimation":false,"m_SendInteractionCompleteEvent":false,"m_AnimParameter_IsOpen":"IsOpen","m_AnimParameter_SpeedMultiplier":"OpenCloseSpeedMultiplier","m_LinkedObjects":[],"m_NavmeshObstaclePadding":0.0,"m_TimelinePlayback":{"instanceID":0},"m_OpenTimelineInfo":{"m_TimelineReference":{"m_AssetGUID":"","m_SubObjectName":"","m_SubObjectType":""},"m_SkipDisableCrouch":false,"m_BindingAnimator":{"instanceID":0},"m_BindingTrackName":"","m_SyncBone":{"instanceID":0},"m_WrapMode":2,"m_TimeToSyncPlayerToSyncBone":0.0,"m_TimeToTransitionOut":0.0,"m_DesiredFov":0.0,"m_UnloadAfterPlay":true,"m_PlayerTimelineFlags":1,"m_OptionalPlayerCameraRotation":{"m_AllowPlayerFreeCameraLook":false,"m_HoldPlayerFreeCameraLookForNextTimeline":false,"m_PitchLimit":{"x":0.0,"y":0.0},"m_YawLimit":{"x":0.0,"y":0.0}},"m_UnCrouchOptions":1},"m_CloseTimelineInfo":{"m_TimelineReference":{"m_AssetGUID":"","m_SubObjectName":"","m_SubObjectType":""},"m_SkipDisableCrouch":false,"m_BindingAnimator":{"instanceID":0},"m_BindingTrackName":"","m_SyncBone":{"instanceID":0},"m_WrapMode":2,"m_TimeToSyncPlayerToSyncBone":0.0,"m_TimeToTransitionOut":0.0,"m_DesiredFov":0.0,"m_UnloadAfterPlay":true,"m_PlayerTimelineFlags":1,"m_OptionalPlayerCameraRotation":{"m_AllowPlayerFreeCameraLook":false,"m_HoldPlayerFreeCameraLookForNextTimeline":false,"m_PitchLimit":{"x":0.0,"y":0.0},"m_YawLimit":{"x":0.0,"y":0.0}},"m_UnCrouchOptions":1},"m_Renderers":[]}
+X
+S	GearItemInteractabilityControl, Assembly-CSharp	1	{"m_InteractiveOnStart":false,"m_InvisibleToRaycasts":true,"m_AttachmentTransform":{"instanceID":"@t130"}}
+S	ObjectGuid, Assembly-CSharp	1	{}
+N	129	128	1	24	Untagged	CarSedanRightVisorHinge	0.02694 0.01117 0.10041 0 0 0 1 1 1 1
+S	iTweenEvent, Assembly-CSharp	1	{"tweenName":"open","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":-0.1599999964237213,"y":0.0,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+S	iTweenEvent, Assembly-CSharp	1	{"tweenName":"close","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":0.1599999964237213,"y":0.0,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+N	130	129	1	24	Metal	OBJ_CarSedanRightVisor	-0.02276 -0.00462 -0.09534 0 0 0 1 1 1 1
+F	CarSedanRightVisorMesh@~OBJ_CarSedan/OBJ_CarSedanRightVisor.fbx
+R	!OBJ_CarSedanGrey_A01.mat	0	1	1	0	1
+K	CarSedanRightVisorMesh@~OBJ_CarSedan/OBJ_CarSedanRightVisor.fbx	0	0	1
+V	CarTruck
+N	0	-1	1	9	Untagged	ENCAMPMENT_CarTruck	0 0 0 0 0 0 1 1 1 1
+S	Audio.SimpleAudio.PlayAudioSimple, Assembly-CSharp	0	{"m_IsGameObjectStatic":true,"m_Event":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/B3287154-7923-4515-A177-081F7147133C.asset"}},"m_EventName":"","m_Radius":300.0,"m_StopWhenDisabled":false,"m_TrackPosition":false}
+S	BlockPlacement, Assembly-CSharp	1	{"m_BlockBedrollPlacement":false,"m_BlockCampfirePlacement":false,"m_BlockBodyPlacement":true,"m_BlockSnowShelterPlacement":false,"m_BlockGearItemPlacement":true,"m_BlockDecorationItemPlacement":false}
+S	ObjectGuid, Assembly-CSharp	1	{}
+S	ObjectGuid, Assembly-CSharp	1	{}
+N	1	0	1	13	Untagged	ParticleKiller	0 1.29 0.479 0 0 0 1 0.93431 0.91521 0.49355
+B	0 0 0 1.85 1.53 2.9	1	1
+N	2	0	1	0	Untagged	VehicleBed	0 0 0 0 0 0 1 1 1 1
+S	Bed, Assembly-CSharp	1	{"m_Rest":{"m_PanelReference":{"instanceID":"@aPanel_Rest_Reference"}},"m_BedRollMesh":{"instanceID":0},"m_BedRollPlacedMesh":{"instanceID":0},"m_ConditionPercentGainPerHour":2.0,"m_WarmthBonusCelsius":3.0,"m_UinterruptedRestPercentGainPerHour":1.0,"m_PercentChanceReduceWolfAttackWhenSleeping":0.0,"m_PercentChanceReduceBearAttackWhenSleeping":0.0,"m_OpenAudio":"Play_SndGenBedrollOpen","m_CloseAudio":"Play_SndGenBedrollClose","m_BodyPlacementTransform":{"instanceID":"@t2"},"m_VisCheckLength":0.30000001192092898}
+S	ObjectGuid, Assembly-CSharp	1	{}
+X
+N	3	2	1	0	Untagged	CenterPoint	0 0.45 0 -0.01442 0.68027 0.03201 0.73212 1 1 1
+N	5	0	1	31	Untagged	Reverb	0 0 0 -0 -0 -0 1 1 1 1
+B	0 0 0 1.8 10 3	1	1
+P	1	0	1
+S	AkEnvironment, AK.Wwise.Unity.MonoBehaviour	1	{"excludeOthers":true,"isDefault":false,"data":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/AuxBus/85DB9B18-68B7-4EAB-9909-38F0215B32D8.asset"}},"priority":0,"auxBusIdInternal":0,"valueGuidInternal":[]}
+N	6	0	1	2	Untagged	AuroraField_trigger	0 0 0 -0 0 -0 1 -0.04104 -0.04104 -0.04104
+S	AuroraField, Assembly-CSharp	1	{"m_ChanceActive":60.0,"m_IsStaticField":true,"m_Radius":8.0,"m_InfluencedObjects":[{"instanceID":"@n7"},{"instanceID":"@n16"},{"instanceID":"@n9"},{"instanceID":"@n12"},{"instanceID":"@n14"}]}
+S	ObjectGuid, Assembly-CSharp	1	{}
+N	7	0	1	0	Untagged	AuroraElectrolizer_Interiorlight (2)	0 0.301 -0.309 -0 -0 -0 1 1 1 1
+S	TLD.ModularElectrolizer.AuroraModularElectrolizer, Assembly-CSharp	0	{"m_ActivationParameters":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultActivation.asset"},"m_RequiresAuroraField":true,"m_RequiresExternalPower":false,"m_DynamicPosition":false,"m_LocalLights":[{"instanceID":"@c8.0"}],"m_EmissiveObjects":[],"m_HighlightFogObject":{"instanceID":0},"m_AudioEvent":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/7411C2BC-3961-45D6-A309-642E5ACD6C90.asset"}},"m_IntensityParameters":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/Intensity_BasicRngColorFade.asset"},"m_FlickerSet":[{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/DoubleFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SingleFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SharpNoiseFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SmoothNoiseFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/MainlyOnFlicker_Unstable.asset"}],"m_OutdoorDistance":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultOutdoorDistance.asset"},"m_IndoorDistance":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultIndoorDistance.asset"}}
+N	8	7	0	0	Untagged	Light	0.005 1.645 0.337 0 0 0 1 1 1 1
+L	2	0.31213 0.54231 0.7696 1 0 1.7 85.4 67.10813 1 1	0	0	-1	-	1
+S	LightTracking, Assembly-CSharp	1	{"m_LightComponent":{"instanceID":"@c8.0"},"m_WorldPosition":{"x":0.0,"y":0.0,"z":0.0},"m_StaticPosition":true}
+N	9	0	1	0	Untagged	AuroraElectrolizer_Headlight_Left (2)	0 0.198 -0.116 -0 -0 -0 1 1 1 1
+S	TLD.ModularElectrolizer.AuroraModularElectrolizer, Assembly-CSharp	0	{"m_ActivationParameters":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultActivation.asset"},"m_RequiresAuroraField":true,"m_RequiresExternalPower":false,"m_DynamicPosition":false,"m_LocalLights":[{"instanceID":"@c10.0"},{"instanceID":"@c11.0"}],"m_EmissiveObjects":[],"m_HighlightFogObject":{"instanceID":0},"m_AudioEvent":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/66513354-E645-4F53-9DF4-7A86F195F035.asset"}},"m_IntensityParameters":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/Intensity_VehicleHeadlights.asset"},"m_FlickerSet":[{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/DoubleFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SingleFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SharpNoiseFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SmoothNoiseFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/MainlyOnFlicker_Unstable.asset"}],"m_OutdoorDistance":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultOutdoorDistance.asset"},"m_IndoorDistance":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultIndoorDistance.asset"}}
+N	10	9	0	0	Untagged	Light	-0.789 0.921 2.904 0 0 0 1 1 1 1
+L	2	0.36468 0.68965 0.85194 1 0 1.6 30 21.80208 1 1	0	0	-1	-	1
+S	LightTracking, Assembly-CSharp	1	{"m_LightComponent":{"instanceID":"@c10.0"},"m_WorldPosition":{"x":0.0,"y":0.0,"z":0.0},"m_StaticPosition":true}
+N	11	9	0	0	Untagged	Lightshaft	-0.789 0.921 2.90399 0.08716 0 0 0.99619 1 1 1
+L	0	0.36468 0.68965 0.85194 1 0 10 30 21.80208 1 1	0	0	-1	Assets/Standard Assets/Unity5/Effects/LightCookies/Textures/AuroraSpotlightCookie.tif	1
+S	LightTracking, Assembly-CSharp	1	{"m_LightComponent":{"instanceID":"@c11.0"},"m_WorldPosition":{"x":0.0,"y":0.0,"z":0.0},"m_StaticPosition":true}
+N	12	0	1	0	Untagged	AuroraElectrolizer_Taillight_Right (2)	0 -0.174 -0.397 -0 -0 -0 1 1 1 1
+S	TLD.ModularElectrolizer.AuroraModularElectrolizer, Assembly-CSharp	0	{"m_ActivationParameters":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultActivation.asset"},"m_RequiresAuroraField":true,"m_RequiresExternalPower":false,"m_DynamicPosition":false,"m_LocalLights":[{"instanceID":"@c13.0"}],"m_EmissiveObjects":[],"m_HighlightFogObject":{"instanceID":0},"m_AudioEvent":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/E433A73B-F04A-420C-A767-462EC2F728EB.asset"}},"m_IntensityParameters":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultIntensity.asset"},"m_FlickerSet":[{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/DoubleFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SingleFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SharpNoiseFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SmoothNoiseFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/MainlyOnFlicker_Unstable.asset"}],"m_OutdoorDistance":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultOutdoorDistance.asset"},"m_IndoorDistance":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultIndoorDistance.asset"}}
+N	13	12	0	0	Untagged	Light	0.673 0.903 -2.584 0 0 0 1 1 1 1
+L	2	0.58039 0.33333 0.28235 1 0 1.6 30 21.80208 1 1	0	0	-1	-	1
+S	LightTracking, Assembly-CSharp	1	{"m_LightComponent":{"instanceID":"@c13.0"},"m_WorldPosition":{"x":0.0,"y":0.0,"z":0.0},"m_StaticPosition":true}
+N	14	0	1	0	Untagged	AuroraElectrolizer_Taillight_Left (2)	0 -0.174 -0.397 -0 -0 -0 1 1 1 1
+S	TLD.ModularElectrolizer.AuroraModularElectrolizer, Assembly-CSharp	0	{"m_ActivationParameters":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultActivation.asset"},"m_RequiresAuroraField":true,"m_RequiresExternalPower":false,"m_DynamicPosition":false,"m_LocalLights":[{"instanceID":"@c15.0"}],"m_EmissiveObjects":[],"m_HighlightFogObject":{"instanceID":0},"m_AudioEvent":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/4AE759ED-E8CC-442D-A23C-CCA74EAAEE1C.asset"}},"m_IntensityParameters":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultIntensity.asset"},"m_FlickerSet":[{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/DoubleFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SingleFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SharpNoiseFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SmoothNoiseFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/MainlyOnFlicker_Unstable.asset"}],"m_OutdoorDistance":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultOutdoorDistance.asset"},"m_IndoorDistance":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultIndoorDistance.asset"}}
+N	15	14	0	0	Untagged	Light	-0.662 0.903 -2.584 0 0 0 1 1 1 1
+L	2	0.58039 0.33333 0.28235 1 0 1.6 30 21.80208 1 1	0	0	-1	-	1
+S	LightTracking, Assembly-CSharp	1	{"m_LightComponent":{"instanceID":"@c15.0"},"m_WorldPosition":{"x":0.0,"y":0.0,"z":0.0},"m_StaticPosition":true}
+N	16	0	1	0	Untagged	AuroraElectrolizer_Headlight_Right (2)	0 0.198 -0.116 -0 -0 -0 1 1 1 1
+S	TLD.ModularElectrolizer.AuroraModularElectrolizer, Assembly-CSharp	0	{"m_ActivationParameters":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultActivation.asset"},"m_RequiresAuroraField":true,"m_RequiresExternalPower":false,"m_DynamicPosition":false,"m_LocalLights":[{"instanceID":"@c17.0"},{"instanceID":"@c18.0"}],"m_EmissiveObjects":[],"m_HighlightFogObject":{"instanceID":0},"m_AudioEvent":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/4B38711A-3676-4D33-B5F7-7183DED61680.asset"}},"m_IntensityParameters":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/Intensity_VehicleHeadlights.asset"},"m_FlickerSet":[{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/DoubleFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SingleFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SharpNoiseFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/SmoothNoiseFlicker.asset"},{"instanceID":"@aAssets/ScriptableObjects/FX/FlickerModuleSet/MainlyOnFlicker_Unstable.asset"}],"m_OutdoorDistance":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultOutdoorDistance.asset"},"m_IndoorDistance":{"instanceID":"@aAssets/ScriptableObjects/FX/ElectrolizerParameters/DefaultIndoorDistance.asset"}}
+N	17	16	0	0	Untagged	Light	0.809 0.921 2.904 0 0 0 1 1 1 1
+L	2	0.70355 0.76529 0.89228 1 0 1.6 30 21.80208 1 1	0	0	-1	-	1
+S	LightTracking, Assembly-CSharp	1	{"m_LightComponent":{"instanceID":"@c17.0"},"m_WorldPosition":{"x":0.0,"y":0.0,"z":0.0},"m_StaticPosition":true}
+N	18	16	0	0	Untagged	Lightshaft	0.809 0.921 2.904 0.08716 0 0 0.99619 1 1 1
+L	0	0.70355 0.76529 0.89228 1 0 10 30 21.80208 1 1	0	0	-1	Assets/Standard Assets/Unity5/Effects/LightCookies/Textures/AuroraSpotlightCookie.tif	1
+S	LightTracking, Assembly-CSharp	1	{"m_LightComponent":{"instanceID":"@c18.0"},"m_WorldPosition":{"x":0.0,"y":0.0,"z":0.0},"m_StaticPosition":true}
+N	19	0	1	24	Untagged	CarTruckLeftVisor_Prefab	-0.401 1.995 0.708 0 0 0 1 1 1 1
+S	ObjectAnim, Assembly-CSharp	1	{"m_Target":{"instanceID":"@n20"}}
+S	OpenClose, Assembly-CSharp	1	{"m_DefaultHoverText":{"m_LocalizationID":""},"m_EventEntries":[{"m_EventType":20,"m_Event":{"m_PersistentCalls":{"m_Calls":[{"m_Target":{"instanceID":"@c19.3"},"m_TargetAssemblyTypeName":"GearItemInteractabilityControl, Assembly-CSharp","m_MethodName":"SetInteractive","m_Mode":6,"m_Arguments":{"m_ObjectArgument":{"instanceID":0},"m_ObjectArgumentAssemblyTypeName":"UnityEngine.Object, UnityEngine","m_IntArgument":0,"m_FloatArgument":0.0,"m_StringArgument":"","m_BoolArgument":true},"m_CallState":2}]}}},{"m_EventType":22,"m_Event":{"m_PersistentCalls":{"m_Calls":[{"m_Target":{"instanceID":"@c19.3"},"m_TargetAssemblyTypeName":"GearItemInteractabilityControl, Assembly-CSharp","m_MethodName":"SetInteractive","m_Mode":6,"m_Arguments":{"m_ObjectArgument":{"instanceID":0},"m_ObjectArgumentAssemblyTypeName":"UnityEngine.Object, UnityEngine","m_IntArgument":0,"m_FloatArgument":0.0,"m_StringArgument":"","m_BoolArgument":false},"m_CallState":2}]}}}],"m_DefaultHoldText":{"m_LocalizationID":""},"m_DefaultHoldTime":0.0,"m_HUD":{"m_PanelReference":{"instanceID":"@aPanel_HUD_Reference"}},"m_LocalizedDisplayName":{"m_LocalizationID":"GAMEPLAY_Visor"},"m_OpenAudioEvent":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/996435B8-624B-4A3F-AF46-09B39AD06551.asset"}},"m_CloseAudioEvent":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/2ECCE0D3-A2C9-4782-80AA-9D9F87CBDF97.asset"}},"m_OpenAudio":"","m_CloseAudio":"","m_ReverseAnimLocator":{"instanceID":0},"m_AllowInteractionWhileCarrying":false,"m_StartOpened":false,"m_IsBlocked":false,"m_DisableOnClose":false,"m_DisableOnOpen":false,"m_DisableCollisionDuringAnimation":false,"m_SendInteractionCompleteEvent":false,"m_AnimParameter_IsOpen":"IsOpen","m_AnimParameter_SpeedMultiplier":"OpenCloseSpeedMultiplier","m_LinkedObjects":[],"m_NavmeshObstaclePadding":0.0,"m_TimelinePlayback":{"instanceID":0},"m_OpenTimelineInfo":{"m_TimelineReference":{"m_AssetGUID":"","m_SubObjectName":"","m_SubObjectType":""},"m_SkipDisableCrouch":false,"m_BindingAnimator":{"instanceID":0},"m_BindingTrackName":"","m_SyncBone":{"instanceID":0},"m_WrapMode":2,"m_TimeToSyncPlayerToSyncBone":0.0,"m_TimeToTransitionOut":0.0,"m_DesiredFov":0.0,"m_UnloadAfterPlay":true,"m_PlayerTimelineFlags":1,"m_OptionalPlayerCameraRotation":{"m_AllowPlayerFreeCameraLook":false,"m_HoldPlayerFreeCameraLookForNextTimeline":false,"m_PitchLimit":{"x":0.0,"y":0.0},"m_YawLimit":{"x":0.0,"y":0.0}},"m_UnCrouchOptions":1},"m_CloseTimelineInfo":{"m_TimelineReference":{"m_AssetGUID":"","m_SubObjectName":"","m_SubObjectType":""},"m_SkipDisableCrouch":false,"m_BindingAnimator":{"instanceID":0},"m_BindingTrackName":"","m_SyncBone":{"instanceID":0},"m_WrapMode":2,"m_TimeToSyncPlayerToSyncBone":0.0,"m_TimeToTransitionOut":0.0,"m_DesiredFov":0.0,"m_UnloadAfterPlay":true,"m_PlayerTimelineFlags":1,"m_OptionalPlayerCameraRotation":{"m_AllowPlayerFreeCameraLook":false,"m_HoldPlayerFreeCameraLookForNextTimeline":false,"m_PitchLimit":{"x":0.0,"y":0.0},"m_YawLimit":{"x":0.0,"y":0.0}},"m_UnCrouchOptions":1},"m_Renderers":[]}
+X
+S	GearItemInteractabilityControl, Assembly-CSharp	1	{"m_InteractiveOnStart":false,"m_InvisibleToRaycasts":true,"m_AttachmentTransform":{"instanceID":"@t21"}}
+S	ObjectGuid, Assembly-CSharp	1	{}
+N	20	19	1	24	Untagged	CarTruckLeftVisorHinge	-0.01699 0.01117 0.10041 0 0 0 1 1 1 1
+S	iTweenEvent, Assembly-CSharp	1	{"tweenName":"open","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":-0.1599999964237213,"y":0.0,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+S	iTweenEvent, Assembly-CSharp	1	{"tweenName":"close","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":0.1599999964237213,"y":0.0,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+N	21	20	1	24	Metal	OBJ_CarTruckLeftVisor	0.06399 -0.00447 -0.08391 0 0 0 1 1 1 1
+F	CarTruckLeftVisorMesh@~OBJ_CarTruck/OBJ_CarTruckLeftVisor.fbx
+R	!OBJ_CarTruck_A01.mat	1	1	1	0	1
+K	CarTruckLeftVisorMesh@~OBJ_CarTruck/OBJ_CarTruckLeftVisor.fbx	0	0	1
+N	22	0	1	24	Untagged	CarTruckRightVisor_Prefab	0.399 1.995 0.708 0 0 0 1 1 1 1
+S	ObjectAnim, Assembly-CSharp	1	{"m_Target":{"instanceID":"@n23"}}
+S	OpenClose, Assembly-CSharp	1	{"m_DefaultHoverText":{"m_LocalizationID":""},"m_EventEntries":[{"m_EventType":20,"m_Event":{"m_PersistentCalls":{"m_Calls":[{"m_Target":{"instanceID":"@c22.3"},"m_TargetAssemblyTypeName":"GearItemInteractabilityControl, Assembly-CSharp","m_MethodName":"SetInteractive","m_Mode":6,"m_Arguments":{"m_ObjectArgument":{"instanceID":0},"m_ObjectArgumentAssemblyTypeName":"UnityEngine.Object, UnityEngine","m_IntArgument":0,"m_FloatArgument":0.0,"m_StringArgument":"","m_BoolArgument":true},"m_CallState":2}]}}},{"m_EventType":22,"m_Event":{"m_PersistentCalls":{"m_Calls":[{"m_Target":{"instanceID":"@c22.3"},"m_TargetAssemblyTypeName":"GearItemInteractabilityControl, Assembly-CSharp","m_MethodName":"SetInteractive","m_Mode":6,"m_Arguments":{"m_ObjectArgument":{"instanceID":0},"m_ObjectArgumentAssemblyTypeName":"UnityEngine.Object, UnityEngine","m_IntArgument":0,"m_FloatArgument":0.0,"m_StringArgument":"","m_BoolArgument":false},"m_CallState":2}]}}}],"m_DefaultHoldText":{"m_LocalizationID":""},"m_DefaultHoldTime":0.0,"m_HUD":{"m_PanelReference":{"instanceID":"@aPanel_HUD_Reference"}},"m_LocalizedDisplayName":{"m_LocalizationID":"GAMEPLAY_Visor"},"m_OpenAudioEvent":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/996435B8-624B-4A3F-AF46-09B39AD06551.asset"}},"m_CloseAudioEvent":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/2ECCE0D3-A2C9-4782-80AA-9D9F87CBDF97.asset"}},"m_OpenAudio":"","m_CloseAudio":"","m_ReverseAnimLocator":{"instanceID":0},"m_AllowInteractionWhileCarrying":false,"m_StartOpened":false,"m_IsBlocked":false,"m_DisableOnClose":false,"m_DisableOnOpen":false,"m_DisableCollisionDuringAnimation":false,"m_SendInteractionCompleteEvent":false,"m_AnimParameter_IsOpen":"IsOpen","m_AnimParameter_SpeedMultiplier":"OpenCloseSpeedMultiplier","m_LinkedObjects":[],"m_NavmeshObstaclePadding":0.0,"m_TimelinePlayback":{"instanceID":0},"m_OpenTimelineInfo":{"m_TimelineReference":{"m_AssetGUID":"","m_SubObjectName":"","m_SubObjectType":""},"m_SkipDisableCrouch":false,"m_BindingAnimator":{"instanceID":0},"m_BindingTrackName":"","m_SyncBone":{"instanceID":0},"m_WrapMode":2,"m_TimeToSyncPlayerToSyncBone":0.0,"m_TimeToTransitionOut":0.0,"m_DesiredFov":0.0,"m_UnloadAfterPlay":true,"m_PlayerTimelineFlags":1,"m_OptionalPlayerCameraRotation":{"m_AllowPlayerFreeCameraLook":false,"m_HoldPlayerFreeCameraLookForNextTimeline":false,"m_PitchLimit":{"x":0.0,"y":0.0},"m_YawLimit":{"x":0.0,"y":0.0}},"m_UnCrouchOptions":1},"m_CloseTimelineInfo":{"m_TimelineReference":{"m_AssetGUID":"","m_SubObjectName":"","m_SubObjectType":""},"m_SkipDisableCrouch":false,"m_BindingAnimator":{"instanceID":0},"m_BindingTrackName":"","m_SyncBone":{"instanceID":0},"m_WrapMode":2,"m_TimeToSyncPlayerToSyncBone":0.0,"m_TimeToTransitionOut":0.0,"m_DesiredFov":0.0,"m_UnloadAfterPlay":true,"m_PlayerTimelineFlags":1,"m_OptionalPlayerCameraRotation":{"m_AllowPlayerFreeCameraLook":false,"m_HoldPlayerFreeCameraLookForNextTimeline":false,"m_PitchLimit":{"x":0.0,"y":0.0},"m_YawLimit":{"x":0.0,"y":0.0}},"m_UnCrouchOptions":1},"m_Renderers":[]}
+X
+S	GearItemInteractabilityControl, Assembly-CSharp	1	{"m_InteractiveOnStart":false,"m_InvisibleToRaycasts":true,"m_AttachmentTransform":{"instanceID":"@t24"}}
+S	ObjectGuid, Assembly-CSharp	1	{}
+N	23	22	1	24	Untagged	CarTruckRightVisorHinge	0.02694 0.01117 0.10041 0 0 0 1 1 1 1
+S	iTweenEvent, Assembly-CSharp	1	{"tweenName":"open","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":-0.1599999964237213,"y":0.0,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+S	iTweenEvent, Assembly-CSharp	1	{"tweenName":"close","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":0.1599999964237213,"y":0.0,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+N	24	23	1	24	Metal	OBJ_CarTruckRightVisor	-0.03294 -0.00447 -0.08391 0 0 0 1 1 1 1
+F	CarTruckRightVisorMesh@~OBJ_CarTruck/OBJ_CarTruckRightVisor.fbx
+R	!OBJ_CarTruck_A01.mat	1	1	1	0	1
+K	CarTruckRightVisorMesh@~OBJ_CarTruck/OBJ_CarTruckRightVisor.fbx	0	0	1
+N	25	0	1	19	Untagged	CarTruckLeftFrontDoor_Prefab	0 0 0 0 0 0 1 1 1 1
+F	Cube
+S	VehicleDoor, Assembly-CSharp	1	{"m_DefaultHoverText":{"m_LocalizationID":""},"m_EventEntries":[],"m_DefaultHoldText":{"m_LocalizationID":""},"m_DefaultHoldTime":0.0,"m_OpenAudio":"Play_SndMechMetalPickupDoorOpen1","m_CloseAudio":"Play_SndMechMetalPickupDoorClose1","m_CameraDummy":{"instanceID":"@n33"},"m_ExitPoint":{"instanceID":"@n26"},"m_ItemDropBox":{"instanceID":"@c34.0"},"m_Bed":{"instanceID":"@c2.0"},"m_BlockSavingWhileInside":false}
+X
+S	ObjectGuid, Assembly-CSharp	1	{}
+N	26	25	1	19	Untagged	ExitPointLeftFront	-1.81913 0.81144 0.63751 0 0 0 1 1 1 1
+N	27	25	1	19	Untagged	CarTruckLeftFrontDoorHinge	-0.997 1.014 1.246 0 0 0 1 1 1 1
+S	iTweenEvent, Assembly-CSharp	0	{"tweenName":"open","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":0.0,"y":0.03799999877810478,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+S	iTweenEvent, Assembly-CSharp	0	{"tweenName":"close","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":0.0,"y":-0.03799999877810478,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+N	28	27	1	19	Untagged	Obj_CarTruckLeftDoorMesh_B	0.0028 0.175 0.003 -0 -0 -0 1 1 1 1
+X
+K	Obj_CarTruckLeftDoorMesh_B_LOD2@~OBJ_CarTruck/Obj_CarTruckLeftDoorMesh_B.fbx	0	0	1
+N	29	28	1	0	Untagged	Obj_CarTruckLeftDoorMesh_B_LOD0	-0 0 0 0 -0 -0 1 1 1 1
+F	-
+R	!OBJ_CarTruck_A01.mat	1	1	1	1	1
+N	32	27	1	19	Metal	OBJ_CarTruckLeftDoorGlass	0.0028 0.17 0.009 -0 -0 -0 1 1 1 1.0148
+F	CarTruckLeftDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckLeftDoorGlass.fbx
+R	!OBJ_CarTruckGlass_Mat.mat	1	1	1	0	1
+K	CarTruckLeftDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckLeftDoorGlass.fbx	0	0	1
+N	33	25	1	0	Untagged	FrontLeftCameraDummy	-0.429 1.648 0.277 0 0 0 1 1 1 1
+N	34	25	1	2	Untagged	ItemDropArea	-0.55667 0.89338 0.889 0 0 0 1 0.70389 0.47878 0.88
+B	0.10976 -0.44438 0.27128 0.78048 0.11125 0.41686	1	1
+N	35	25	1	0	Untagged	OBJ_CarTruckDoor	-0.99424 1.189 1.249 0 0 0 1 1 1 1
+X
+N	36	35	1	0	Untagged	OBJ_CarTruckDoorEXT_LOD0	-0 0 0 0 -0 -0 1 1 1 1
+F	OBJ_CarTruckDoorEXT_LOD0@~OBJ_CarTruck/OBJ_CarTruckDoor.fbx
+R	!OBJ_CarTruck_A01.mat	1	1	1	1	1
+N	39	35	1	0	Untagged	Obj_CarTrucktDoorINT_LOD0	0.14355 0.22655 -1.22507 0 -0 -0 1 1 1 1
+F	Obj_CarTrucktDoorINT_LOD0@~OBJ_CarTruck/OBJ_CarTruckDoor.fbx
+R	!OBJ_CarSedanInterior_A.mat	1	1	1	1	1
+N	42	0	1	19	Untagged	CarTruckHoodDoorAndSnow_Prefab	0 0 0 0 0 0 1 1 1 1
+F	Cube
+S	ObjectAnim, Assembly-CSharp	1	{"m_Target":{"instanceID":"@n43"}}
+S	OpenClose, Assembly-CSharp	1	{"m_DefaultHoverText":{"m_LocalizationID":""},"m_EventEntries":[],"m_DefaultHoldText":{"m_LocalizationID":""},"m_DefaultHoldTime":0.0,"m_HUD":{"m_PanelReference":{"instanceID":"@aPanel_HUD_Reference"}},"m_LocalizedDisplayName":{"m_LocalizationID":"GAMEPLAY_Hood"},"m_OpenAudioEvent":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/C425C3B9-FE7F-4028-93D3-56CC1655DECA.asset"}},"m_CloseAudioEvent":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/933E63FE-43C8-4365-BEC3-DFBEEA036668.asset"}},"m_OpenAudio":"","m_CloseAudio":"","m_ReverseAnimLocator":{"instanceID":0},"m_AllowInteractionWhileCarrying":false,"m_StartOpened":false,"m_IsBlocked":false,"m_DisableOnClose":false,"m_DisableOnOpen":false,"m_DisableCollisionDuringAnimation":false,"m_SendInteractionCompleteEvent":false,"m_AnimParameter_IsOpen":"IsOpen","m_AnimParameter_SpeedMultiplier":"OpenCloseSpeedMultiplier","m_LinkedObjects":[],"m_NavmeshObstaclePadding":0.0,"m_TimelinePlayback":{"instanceID":0},"m_OpenTimelineInfo":{"m_TimelineReference":{"m_AssetGUID":"","m_SubObjectName":"","m_SubObjectType":""},"m_SkipDisableCrouch":false,"m_BindingAnimator":{"instanceID":0},"m_BindingTrackName":"","m_SyncBone":{"instanceID":0},"m_WrapMode":2,"m_TimeToSyncPlayerToSyncBone":0.0,"m_TimeToTransitionOut":0.0,"m_DesiredFov":0.0,"m_UnloadAfterPlay":true,"m_PlayerTimelineFlags":1,"m_OptionalPlayerCameraRotation":{"m_AllowPlayerFreeCameraLook":false,"m_HoldPlayerFreeCameraLookForNextTimeline":false,"m_PitchLimit":{"x":0.0,"y":0.0},"m_YawLimit":{"x":0.0,"y":0.0}},"m_UnCrouchOptions":1},"m_CloseTimelineInfo":{"m_TimelineReference":{"m_AssetGUID":"","m_SubObjectName":"","m_SubObjectType":""},"m_SkipDisableCrouch":false,"m_BindingAnimator":{"instanceID":0},"m_BindingTrackName":"","m_SyncBone":{"instanceID":0},"m_WrapMode":2,"m_TimeToSyncPlayerToSyncBone":0.0,"m_TimeToTransitionOut":0.0,"m_DesiredFov":0.0,"m_UnloadAfterPlay":true,"m_PlayerTimelineFlags":1,"m_OptionalPlayerCameraRotation":{"m_AllowPlayerFreeCameraLook":false,"m_HoldPlayerFreeCameraLookForNextTimeline":false,"m_PitchLimit":{"x":0.0,"y":0.0},"m_YawLimit":{"x":0.0,"y":0.0}},"m_UnCrouchOptions":1},"m_Renderers":[]}
+X
+S	ObjectGuid, Assembly-CSharp	1	{}
+N	43	42	1	19	Untagged	CarTruckHoodHinge	0.0005 1.4402 1.419 0 0 0 1 1 1 1
+S	iTweenEvent, Assembly-CSharp	1	{"tweenName":"open","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":-0.10000000149011612,"y":0.0,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+S	iTweenEvent, Assembly-CSharp	1	{"tweenName":"close","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":0.10000000149011612,"y":0.0,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+N	44	43	1	19	Snow	OBJ_SnowCarTruckHood_Prefab	0.026 -0.087 0.62809 -0 -0 -0 1 0.96162 0.96162 0.96162
+X
+N	45	44	1	19	Snow	Obj_SnowCarTruckHood_LOD0	-0.00007 0.06993 0.04876 0 -0 -0 1 1 1 1
+F	Obj_SnowCarTruckHood_LOD0@~OBJ_CarTruck/OBJ_SnowCarTruckHood.fbx
+R	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	1	1	1	1	1
+K	Obj_SnowCarTruckHood_LOD0@~OBJ_CarTruck/OBJ_SnowCarTruckHood.fbx	0	0	1
+N	47	43	1	19	Metal	OBJ_CarTruckHood_A	0.01 -0.08397 0.632 -0 -0 -0 1 1 1 1
+X
+K	OBJ_CarTruckHood_LOD2@~OBJ_CarTruck/OBJ_CarTruckHood_A.fbx	0	0	1
+N	48	47	1	19	Untagged	OBJ_CarTruckHood_LOD0	-0 0 0 0 -0 -0 1 1 1 1
+F	OBJ_CarTruckHood_LOD0@~OBJ_CarTruck/OBJ_CarTruckHood_A.fbx
+R	!OBJ_CarTruck_B.mat	1	1	1	1	1
+N	51	0	1	18	Untagged	CarTruckGloveBox_Prefab	0.5077 1.4049 1.1157 0.00142 0.04616 0.03072 -0.99846 1 1 1
+F	Cube
+S	ObjectAnim, Assembly-CSharp	1	{"m_Target":{"instanceID":"@n52"}}
+S	Container, Assembly-CSharp	1	{"m_DecorationItems":[],"m_ScriptedItemPrefabs":[],"m_ScriptedItemFilter":[],"m_ContainerFilterName":"GAMEPLAY_FilterAll","m_ContainerSortName":"GAMEPLAY_SortAlphabetic","m_DestoryPending":false,"m_Restored":true,"m_MarkedInactiveInSaveData":false,"m_LocalizedDisplayName":{"m_LocalizationID":"GAMEPLAY_GloveBox"},"m_EmptyPostfixOverride":{"m_LocalizationID":""},"m_SearchedPostfixOverride":{"m_LocalizationID":""},"m_Capacity":{"m_Units":5000000000},"m_SpawnChance":100.0,"m_IsCorpse":false,"m_CanStickToGroundAfterBreakdown":false,"m_DisableSerialization":false,"m_AllowDropAll":false,"m_AllowDeployDecorationItem":false,"m_DefaultFilter":0,"m_FilterLocked":false,"m_ShowOnlyGearType":4,"m_OnlyShowSpecifiedGearType":false,"m_StartSelectionMode":0,"m_StartInspected":false,"m_OpenAudio":"Play_SndMechGloveboxOpen1","m_CloseAudio":"Play_SndMechGloveboxClose1","m_SearchAudio":"Play_SearchGlovebox","m_LootTableData":{"instanceID":0},"m_LockedLootTableData":{"instanceID":0},"m_LootTablePrefab":{"instanceID":0},"m_LockedLootTablePrefab":{"instanceID":0},"m_ChanceEmpty":25.0,"m_MinRandomItems":1,"m_MaxRandomItems":2,"m_MinRandomItemsLocked":0,"m_MaxRandomItemsLocked":0,"m_SkipInspectVO":false,"m_DecayScalar":1.0,"m_MissionSupplyObjectiveId":"","m_MissionObject":{"instanceID":0},"m_ContainerPanel":{"m_PanelReference":{"instanceID":"@aPanel_Container_Reference"}},"m_SkinnedMeshRenderers":{"instanceID":0},"m_DynamicMeshPieces":[]}
+X
+S	ContainerInteraction, Assembly-CSharp	1	{"m_DefaultHoverText":{"m_LocalizationID":"GAMEPLAY_GloveBox"},"m_EventEntries":[],"m_DefaultHoldText":{"m_LocalizationID":""},"m_DefaultHoldTime":0.0,"m_HUD":{"m_PanelReference":{"instanceID":"@aPanel_HUD_Reference"}}}
+S	ObjectGuid, Assembly-CSharp	1	{}
+N	52	51	1	18	Untagged	CarTruckGloveBoxLidHinge	0 -0.0569 -0.0441 -0.0096 0.99995 -0 -0 1 1 1
+S	iTweenEvent, Assembly-CSharp	1	{"tweenName":"open","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":0.11999999731779099,"y":0.0,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+S	iTweenEvent, Assembly-CSharp	1	{"tweenName":"close","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":-0.11999999731779099,"y":0.0,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+N	53	52	1	18	Metal	OBJ_CarTruckGloveBoxLid	-0.02483 0.05079 -0.01645 -0.02114 -0.99871 0.00186 0.04614 1 1 1
+F	CarTruckGloveBoxLidMesh@~OBJ_CarTruck/OBJ_CarTruckGloveBoxLid.fbx
+R	!OBJ_CarSedanInterior_A.mat	0	1	1	0	1
+B	0 -0 0 0.4674 0.11968 0.096	0	1
+N	54	0	1	24	Untagged	CarTruckFuelCover_Prefab	0.984 1.3508 -0.143 0.00409 -0.02611 -0.0763 -0.99673 1 1 1
+F	Cube
+S	ObjectAnim, Assembly-CSharp	1	{"m_Target":{"instanceID":"@n55"}}
+S	OpenClose, Assembly-CSharp	1	{"m_DefaultHoverText":{"m_LocalizationID":""},"m_EventEntries":[],"m_DefaultHoldText":{"m_LocalizationID":""},"m_DefaultHoldTime":0.0,"m_HUD":{"m_PanelReference":{"instanceID":0}},"m_LocalizedDisplayName":{"m_LocalizationID":"GAMEPLAY_FuelCover"},"m_OpenAudioEvent":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/B0D5DA12-210F-4168-81B5-9A5697F356A4.asset"}},"m_CloseAudioEvent":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/C216977C-4A2E-4673-A62C-A7168AA0C0CC.asset"}},"m_OpenAudio":"","m_CloseAudio":"","m_ReverseAnimLocator":{"instanceID":0},"m_AllowInteractionWhileCarrying":false,"m_StartOpened":false,"m_IsBlocked":false,"m_DisableOnClose":false,"m_DisableOnOpen":false,"m_DisableCollisionDuringAnimation":false,"m_SendInteractionCompleteEvent":false,"m_AnimParameter_IsOpen":"IsOpen","m_AnimParameter_SpeedMultiplier":"OpenCloseSpeedMultiplier","m_LinkedObjects":[],"m_NavmeshObstaclePadding":0.0,"m_TimelinePlayback":{"instanceID":0},"m_OpenTimelineInfo":{"m_TimelineReference":{"m_AssetGUID":"","m_SubObjectName":"","m_SubObjectType":""},"m_SkipDisableCrouch":false,"m_BindingAnimator":{"instanceID":0},"m_BindingTrackName":"","m_SyncBone":{"instanceID":0},"m_WrapMode":2,"m_TimeToSyncPlayerToSyncBone":0.0,"m_TimeToTransitionOut":0.0,"m_DesiredFov":0.0,"m_UnloadAfterPlay":true,"m_PlayerTimelineFlags":1,"m_OptionalPlayerCameraRotation":{"m_AllowPlayerFreeCameraLook":false,"m_HoldPlayerFreeCameraLookForNextTimeline":false,"m_PitchLimit":{"x":0.0,"y":0.0},"m_YawLimit":{"x":0.0,"y":0.0}},"m_UnCrouchOptions":1},"m_CloseTimelineInfo":{"m_TimelineReference":{"m_AssetGUID":"","m_SubObjectName":"","m_SubObjectType":""},"m_SkipDisableCrouch":false,"m_BindingAnimator":{"instanceID":0},"m_BindingTrackName":"","m_SyncBone":{"instanceID":0},"m_WrapMode":2,"m_TimeToSyncPlayerToSyncBone":0.0,"m_TimeToTransitionOut":0.0,"m_DesiredFov":0.0,"m_UnloadAfterPlay":true,"m_PlayerTimelineFlags":1,"m_OptionalPlayerCameraRotation":{"m_AllowPlayerFreeCameraLook":false,"m_HoldPlayerFreeCameraLookForNextTimeline":false,"m_PitchLimit":{"x":0.0,"y":0.0},"m_YawLimit":{"x":0.0,"y":0.0}},"m_UnCrouchOptions":1},"m_Renderers":[]}
+X
+S	ObjectGuid, Assembly-CSharp	1	{}
+N	55	54	1	24	Untagged	CarTruckFuelCoverHinge	-0.0296 0.0552 -0.0039 0.00409 -0.02611 -0.0763 0.99673 1 1 1
+S	iTweenEvent, Assembly-CSharp	1	{"tweenName":"open","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":0.0,"y":0.0,"z":0.11999999731779099}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+S	iTweenEvent, Assembly-CSharp	1	{"tweenName":"close","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":0.0,"y":0.0,"z":-0.11999999731779099}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+N	56	55	1	24	Metal	OBJ_CarTruckFuelCover	0.01592 -0.05191 -0.00544 0 0 0 1 1 1 1
+F	CarTruckFuelCoverMesh@~OBJ_CarTruck/OBJ_CarTruckFuelCover.fbx
+R	!OBJ_CarTruck_A01.mat	1	1	1	0	1
+K	CarTruckFuelCoverMesh@~OBJ_CarTruck/OBJ_CarTruckFuelCover.fbx	0	0	1
+N	57	0	1	9	Metal	OBJ_CarTruckBase_Prefab	0 0 0 0 0 0 1 1 1 1
+S	Audio.SimpleAudio.PlayAudioSimple, Assembly-CSharp	0	{"m_IsGameObjectStatic":true,"m_Event":{"idInternal":0,"valueGuidInternal":[],"WwiseObjectReference":{"instanceID":"@aAssets/Wwise/ScriptableObjects/Event/8A51EE79-BC65-4C39-A8F5-D439E0C663E4.asset"}},"m_EventName":"","m_Radius":500.0,"m_StopWhenDisabled":false,"m_TrackPosition":false}
+K	OBJ_CarTruckBaseMesh_A_LOD2@~OBJ_CarTruck/OBJ_CarTruckBaseMesh_A.fbx	0	0	1
+N	58	57	1	9	Untagged	OBJ_CarTruckBaseMesh_A	0 0 0 -0 -0 -0 1 1 1 1
+X
+X
+N	59	58	1	9	Untagged	OBJ_CarTruckBaseMesh_A_LOD0	-0 0 0 0 -0 -0 1 1 1 1
+F	OBJ_CarTruckBaseMesh_A_LOD0@~OBJ_CarTruck/OBJ_CarTruckBaseMesh_A.fbx
+R	!OBJ_CarTruck_A01.mat|!OBJ_CarTruckWheels_A01.mat	1	1	1	1	1
+N	62	57	1	9	Metal	OBJ_CarTruckEngine_Prefab	0 0 0 0 0 0 1 1 1 1
+X
+K	OBJ_TruckEngine_LOD2@~OBJ_CarTruck/OBJ_CarTruckEngine.fbx	0	0	1
+N	63	62	1	9	Untagged	OBJ_TruckEngine_LOD0	-0 0 0 0 -0 -0 1 1 1 1
+F	OBJ_TruckEngine_LOD0@~OBJ_CarTruck/OBJ_CarTruckEngine.fbx
+R	!OBJ_CarTruck_A01.mat	1	1	1	1	1
+N	66	0	1	0	Untagged	OBJ_CarTruckInteriorDetail_Prefab	0 0 0 0 0 0 1 1 1 1
+N	67	66	1	0	Untagged	OBJ_CarTruckInterior_A_Prefab	0 0 0 0 0 0 1 1 1 1
+X
+K	_OBJ_TruckInterior_A_LOD2@~OBJ_CarTruck/OBJ_CarTruckInterior_A.fbx	0	0	1
+N	68	67	1	0	Untagged	_OBJ_TruckInterior_A_LOD0	-0 0 0 0 -0 -0 1 1 1 1
+F	_OBJ_TruckInterior_A_LOD0@~OBJ_CarTruck/OBJ_CarTruckInterior_A.fbx
+R	!OBJ_CarSedanInterior_A.mat	1	1	1	1	1
+N	71	0	1	0	Untagged	OBJ_CarTruckFrontGlass_Prefab	0 0 0 0 0 0 1 1 1 1
+X
+N	72	71	1	0	Glass	OBJ_CarTruckFrontGlass_LOD0	0 0 0 -0 -0 -0 1 1 1 1
+F	CarTruckFrontGlassMesh@~OBJ_CarTruck/OBJ_CarTruckFrontGlass.fbx
+R	!OBJ_CarTruckGlass_Mat.mat	1	1	1	0	1
+K	CarTruckFrontGlassMesh@~OBJ_CarTruck/OBJ_CarTruckFrontGlass.fbx	0	0	1
+N	73	0	1	0	Untagged	OBJ_CarTruckRearGlass_Prefab	0 0 0 0 0 0 1 1 1 1
+X
+N	74	73	1	0	Glass	OBJ_CarTruckRearGlass_LOD0	0 0 0 -0 -0 -0 1 1 1 1
+F	CarTruckRearGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRearGlass.fbx
+R	!OBJ_CarTruckGlass_Mat.mat	1	1	1	0	1
+K	CarTruckRearGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRearGlass.fbx	0	0	1
+N	75	0	1	19	Untagged	CarTruckRadio_Prefab	0.012 1.313 1.068 0 0 0 1 0.30392 0.12292 0.13763
+B	0 0 0 1 1 1	0	1
+S	AudioToggle, Assembly-CSharp	1	{"m_LoopAudio":"PLAY_SNDELECCARRADIOONNOBUZZ","m_TurnOffAudio":"PLAY_SNDELECCARRADIOOFF","m_StartOn":false}
+S	TLD.Interactions.SimpleInteraction, Assembly-CSharp	1	{"m_DefaultHoverText":{"m_LocalizationID":"GAMEPLAY_Radio"},"m_EventEntries":[{"m_EventType":2,"m_Event":{"m_PersistentCalls":{"m_Calls":[{"m_Target":{"instanceID":"@c75.1"},"m_TargetAssemblyTypeName":"AudioToggle, Assembly-CSharp","m_MethodName":"PerformInteraction","m_Mode":1,"m_Arguments":{"m_ObjectArgument":{"instanceID":0},"m_ObjectArgumentAssemblyTypeName":"UnityEngine.Object, UnityEngine","m_IntArgument":0,"m_FloatArgument":0.0,"m_StringArgument":"","m_BoolArgument":false},"m_CallState":2}]}}}],"m_EnableInSafehouseEditMode":false}
+N	76	0	1	9	Snow	Obj_SnowCarTRuckTrunk_Prefab	0.0006 0.06979 -0.06918 0 0 0 1 1.4 1.4 1.4
+X
+N	77	76	1	9	Untagged	Obj_SnowCarTRuckTrunk_LOD0	0.00412 0.68224 -1.10061 0 -0 -0 1 1 1 1
+F	Obj_SnowCarTRuckTrunk_LOD0@~OBJ_CarTruck/Obj_SnowCarTRuckTrunk.fbx
+R	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	1	1	1	1	1
+N	79	0	1	9	Snow	OBJ_SnowCarTruckTop_Prefab	0 -0.042 0 0 0 0 1 1.48763 1.48763 1.48763
+X
+N	80	79	1	9	Untagged	Obj_SnowCarTruckTop_LOD0	-0 1.44059 0.10005 0 -0 -0 1 1 1 1
+F	Obj_SnowCarTruckTop_LOD0@~OBJ_CarTruck/OBJ_SnowCarTruckTop.fbx
+R	Assets/ArtAssets/Materials/Global/TRN_Snow_A11.mat	1	1	1	1	1
+N	82	0	1	9	Untagged	OBJ_CarTruckTires_B_Prefab	0 0 0 0 0 0 1 1 1 1
+X
+K	OBJ_CarTruckTires_B_LOD2@~OBJ_CarTruck/OBJ_CarTruckTires_B.fbx	0	0	1
+N	83	82	1	9	Untagged	OBJ_CarTruckTires_B_LOD0	-0 0 0 0 -0 -0 1 1 1 1
+F	OBJ_CarTruckTires_B_LOD0@~OBJ_CarTruck/OBJ_CarTruckTires_B.fbx
+R	!OBJ_CarTruckWheels_A01.mat	1	1	1	1	1
+N	84	0	1	19	Untagged	CarTruckRightFrontDoor_Prefab	0 0 0 -0 -0 -0 1 1 1 1
+F	Cube
+S	VehicleDoor, Assembly-CSharp	1	{"m_DefaultHoverText":{"m_LocalizationID":""},"m_EventEntries":[],"m_DefaultHoldText":{"m_LocalizationID":""},"m_DefaultHoldTime":0.0,"m_OpenAudio":"Play_SndMechMetalCarDoorOpen1","m_CloseAudio":"Play_SndMechMetalCarDoorClose1","m_CameraDummy":{"instanceID":"@n92"},"m_ExitPoint":{"instanceID":"@n85"},"m_ItemDropBox":{"instanceID":"@c93.0"},"m_Bed":{"instanceID":"@c2.0"},"m_BlockSavingWhileInside":false}
+X
+S	ObjectGuid, Assembly-CSharp	1	{}
+N	85	84	1	0	Untagged	ExitPointRightFront	1.783 0.81 0.501 0 0 0 1 1 1 1
+N	86	84	1	19	Untagged	CarTruckRightFrontDoorHinge	1.013 1.065 1.2446 0 0 0 1 1 1 1
+S	iTweenEvent, Assembly-CSharp	0	{"tweenName":"open","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":0.0,"y":-0.03799999877810478,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+S	iTweenEvent, Assembly-CSharp	0	{"tweenName":"close","playAutomatically":false,"delay":0.0,"type":23,"showIconInInspector":true,"keys":["amount","time"],"indexes":[0,0],"metadatas":["",""],"ints":[],"floats":[1.0],"bools":[],"strings":[],"vector3s":[{"x":0.0,"y":0.03799999877810478,"z":0.0}],"colors":[],"spaces":[],"easeTypes":[],"loopTypes":[],"gameObjects":[],"transforms":[],"audioClips":[],"audioSources":[],"vector3Arrays":[],"transformArrays":[],"paths":[]}
+N	87	86	1	19	Untagged	Obj_CarTruckRightDoorMesh_B	-0.005 0.124 0.003 -0 -0 -0 1 1 1 1
+X
+K	CarTruckRightDoorMesh_B_LOD2@~OBJ_CarTruck/Obj_CarTruckRightDoorMesh_B.fbx	0	0	1
+N	88	87	1	0	Untagged	CarTruckRightDoorMesh_B_LOD0	-0 0 0 0 -0 -0 1 1 1 1
+F	-
+R	!OBJ_CarTruck_A01.mat	1	1	1	1	1
+N	91	86	1	19	Metal	OBJ_CarTruckRightDoorGlass	-0.005 0.113 0.01252 -0 -0 -0 1 1 1.01211 1.0145
+F	CarTruckRightDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRightDoorGlass.fbx
+R	!OBJ_CarTruckGlass_Mat.mat	1	1	1	0	1
+K	CarTruckRightDoorGlassMesh@~OBJ_CarTruck/OBJ_CarTruckRightDoorGlass.fbx	0	0	1
+N	92	84	1	0	Untagged	FrontRightCameraDummy	0.445 1.648 0.284 0 0 0 1 1 1 1
+N	93	84	1	2	Untagged	ItemDropArea	0.47696 0.85796 0.888 0 0 0 1 0.67084 0.39907 0.88
+B	0.10976 -0.44438 0.27128 0.78048 0.11125 0.41686	1	1
+N	94	84	1	0	Metal	OBJ_CarTruckDoor	0.99663 1.189 1.2562 0 0 0 1 -1 1 1
+X
+N	95	94	1	0	Untagged	OBJ_CarTruckDoorEXT_LOD0	-0 0 0 0 -0 -0 1 1 1 1
+F	OBJ_CarTruckDoorEXT_LOD0@~OBJ_CarTruck/OBJ_CarTruckDoor.fbx
+R	!OBJ_CarTruck_A01.mat	1	1	1	1	1
+N	98	94	1	0	Untagged	Obj_CarTrucktDoorINT_LOD0	0.14355 0.22655 -1.22507 0 -0 -0 1 1 1 1
+F	Obj_CarTrucktDoorINT_LOD0@~OBJ_CarTruck/OBJ_CarTruckDoor.fbx
+R	!OBJ_CarSedanInterior_A.mat	1	1	1	1	1

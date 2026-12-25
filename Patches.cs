@@ -64,6 +64,15 @@ namespace WorkingVehicles
             Patch(h, typeof(SaveGameSystem), "RestoreGlobalData", new[] { typeof(string) }, "PostLoadGame");
             Patch(h, typeof(PlayerManager), "SetGearTransformForInspection", new Type[0], "PostInspection");
             Patch(h, typeof(PlayerManager), "UpdateGearTransformForInspection", new Type[0], "PostInspection");
+            // seated, "Leave vehicle" only while looking toward the door (the game offers it whatever you look at)
+            Patch(h, typeof(PlayerManager), "GetInteractiveObjectUnderCrosshairs", new[] { typeof(float) }, "PostUnderCrosshairs");
+            Patch(h, typeof(IceCrackingTrigger), "FallInWater", new Type[0], null, "PreFallInWater");
+            Patch(h, typeof(Wind), "PlayerShelteredFromWind", new Type[0], "PostSheltered");
+            Patch(h, typeof(Wind), "UpdateWindOcclusion", new Type[0], "PostOcclusion");
+            Patch(h, typeof(Wind), "GetWindChill", new Type[0], "PostWindChill");
+            Patch(h, typeof(Weather), "GetCurrentWindchill", new Type[0], "PostWindChill");
+            Patch(h, typeof(Weather), "GetCurrentTemperatureWithWindchill", new Type[0], null, "PreFeel");
+            Patch(h, typeof(Freezing), "CalculateBodyTemperature", new Type[0], null, "PreFeel");
             Patch(h, typeof(GearItem), "LoadGearItemPrefab", new[] { typeof(string) }, null, "PreNameBase");
             Patch(h, typeof(GearItem), "InstantiateGearItem", new[] { typeof(string) }, null, "PreNameBase");
             // every overload that takes the prefab by name (their last arguments changed between game versions)
@@ -95,8 +104,76 @@ namespace WorkingVehicles
             catch (Exception e) { MelonLoader.MelonLogger.Warning("[Patches] " + method + ": " + e.Message); }
         }
 
-        public static void PostSaveGame() { ModRef.SyncNow(); try { Persistence.Confirm(); } catch (Exception) { } }
-        public static void PostLoadGame() { try { Persistence.Revert(); } catch (Exception) { } ModRef.Reverted(); }
+        /// <summary>
+        /// Thin ice does not break while the player sits in a vehicle: the game would drop them in the water and put them back on the shore while
+        /// the vehicle stays where it is. Vehicles stop before it (Mod.IceSpeed); this is for one that was already standing on it.
+        /// </summary>
+        public static bool PreFallInWater(IceCrackingTrigger __instance)
+        {
+            if (ModRef.Instance == null || !ModRef.Instance.InVehicle) return true;
+            __instance.m_IceCrackingTimer = __instance.m_SecondsBeforeIceCracks;
+            return false;
+        }
+
+        public static void PostUnderCrosshairs(ref GameObject __result)
+        {
+            try
+            {
+                Mod m = ModRef.Instance;
+                if (m == null) return;
+                if (m.Riding) __result = m.RiderAim();
+                else if (__result != null && (m.OwnButton || m.HideExit(__result) || m.OutOfReach(__result))) __result = null;
+            }
+            catch (Exception) { }
+        }
+
+        // For the game, whoever sits in a vehicle is out of the wind: not on the snowmobile, where only what stands in the way of the wind counts.
+        static float windLookT; static bool windCut;
+        static bool RiderSheltered(Wind w)
+        {
+            if (Time.realtimeSinceStartup >= windLookT)
+            {
+                windLookT = Time.realtimeSinceStartup + 0.5f;
+                windCut = w.IsPositionOccludedFromWind(GameManager.GetMainCamera().transform.position);
+            }
+            return windCut;
+        }
+        public static void PostSheltered(Wind __instance, ref bool __result)
+        {
+            try { if (__result && ModRef.Instance != null && ModRef.Instance.Riding) __result = RiderSheltered(__instance); } catch (Exception) { }
+        }
+        public static void PostOcclusion(Wind __instance)
+        {
+            try { if (ModRef.Instance != null && ModRef.Instance.Riding && __instance.m_PlayerOccluded) __instance.m_PlayerOccluded = RiderSheltered(__instance); } catch (Exception) { }
+        }
+        internal static int chillAsked;
+        static float RiderChill()
+        {
+            Wind w = GameManager.GetWindComponent();
+            float less = w.m_OcclusionReduceWindchillPercent;       // what the game takes off behind a wall
+            chillAsked++;
+            return w.GetBaseWindChill() * (RiderSheltered(w) ? 1f - Mathf.Clamp01(less > 1f ? less / 100f : less) : 1f);
+        }
+        /// <summary>The body reads the wind chill where the game left it: zero for whoever sits in a vehicle.</summary>
+        public static void PreFeel()
+        {
+            try { if (ModRef.Instance != null && ModRef.Instance.Riding) GameManager.GetWindComponent().m_WindChill = RiderChill(); } catch (Exception) { }
+        }
+        public static void PostWindChill(ref float __result)
+        {
+            try { if (ModRef.Instance != null && ModRef.Instance.Riding) __result = RiderChill(); } catch (Exception) { }
+        }
+
+        static PropertyInfo saveName;
+        public static void PostSaveGame(object __0)
+        {
+            ModRef.SyncNow();
+            try { Persistence.Confirm(); } catch (Exception) { }
+            string name = null;                            // by reflection: its base class is in another assembly of the game; without a name, it goes to the disk at once
+            try { if (saveName == null) saveName = typeof(SlotData).GetProperty("m_InternalName"); if (__0 != null && saveName != null) name = (string)saveName.GetValue(__0); } catch (Exception) { }
+            SavedFiles.Saved(name);
+        }
+        public static void PostLoadGame(string __0) { try { Persistence.GameLoaded(__0); } catch (Exception) { } ModRef.Reverted(); }
 
         public static void PostInspection(PlayerManager __instance)
         {
@@ -199,8 +276,22 @@ namespace WorkingVehicles
         {
             ModGear mg = CamperKit.Of(__instance); if (mg != null) { __result = mg.Description; return; }
             int t;
-            if (PartItems.IsPart(__instance, out t))
-                __result = L.T("Pieza del motor de la camioneta. Se instala desde el menú del motor (mirá el motor con el capó abierto). Estado: ", "Truck engine part. Install it from the engine menu (inspect the engine with the hood open). Condition: ") + Parts.Pct(__instance.GetNormalizedCondition()) + ".";
+            if (PartItems.IsPart(__instance, out t) && t == Parts.Turbo)
+                __result = L.T("Turbo del motor diésel de 6 cilindros del bus de la prisión. Sin él el bus anda, pero con menos fuerza. Se instala desde el menú del motor del bus. Estado: ", "Turbocharger of the prison bus's 6-cylinder diesel. The bus runs without it, only with less power. Install it from the bus's engine menu. Condition: ") + Parts.Pct(__instance.GetNormalizedCondition()) + ".";
+            else if (PartItems.IsPart(__instance, out t) && t == Parts.GlowPlugs)
+                __result = L.T("Los seis calentadores del motor diésel del bus de la prisión: calientan los cilindros para el arranque en frío. Sin ellos el bus no arranca. Estado: ", "The six glow plugs of the prison bus's diesel: they warm the cylinders for a cold start. The bus does not start without them. Condition: ") + Parts.Pct(__instance.GetNormalizedCondition()) + ".";
+            else if (PartItems.IsPart(__instance, out t) && Parts.BusType(t))
+                __result = L.T("Pieza del motor diésel de 6 cilindros del bus de la prisión: no sirve en las camionetas ni en los autos. Se instala desde el menú del motor del bus. Estado: ", "Part of the prison bus's 6-cylinder diesel: it does not fit the trucks or the cars. Install it from the bus's engine menu. Condition: ") + Parts.Pct(__instance.GetNormalizedCondition()) + ".";
+            else if (PartItems.IsPart(__instance, out t) && Parts.KindOf(t) == Parts.Stroke)
+                __result = L.T("Pieza del motor de dos tiempos de la moto de nieve Sykoo Sunday 1990: no sirve en ningún otro vehículo. Se instala desde el menú del motor. Estado: ", "Part of the two-stroke engine of the Sykoo Sunday Snowmobile 1990: it does not fit any other vehicle. Install it from the engine menu. Condition: ") + Parts.Pct(__instance.GetNormalizedCondition()) + ".";
+            else if (PartItems.IsPart(__instance, out t) && Parts.KindOf(t) == Parts.Six)
+                __result = L.T("Pieza del motor de seis cilindros en línea de la Foster G1, la Caprolet Gustav y la Menzer Denz Wagon: sirve en las tres y en ningún otro vehículo. Se instala desde el menú del motor. Estado: ", "Part of the inline six of the Foster G1, the Caprolet Gustav and the Menzer Denz Wagon: it fits all three, and no other vehicle. Install it from the engine menu. Condition: ") + Parts.Pct(__instance.GetNormalizedCondition()) + ".";
+            else if (PartItems.IsPart(__instance, out t) && Parts.KindOf(t) == Parts.Modern)
+                __result = L.T("Pieza del motor V8 a inyección de la Menzer Denz 420top, la Caprolet Suburbia, el Foster Stallion y el Foster Stormbird: sirve en los cuatro y en ningún otro vehículo. Se instala desde el menú del motor. Estado: ", "Part of the fuel-injected V8 of the Menzer Denz 420top, the Caprolet Suburbia, the Foster Stallion and the Foster Stormbird: it fits all four, and no other vehicle. Install it from the engine menu. Condition: ") + Parts.Pct(__instance.GetNormalizedCondition()) + ".";
+            else if (PartItems.IsPart(__instance, out t) && Parts.KindOf(t) == Parts.Eight)
+                __result = L.T("Pieza del motor V8 de los autos más viejos del mod (Cadwell, Oldfield, Foster Nebula, Brazer y Arrow): sirve en todos ellos y en ningún otro vehículo. Se instala desde el menú del motor. Estado: ", "Part of the V8 of the mod's older cars (Cadwell, Oldfield, Foster Nebula, Brazer and Arrow): it fits all of them, and no other vehicle. Install it from the engine menu. Condition: ") + Parts.Pct(__instance.GetNormalizedCondition()) + ".";
+            else if (PartItems.IsPart(__instance, out t))
+                __result = L.T("Pieza del motor de las camionetas y los autos del juego. Se instala desde el menú del motor (mirá el motor con el capó abierto). Estado: ", "Engine part of the game's trucks and cars. Install it from the engine menu (inspect the engine with the hood open). Condition: ") + Parts.Pct(__instance.GetNormalizedCondition()) + ".";
         }
 
         public static void PostIcon(GearItem __instance, ref Texture2D __result)

@@ -63,8 +63,30 @@ namespace WorkingVehicles
             /* Compresor de A/C */      new[] { new[] { Metal, 2 }, new[] { Cable, 1 }, new[] { Bolt, 1 } },
             /* Motor de arranque */     new[] { new[] { Cable, 2 }, new[] { Metal, 2 }, new[] { Fuse, 1 } },
             /* Ventilador */            new[] { new[] { Metal, 2 }, new[] { Bolt, 1 } },
+            /* Turbo (bus) */           new[] { new[] { Metal, 3 }, new[] { Bolt, 2 }, new[] { Nut, 2 } },
+            /* Calentadores (bus) */    new[] { new[] { Cable, 2 }, new[] { Metal, 1 }, new[] { Fuse, 1 } },
         };
-        static readonly int[] minutes = { 120, 60, 60, 90, 150, 45, 120, 45, 45, 45, 120, 120, 60 };
+        static readonly int[] minutes = { 120, 60, 60, 90, 150, 45, 120, 45, 45, 45, 120, 120, 60, 180, 90 };
+        // the snowmobile's small engine: less of everything, and other things in some of the slots
+        static readonly int[][][] strokeRecipes =
+        {
+            /* Magneto */         new[] { new[] { Cable, 2 }, new[] { Metal, 1 } },
+            /* Spark plug */      new[] { new[] { Cable, 1 }, new[] { Metal, 1 } },
+            /* Ignition coil */   new[] { new[] { Cable, 2 }, new[] { Metal, 1 } },
+            /* Fan shroud */      new[] { new[] { Metal, 1 }, new[] { Bolt, 1 } },
+            /* Head */            new[] { new[] { Metal, 2 }, new[] { Bolt, 2 }, new[] { Nut, 2 } },
+            /* Gasket */          new[] { new[] { Metal, 1 } },
+            /* Cylinder */        new[] { new[] { Metal, 3 }, new[] { Bolt, 1 } },
+            /* Drive belt */      new[] { new[] { Metal, 1 } },
+            /* Belt guard */      new[] { new[] { Metal, 1 }, new[] { Bolt, 1 } },
+            /* Exhaust */         new[] { new[] { Metal, 3 }, new[] { Bolt, 1 } },
+            /* Carburetor */      new[] { new[] { Metal, 1 }, new[] { Bolt, 1 } },
+            /* Recoil starter */  new[] { new[] { Metal, 1 }, new[] { Bolt, 1 } },
+            /* Cooling fan */     new[] { new[] { Metal, 1 }, new[] { Bolt, 1 } },
+        };
+        static readonly int[] strokeMinutes = { 90, 30, 60, 45, 90, 30, 120, 45, 30, 90, 60, 60, 45 };
+        static int[][] RecipeOf(int type) { return (Parts.KindOf(type) == Parts.Stroke ? strokeRecipes : recipes)[Parts.Slot(type)]; }
+        static int MinutesOf(int type) { return (Parts.KindOf(type) == Parts.Stroke ? strokeMinutes : minutes)[Parts.Slot(type)]; }
 
         static readonly GearItem[] mat = new GearItem[5];
         static readonly string[] matName = new string[5];
@@ -221,12 +243,17 @@ namespace WorkingVehicles
             return cat;
         }
 
+        /// <summary>The repair materials are still being looked for: the parts must keep going through Prepare.</summary>
+        public static bool Pending { get { return !resolved || (attempts < 6 && NoComplete()); } }
+
         static void Resolve()
         {
             resolved = true;
             attempts++;
             next = Time.unscaledTime + 45f;
-            SortedDictionary<string, bool> cat = Catalog();
+            // the list of every item name (a search through every item of the game) is only made when it is needed
+            SortedDictionary<string, bool> catalog = null;
+            Func<SortedDictionary<string, bool>> Cat = () => catalog ?? (catalog = Catalog());
             tools.Clear();
             int missing = 0;
             for (int m = 0; m < 5; m++)
@@ -240,7 +267,7 @@ namespace WorkingVehicles
                 if (mat[m] == null)
                 {
                     var similar = new List<string>();
-                    foreach (string n in cat.Keys)
+                    foreach (string n in Cat().Keys)
                     {
                         List<string> f = Connectors(n);
                         bool ok = false;
@@ -272,7 +299,7 @@ namespace WorkingVehicles
                 {
                     var sb = new StringBuilder();
                     sb.AppendLine("# Game objects the mod could see (to choose repair materials)");
-                    foreach (string n in cat.Keys) sb.AppendLine(n);
+                    foreach (string n in Cat().Keys) sb.AppendLine(n);
                     string filePath = Path.Combine(Directory.GetCurrentDirectory(), "UserData", "WorkingVehicles_objects.txt");
                     Directory.CreateDirectory(Path.GetDirectoryName(filePath));
                     File.WriteAllText(filePath, sb.ToString(), Encoding.UTF8);
@@ -298,7 +325,7 @@ namespace WorkingVehicles
         {
             try
             {
-                if (g == null || g.gameObject == null || type < 0 || type >= Parts.Count) return;
+                if (g == null || g.gameObject == null || type < 0 || type >= Parts.TypeCount) return;
                 try { Rescue(g, type); } catch (Exception) { }
                 if (!resolved || (attempts < 6 && Time.unscaledTime > next && NoComplete())) Resolve();
                 int id = g.gameObject.GetInstanceID();
@@ -329,7 +356,7 @@ namespace WorkingVehicles
                 var objs = new List<GearItem>();
                 var count = new List<int>();
                 var nameList = new List<string>();
-                foreach (int[] r in recipes[type])
+                foreach (int[] r in RecipeOf(type))
                 {
                     GearItem p = mat[r[0]];
                     if (p == null) continue;
@@ -355,7 +382,7 @@ namespace WorkingVehicles
                 // in the game repairs are measured in percent: each one adds 25 and the cap is 100
                 rep.m_ConditionIncrease = 25f;
                 rep.m_RepairConditionCap = 100f;
-                rep.m_DurationMinutes = minutes[type];
+                rep.m_DurationMinutes = MinutesOf(type);
                 rep.m_NeverFail = true;
                 try { if (string.IsNullOrEmpty(rep.m_RepairAudio)) rep.m_RepairAudio = "Play_RepairingMetal"; } catch (Exception) { }
                 try { rep.InitializeRepairToolChoices(); } catch (Exception) { }

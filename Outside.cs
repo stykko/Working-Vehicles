@@ -14,7 +14,7 @@ namespace WorkingVehicles
     {
         // ------------------------------------------------------------------ engine left running: heard from outside
 
-        readonly Dictionary<Veh, Engine> idling = new Dictionary<Veh, Engine>();
+        readonly Dictionary<Veh, EngineOutside> idling = new Dictionary<Veh, EngineOutside>();
         float idleSaveT;
 
         /// <summary>The engine of this vehicle keeps sounding (from the vehicle itself, 3D) while it is left running.</summary>
@@ -25,10 +25,7 @@ namespace WorkingVehicles
                 if (v == null || v.root == null || !v.isRunning || !v.isTruck || !Settings.Sound()) return;
                 if (!v.root.gameObject.activeInHierarchy || v.Broken || v.WithoutFuel) return;
                 if (idling.ContainsKey(v)) return;
-                var e = new Engine();
-                e.TurnOn(v.root);
-                e.Outdoor();
-                idling[v] = e;
+                idling[v] = new EngineOutside(v);
             }
             catch (Exception ex) { LoggerInstance.Warning("[Engine] could not keep the engine sound outside: " + ex.Message); }
         }
@@ -36,13 +33,13 @@ namespace WorkingVehicles
         void StopIdle(Veh v)
         {
             if (v == null) return;
-            Engine e;
-            if (idling.TryGetValue(v, out e)) { try { e.TurnOff(); } catch (Exception) { } idling.Remove(v); }
+            EngineOutside e;
+            if (idling.TryGetValue(v, out e)) { try { e.Stop(); } catch (Exception) { } idling.Remove(v); }
         }
 
         void ClearIdle()
         {
-            foreach (Engine e in idling.Values) { try { e.TurnOff(); } catch (Exception) { } }
+            foreach (EngineOutside e in idling.Values) { try { e.Stop(); } catch (Exception) { } }
             idling.Clear();
         }
 
@@ -54,7 +51,8 @@ namespace WorkingVehicles
             bool save = false;
             idleSaveT += dt;
             if (idleSaveT > 10f) { idleSaveT = 0f; save = true; }
-            foreach (KeyValuePair<Veh, Engine> kv in idling)
+            float sdt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+            foreach (KeyValuePair<Veh, EngineOutside> kv in idling)
             {
                 Veh v = kv.Key;
                 if (v == current || v.root == null || !v.root.gameObject.activeInHierarchy || !v.isRunning)
@@ -73,7 +71,7 @@ namespace WorkingVehicles
                 }
                 if (Settings.UseFuel())
                 {
-                    v.fuel = Mathf.Max(0f, v.fuel - 0.0002f * dt / DataTank.Capacity);
+                    v.fuel = Mathf.Max(0f, v.fuel - 0.0002f * dt / v.Liters);
                     if (v.fuel <= 0.001f)
                     {
                         v.fuel = 0f;
@@ -85,7 +83,7 @@ namespace WorkingVehicles
                     }
                 }
                 if (save) SaveVeh(v);
-                kv.Value.Update(0f, 0f, dt);
+                kv.Value.Tick(sdt);
             }
             if (stop != null) foreach (Veh v in stop) StopIdle(v);
         }
@@ -95,28 +93,32 @@ namespace WorkingVehicles
         float hillNow;
 
         /// <summary>
-        /// Going uphill the top speed drops (the steeper, the more) and the vehicle slows down by itself. On the flat or downhill nothing changes.
-        /// The slope comes from the terrain normal that Drive() already smooths: its horizontal part has the length sin(angle) and points downhill.
+        /// Sine of the ground's slope along the vehicle's front: + nose up, - nose down (0 on the flat). Comes from the terrain normal
+        /// that Drive() already smooths: its horizontal part has the length sin(angle) and points downhill. The gearbox uses it uphill.
         /// </summary>
-        float ApplyHill(float v, float vmax, float vback, float dt)
+        float SlopeForward()
         {
-            float k = Settings.HillPenalty();
             hillNow = 0f;
-            if (k <= 0.001f || root == null || Mathf.Abs(v) < 0.05f) return v;
+            if (root == null) return 0f;
             Vector3 down = new Vector3(normalSmooth.x, 0f, normalSmooth.z);
-            float sin = down.magnitude;
-            if (sin < 0.03f) return v;
-            Vector3 dir = Flat(root.TransformDirection(fwdLocal)) * Mathf.Sign(v);
-            float up = Mathf.Max(0f, -Vector3.Dot(dir, down / sin)) * sin;        // 0 on the flat or downhill; about 0.09 at 5 degrees, 0.17 at 10, 0.26 at 15
-            hillNow = up;
-            if (up < 0.02f) return v;
-            float top = (v > 0f ? vmax : vback) * Mathf.Lerp(1f, 0.1f, Mathf.Clamp01(up * k / 0.28f));
-            float av = Mathf.Abs(v);
-            if (av <= top) return v;
-            float rate = (6f + 60f * up) * k;
-            return Mathf.Sign(v) * Mathf.MoveTowards(av, top, rate * dt);
+            if (down.sqrMagnitude < 0.0009f) return 0f;
+            float s = -Vector3.Dot(Flat(root.TransformDirection(fwdLocal)), down);
+            hillNow = Mathf.Abs(s);
+            return s;
         }
 
+        // ---- the gear on the screen (bottom right): the gear, a rev bar (red near the limit) and MANUAL / AUTO
+        void DrawGear(float W, float H)
+        {
+            float k = Ui.Sc;
+            var r = new Rect(W - 150f * k, H - 210f * k, 110f * k, 92f * k);
+            Ui.Fill(r, new Color(0.04f, 0.045f, 0.045f, 0.55f));
+            Color c = gearbox.limiter ? Ui.Red : gearbox.gear == Gearbox.Reverse ? Ui.Amber : gearbox.gear == Gearbox.Neutral ? Ui.Gray : Ui.White;
+            Ui.Text(new Rect(r.x, r.y + 4f * k, r.width, 50f * k), gearbox.Label(), 34f, c, TextAnchor.MiddleCenter, true);
+            float rr = Mathf.Clamp01(gearbox.rpm);
+            Ui.Bar(new Rect(r.x + 12f * k, r.y + 60f * k, r.width - 24f * k, 7f * k), rr, rr > 0.9f ? Ui.Red : Ui.Accent);
+            Ui.Text(new Rect(r.x, r.y + 70f * k, r.width, 18f * k), gearbox.auto ? "AUTO" : "MANUAL", 10f, Ui.Gray, TextAnchor.MiddleCenter, false);
+        }
         // ------------------------------------------------------------------ cleaning the snow from outside (engine menu, H key)
 
         const float CleanMaxSeconds = 30f;      // real seconds a vehicle covered in snow (100 %) takes; less snow, less time
@@ -147,7 +149,7 @@ namespace WorkingVehicles
                 cleaning = null; hint = "";
                 return;
             }
-            if ((cleaning.root.position - cam.transform.position).sqrMagnitude > 12f * 12f || Input.GetKeyDown(KeyCode.Backspace))
+            if ((cleaning.root.position - cam.transform.position).sqrMagnitude > 12f * 12f || Keys.Down(KeyCode.Backspace))
             {
                 SaveVeh(cleaning);
                 cleaning = null; hint = "";
@@ -183,7 +185,7 @@ namespace WorkingVehicles
         Collider groundCol;                     // what the vehicle is standing on (set by Ground)
         float surfMul = 1f;                     // speed factor of the surface for cars, eased so there is no sudden jump
         readonly HashSet<string> surfSeen = new HashSet<string>();
-        static readonly string[] roadWords = { "road", "asphalt", "highway", "pavement", "tarmac", "concrete", "street", "bridge", "rail" };
+        static readonly string[] roadWords = { "road", "runway", "asphalt", "highway", "pavement", "tarmac", "concrete", "street", "bridge", "rail" };
 
         /// <summary>True if the ground under the vehicle looks like a road (not the terrain, snow, grass...). Heuristic by collider type and names; the log says what was found.</summary>
         bool OnRoad()
@@ -218,18 +220,25 @@ namespace WorkingVehicles
         void RunOver(Vector3 pos, Vector3 fwd, float dt)
         {
             if (!Settings.RunOver() || Mathf.Abs(vel) < RunOverMin) return;
-            aiScanT -= dt;
-            if (aiScanT <= 0f || aiCache == null)
+            // the game's own list of animals (searching the whole scene for them every half second made driving stutter)
+            Il2CppSystem.Collections.Generic.List<BaseAi> ais = null;
+            try { ais = BaseAiManager.m_BaseAis; } catch { ais = null; }
+            if (ais == null)
             {
-                aiScanT = 0.5f;
-                try { aiCache = UnityEngine.Object.FindObjectsOfType<BaseAi>(); } catch { aiCache = null; }
+                aiScanT -= dt;
+                if (aiScanT <= 0f || aiCache == null)
+                {
+                    aiScanT = 0.5f;
+                    try { aiCache = UnityEngine.Object.FindObjectsOfType<BaseAi>(); } catch { aiCache = null; }
+                }
+                if (aiCache == null) return;
             }
-            if (aiCache == null) return;
+            int count = ais != null ? ais.Count : aiCache.Length;
             float len = Cfg.F(Cfg.Length, Cfg.CarLength), wid = Cfg.F(Cfg.Width, Cfg.CarWidth);
             Vector3 rgt = Vector3.Cross(Vector3.up, fwd);
-            for (int i = 0; i < aiCache.Length; i++)
+            for (int i = 0; i < count; i++)
             {
-                BaseAi ai = aiCache[i];
+                BaseAi ai = ais != null ? ais[i] : aiCache[i];
                 if (ai == null) continue;
                 int id = ai.GetInstanceID();
                 if (ranOver.Contains(id)) continue;
@@ -238,6 +247,7 @@ namespace WorkingVehicles
                 float along = Vector3.Dot(d, fwd), side = Vector3.Dot(d, rgt);
                 bool inFront = vel > 0f ? (along > -len * 0.5f && along < len * 0.5f + 0.5f) : (along < len * 0.5f && along > -len * 0.5f - 0.5f);
                 if (!inFront || Mathf.Abs(side) > wid * 0.5f + 0.4f) continue;
+                if (!ai.gameObject.activeInHierarchy) continue;
                 ranOver.Add(id);
                 bool ok = KillAnimal(ai);
                 LoggerInstance.Msg("[RunOver] '" + ai.name + "' at " + (Mathf.Abs(vel) * 3.6f).ToString("0") + " km/h: " + (ok ? "killed" : "could not be killed"));

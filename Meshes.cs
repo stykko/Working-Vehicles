@@ -15,7 +15,8 @@ namespace WorkingVehicles
     /// </summary>
     internal class Body
     {
-        public bool car;                  // car: uses the car steering wheel adjustment
+        public VehKind kind;              // whose options it follows (steering wheel adjustment)
+        public bool bus;                  // the prison bus: its front wheels turn further (the user found it turned too little)
         public Transform pivotSteering;
         public Vector3 axisSteering = Vector3.forward;
         public float zero;      // rotation (degrees) at which the steering wheel looks straight; the model's spokes come tilted
@@ -24,14 +25,54 @@ namespace WorkingVehicles
 
         float lastVol = float.NaN;
 
+        /// <summary>Wheels that roll as the car moves (the ones of the mod's own cars: separate, round objects), front left and right, rear left and right.</summary>
+        public Transform[] rolls;
+        public float tyre = 0.4f;          // their radius
+        float rolled;
+        /// <summary>A snowmobile's track: one object that shows, one after the other, the same loop a bit further on in its run; after the last one each lug
+        /// stands where the next one was, and it starts again.</summary>
+        public MeshFilter track;
+        public Mesh[] trackSteps;
+        public float trackPitch = 0.08f;   // from one lug to the next
+        float trackAt;
+        int trackNow;
+        /// <summary>How far a handlebar turns to each side (0: a steering wheel, that turns what the options say).</summary>
+        public float barDegrees;
+        // it is the same wheel four times: each starts turned a bit further, so the snow stuck on them does not look alike
+        static readonly float[] startsAt = { 0f, 64f, 118f, 23f };
+
+        /// <summary>Where a wheel stands after rolling so many degrees; the left ones are turned round.</summary>
+        public static Quaternion Rolled(int i, float degrees)
+        {
+            degrees += startsAt[i];
+            return i % 2 == 0 ? Quaternion.AngleAxis(180f, Vector3.up) * Quaternion.AngleAxis(-degrees, Vector3.right) : Quaternion.AngleAxis(degrees, Vector3.right);
+        }
+
+        /// <summary>The car moved this far (forward +).</summary>
+        public void Roll(float metres)
+        {
+            if (rolls == null || (metres < 0.0001f && metres > -0.0001f)) return;
+            rolled = (rolled + metres / tyre * 57.29578f) % 360f;
+            for (int i = 0; i < rolls.Length; i++) if (rolls[i] != null) rolls[i].localRotation = Rolled(i, rolled);
+            if (track == null) return;
+            int n = trackSteps.Length;
+            trackAt += metres / trackPitch * n;
+            trackAt -= n * (float)Math.Floor(trackAt / n);
+            int now = (int)trackAt % n;
+            if (now == trackNow) return;
+            trackNow = now;
+            track.sharedMesh = trackSteps[now];
+        }
+
         public void Apply(float degreesSteering)
         {
-            float fit = Settings.AdjustSteering(car);
+            float fit = Settings.Tune(kind).steeringAdjust;
             float cacheKey = degreesSteering + (fit + zero) * 1000f;
             if (Mathf.Abs(cacheKey - lastVol) < 0.01f) return;
             lastVol = cacheKey;
-            if (pivotSteering != null) pivotSteering.localRotation = Quaternion.AngleAxis(degreesSteering + fit + zero, axisSteering);
-            float wheel = Cfg.SteeringDegrees.Value > 0.1f ? degreesSteering / Cfg.SteeringDegrees.Value * Cfg.WheelsDegrees.Value : 0f;
+            float turn = barDegrees > 0f && Cfg.SteeringDegrees.Value > 0.1f ? degreesSteering / Cfg.SteeringDegrees.Value * barDegrees : degreesSteering;
+            if (pivotSteering != null) pivotSteering.localRotation = Quaternion.AngleAxis(turn + fit + zero, axisSteering);
+            float wheel = Cfg.SteeringDegrees.Value > 0.1f ? degreesSteering / Cfg.SteeringDegrees.Value * Cfg.WheelsDegrees.Value * (bus ? 1.4f : 1f) : 0f;
             for (int i = 0; i < 2; i++)
                 if (pivotWheel[i] != null) pivotWheel[i].localRotation = Quaternion.AngleAxis(wheel, Vector3.up);
         }
@@ -273,7 +314,98 @@ namespace WorkingVehicles
             lg.SetLODs(lods);
         }
 
-        static Transform NewPivot(Transform root, Vector3 centerLocal, string names)
+        /// <summary>
+        /// Cuts out of a mesh the islands whose bounds (root space) pass 'take', onto a pivot (created at pivotLocal when 'pivot' is null).
+        /// Returns the pivot (null if nothing was cut and none was given). Used for the prison bus's tilting front end.
+        /// </summary>
+        public static Transform CutRegion(Transform root, Renderer rend, Vector3 pivotLocal, string pivotName, Transform pivot, Func<Bounds, bool> take, out int count)
+        {
+            count = 0;
+            var renders = new List<Renderer>();
+            foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true)) if (r != null) renders.Add(r);
+            all = renders;
+            Data3D d = Analyze(rend, root);
+            if (d == null) return pivot;
+            var cut = new List<Island>();
+            foreach (Island island in d.islands) if (take(island.b)) cut.Add(island);
+            if (cut.Count == 0) return pivot;
+            if (pivot == null) pivot = NewPivot(root, pivotLocal, pivotName);
+            Material[] mats = rend.sharedMaterials;
+            foreach (Island island in cut) CreatePart(d, island, pivot, island.sub < mats.Length ? mats[island.sub] : null);
+            Remove(d, cut);
+            count = cut.Count;
+            return pivot;
+        }
+
+        /// <summary>
+        /// Like CutRegion, but inside each island that passes 'takeIsland' only some of its texture charts are cut: the parts of the island
+        /// that do not share vertices (a seam in the texture). The bus's hood lid is one chart of the island that is the whole front end.
+        /// </summary>
+        public static Transform CutCharts(Transform root, Renderer rend, Vector3 pivotLocal, string pivotName, Transform pivot, Func<Bounds, bool> takeIsland, Func<Bounds, bool> takeChart, out int count)
+        {
+            count = 0;
+            var renders = new List<Renderer>();
+            foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true)) if (r != null) renders.Add(r);
+            all = renders;
+            Data3D d = Analyze(rend, root);
+            if (d == null) return pivot;
+            var cut = new List<Island>();
+            foreach (Island island in d.islands)
+            {
+                if (!takeIsland(island.b)) continue;
+                int[] t = d.tri[island.sub];
+                var parent = new Dictionary<int, int>();
+                Func<int, int> find = null;
+                find = a => { int p; if (!parent.TryGetValue(a, out p)) { parent[a] = a; return a; } while (p != a) { a = p; p = parent[a]; } return a; };
+                foreach (int ini in island.tris)
+                {
+                    int a = find(t[ini]);
+                    for (int k = 1; k < 3; k++) { int b = find(t[ini + k]); if (a != b) parent[b] = a; }
+                }
+                var charts = new Dictionary<int, Island>();
+                foreach (int ini in island.tris)
+                {
+                    int key = find(t[ini]);
+                    Island c;
+                    if (!charts.TryGetValue(key, out c)) { c = new Island { sub = island.sub }; charts[key] = c; }
+                    c.tris.Add(ini);
+                    for (int k = 0; k < 3; k++) { c.Add(d.pRoot[t[ini + k]]); c.verts.Add(t[ini + k]); }
+                }
+                foreach (Island c in charts.Values)
+                {
+                    c.nVerts = c.verts.Count;
+                    if (takeChart(c.b)) cut.Add(c);
+                }
+            }
+            if (cut.Count == 0) return pivot;
+            if (pivot == null) pivot = NewPivot(root, pivotLocal, pivotName);
+            Material[] mats = rend.sharedMaterials;
+            foreach (Island c in cut) CreatePart(d, c, pivot, c.sub < mats.Length ? mats[c.sub] : null);
+            Remove(d, cut);
+            count = cut.Count;
+            return pivot;
+        }
+
+        /// <summary>The prison bus has its four wheels as separate objects: the two front ones go onto steering pivots.</summary>
+        static void BusWheels(Body body, List<Renderer> renders, Vector3 fwdL, Transform root, StringBuilder log)
+        {
+            var w = new List<Renderer>();
+            foreach (Renderer r in renders)
+            {
+                string n = r.gameObject.name.ToLowerInvariant();
+                if (n.Contains("wheel") && !n.Contains("steer") && !n.StartsWith("mod_")) w.Add(r);
+            }
+            if (w.Count < 4) { log.AppendLine("Bus: " + w.Count + " separate wheels, the front wheels will not turn."); return; }
+            w.Sort((a, b) => Vector3.Dot(root.InverseTransformPoint(b.bounds.center), fwdL).CompareTo(Vector3.Dot(root.InverseTransformPoint(a.bounds.center), fwdL)));
+            for (int i = 0; i < 2; i++)
+            {
+                body.pivotWheel[i] = NewPivot(root, root.InverseTransformPoint(w[i].bounds.center), "Mod_Rueda" + i);
+                w[i].transform.SetParent(body.pivotWheel[i], true);
+                log.AppendLine("Bus: front wheel '" + w[i].gameObject.name + "' turns with the steering wheel.");
+            }
+        }
+
+        internal static Transform NewPivot(Transform root, Vector3 centerLocal, string names)
         {
             var go = new GameObject(names);
             go.transform.SetParent(root, false);
@@ -315,7 +447,10 @@ namespace WorkingVehicles
             foreach (Renderer r in renders)
             {
                 string n = r.gameObject.name.ToLowerInvariant();
-                if (!n.EndsWith("lod0") || r.GetComponent<MeshFilter>() == null) continue;
+                // the closest level of detail; a mesh without levels at all counts too (the Blackrock pickup's body is one mesh,
+                // "OBJ_CarTruck_BlackrockBase", with the wheels inside)
+                bool closest = n.EndsWith("lod0") || !System.Text.RegularExpressions.Regex.IsMatch(n, "lod\\d");
+                if (!closest || r.GetComponent<MeshFilter>() == null) continue;
                 if (n.Contains("door") || n.Contains("glass") || n.Contains("snow") || n.Contains("interior") || n.Contains("visor") || n.Contains("hood") || n.Contains("trunk") || n.Contains("engine")) continue;
                 Mesh m = r.GetComponent<MeshFilter>().sharedMesh;
                 if (m == null || !ids.Add(m.GetInstanceID())) continue;
@@ -345,7 +480,25 @@ namespace WorkingVehicles
                     body.pivotWheel[w] = NewPivot(root, foreWheels[w].center, "Mod_Rueda" + w);
                     Register(CreatePart(dt, foreWheels[w], body.pivotWheel[w], r.sharedMaterials[foreWheels[w].sub]), lg);
                 }
-                Remove(dt, foreWheels);
+                // the rim and hub, when they are separate pieces of the same mesh with the wheels' material, turn with their tire
+                var cut = new List<Island>(foreWheels);
+                int hubs = 0;
+                foreach (Island island in dt.islands)
+                {
+                    if (cut.Contains(island) || island.nVerts < 8) continue;
+                    Material mm = island.sub < r.sharedMaterials.Length ? r.sharedMaterials[island.sub] : null;
+                    string mn = mm != null ? mm.name.ToLowerInvariant() : "";
+                    if (!mn.Contains("wheel") && !mn.Contains("tire")) continue;
+                    for (int w = 0; w < 2; w++)
+                        if (Vector3.Distance(island.center, foreWheels[w].center) < 0.3f && island.ext < foreWheels[w].ext * 1.05f)
+                        {
+                            Register(CreatePart(dt, island, body.pivotWheel[w], mm), lg);
+                            cut.Add(island); hubs++;
+                            break;
+                        }
+                }
+                Remove(dt, cut);
+                if (hubs > 0) log.AppendLine("  " + hubs + " rim/hub piece(s) moved with the front wheels.");
                 log.AppendLine("  ruedas delanteras separadas de '" + dt.mesh.name + "'.");
 
                 string stem = Stem(r.gameObject.name);
@@ -369,23 +522,25 @@ namespace WorkingVehicles
         // ====================================================================================== creation
 
         /// <param name="ojos">positions of the front seats (world); each one is tried</param>
-        /// <param name="fwd">front of the vehicle (world, horizontal)</param>
-        public static Body Create(Transform root, Vector3[] eyes, Vector3 fwd)
+        /// <param name="fwdL">front of the vehicle, in its own space</param>
+        public static Body Create(Transform root, Vector3[] eyes, Vector3 fwdL)
         {
             var body = new Body();
+            body.bus = Bus.Is(root);
+            OwnCar own = OwnCar.Of(root);
+            if (own != null) { own.Pivots(root, body); return body; }      // its steering wheel and wheels are objects of their own: nothing to cut
             var log = new StringBuilder();
             log.AppendLine("=== Mesh cutting in '" + root.name + "' (" + DateTime.Now + ") ===");
             try
             {
                 var eyesL = new List<Vector3>();
                 foreach (Vector3 o in eyes) eyesL.Add(root.InverseTransformPoint(o));
-                Vector3 fwdL = root.InverseTransformDirection(fwd);
-                fwdL.y = 0f; fwdL.Normalize();
                 Vector3 upL = Vector3.up;
 
                 var renders = new List<Renderer>();
                 foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true)) if (r != null) renders.Add(r);
                 all = renders;
+                bool bus = Bus.Is(root);     // the prison bus: steering wheel inside its single body mesh, wheels as separate objects
 
                 // ---------------- steering wheel (interior mesh)
                 // All the different interior meshes are checked (the sedan has two) and the island that fits best is kept.
@@ -393,7 +548,7 @@ namespace WorkingVehicles
                 foreach (Renderer r in renders)
                 {
                     string n = r.gameObject.name.ToLowerInvariant();
-                    if (n.Contains("interior") && !n.Contains("door") && r.GetComponent<MeshFilter>() != null) interior.Add(r);
+                    if (((n.Contains("interior") && !n.Contains("door")) || (bus && n.EndsWith("mainbody"))) && r.GetComponent<MeshFilter>() != null) interior.Add(r);
                 }
                 interior.Sort((a, b) => string.Compare(a.gameObject.name, b.gameObject.name, StringComparison.Ordinal));
 
@@ -479,7 +634,21 @@ namespace WorkingVehicles
                         float l1 = mid + diff, l2 = Mathf.Max(mid - diff, 1e-8f);
                         float fi = 0.5f * Mathf.Atan2(2f * sxy, sxx - syy) * Mathf.Rad2Deg;      // angle of the spokes, counterclockwise as seen by the driver
                         log.AppendLine("  spokes: " + rays.nVerts + " verts, elongation " + (l1 / l2).ToString("0.00") + ", angle " + fi.ToString("0.0") + "°");
-                        if (l1 / l2 > 1.6f)
+                        // the pickup's wheel: one wide bent spoke (a V from the hub to two points of the rim). Straight, the V hangs evenly:
+                        // its middle (where the spoke's mass sits off the hub) points down. Laid across by its long axis, like a two-spoke
+                        // wheel, one arm pointed sideways and it looked wrong (the user)
+                        Vector3 off = cm - best.center;
+                        float ox = Vector3.Dot(off, hh), oy = Vector3.Dot(off, vv);
+                        float offLen = Mathf.Sqrt(ox * ox + oy * oy);
+                        log.AppendLine("  spokes off the center by " + offLen.ToString("0.000") + " m");
+                        bool pickupWheel = dBest.mesh != null && dBest.mesh.name.IndexOf("TruckInterior", StringComparison.OrdinalIgnoreCase) >= 0;
+                        if (offLen > (pickupWheel ? 0.02f : best.ext * 0.12f))
+                        {
+                            float phi = Mathf.Atan2(oy, ox) * Mathf.Rad2Deg;
+                            body.zero = Mathf.DeltaAngle(0f, phi + 90f);
+                            log.AppendLine("  one spoke at " + phi.ToString("0.0") + "°: straight it points down, center corrected: " + body.zero.ToString("0.0") + "°");
+                        }
+                        else if (l1 / l2 > 1.6f)
                         {
                             float c0 = Mathf.DeltaAngle(0f, fi);
                             while (c0 > 90f) c0 -= 180f;
@@ -518,6 +687,8 @@ namespace WorkingVehicles
                 if (interior.Count == 0) log.AppendLine("Steering wheel: no interior mesh found.");
 
                 // ---------------- front wheels (tires + rims)
+                if (bus) BusWheels(body, renders, fwdL, root, log);
+                else {
                 Renderer tireR = null;
                 var rimsR = new List<Renderer>();
                 foreach (Renderer r in renders)
@@ -596,6 +767,7 @@ namespace WorkingVehicles
                 {
                     log.AppendLine("Wheels: no separate tire mesh; looking for wheels inside the body meshes.");
                     WheelsInBody(body, renders, fwdL, root, log);
+                }
                 }
 
                 if (body.pivotSteering == null || body.pivotWheel[0] == null)

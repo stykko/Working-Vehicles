@@ -24,8 +24,8 @@ namespace WorkingVehicles
         public static bool Blocked { get { return failures >= 2; } }
         static string slotLoaded;
         static readonly Dictionary<string, int> registry = new Dictionary<string, int>();   // GUID -> part type
-        static readonly Mesh[,] meshes = new Mesh[Parts.Count, 4];            // by type and wear level (see Hood.LevelOf)
-        static readonly Il2CppReferenceArray<Material>[,] mats = new Il2CppReferenceArray<Material>[Parts.Count, 4];
+        static readonly Mesh[,] meshes = new Mesh[Parts.TypeCount, 4];            // by type and wear level (see Hood.LevelOf)
+        static readonly Il2CppReferenceArray<Material>[,] mats = new Il2CppReferenceArray<Material>[Parts.TypeCount, 4];
         static float sweepT;
 
         static string FilePath { get { return Cfg.DataFile("WorkingVehicles_partitems.txt", "CamionetaConducible_piezasitem.txt", 0); } }
@@ -120,7 +120,7 @@ namespace WorkingVehicles
                     string[] p = line.Split('|');
                     if (p.Length != 3 || p[0] != slot) continue;
                     int type;
-                    if (int.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out type) && type >= 0 && type < Parts.Count)
+                    if (int.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out type) && type >= 0 && type < Parts.TypeCount)
                         registry[p[1]] = type;
                 }
             }
@@ -174,7 +174,7 @@ namespace WorkingVehicles
             while (b < n.Length && b - a < 2 && char.IsDigit(n[b])) b++;
             int t;
             if (b == a || !int.TryParse(n.Substring(a, b - a), NumberStyles.Integer, CultureInfo.InvariantCulture, out t)) return -1;
-            return t >= 0 && t < Parts.Count ? t : -1;
+            return t >= 0 && t < Parts.TypeCount ? t : -1;
         }
 
         /// <summary>Gives the item the part's own name (e.g. GEAR_Knife_CP5) so the game doesn't mix it up with real knives, hammers, etc.</summary>
@@ -259,7 +259,7 @@ namespace WorkingVehicles
                 string mk = m.StartsWith(Marker, StringComparison.Ordinal) ? Marker : (m.StartsWith(OldMarker, StringComparison.Ordinal) ? OldMarker : null);
                 if (mk == null) return;
                 int t;
-                if (!int.TryParse(m.Substring(mk.Length), NumberStyles.Integer, CultureInfo.InvariantCulture, out t) || t < 0 || t >= Parts.Count) return;
+                if (!int.TryParse(m.Substring(mk.Length), NumberStyles.Integer, CultureInfo.InvariantCulture, out t) || t < 0 || t >= Parts.TypeCount) return;
                 perInstance[g.gameObject.GetInstanceID()] = t;
                 Rename(g, t);
                 Model(g, t);
@@ -268,13 +268,13 @@ namespace WorkingVehicles
             catch (Exception e) { MelonLoader.MelonLogger.Warning("[Parts] on load: " + e.Message); }
         }
 
-        static readonly Texture2D[] icons = new Texture2D[Parts.Count];
-        static readonly bool[] iconTried = new bool[Parts.Count];
+        static readonly Texture2D[] icons = new Texture2D[Parts.TypeCount];
+        static readonly bool[] iconTried = new bool[Parts.TypeCount];
 
         /// <summary>The icon if it was already taken (never renders: safe to call while drawing the screens).</summary>
-        public static Texture2D CachedIcon(int type) { return type >= 0 && type < Parts.Count ? icons[type] : null; }
+        public static Texture2D CachedIcon(int type) { return type >= 0 && type < Parts.TypeCount ? icons[type] : null; }
 
-        static readonly Texture2D[] panelIcons = new Texture2D[Parts.Count];
+        static readonly Texture2D[] panelIcons = new Texture2D[Parts.TypeCount];
 
         /// <summary>
         /// The picture for the engine screens: the model's picture turned into a light grey drawing with its shading, like the
@@ -282,7 +282,7 @@ namespace WorkingVehicles
         /// </summary>
         public static Texture2D PanelIcon(int type)
         {
-            if (type < 0 || type >= Parts.Count) return null;
+            if (type < 0 || type >= Parts.TypeCount) return null;
             if (panelIcons[type] != null) return panelIcons[type];
             Texture2D src = icons[type];
             if (src == null) return null;
@@ -490,7 +490,7 @@ namespace WorkingVehicles
         }
 
         static readonly Dictionary<string, Mesh> locals = new Dictionary<string, Mesh>();
-        static readonly int[] notices = new int[Parts.Count];
+        static readonly int[] notices = new int[Parts.TypeCount];
 
         /// <summary>The part's mesh expressed in the space of each of the item's MeshFilters (so it doesn't end up small/rotated if the base item has its own scale or rotation).</summary>
         static Mesh MeshFor(int type, int level, MeshFilter mf, GearItem g)
@@ -590,11 +590,11 @@ namespace WorkingVehicles
         }
 
         /// <summary>A complete set of new parts (70-100 %).</summary>
-        public static int Generate()
+        public static int Generate(int kind)
         {
             int n = 0;
-            for (int i = 0; i < Parts.Count; i++)
-                if (Give(i, 0.7f + UnityEngine.Random.value * 0.3f)) n++;
+            for (int i = 0; i < Parts.CountFor(kind == Parts.Diesel); i++)
+                if (Give(Parts.TypeOf(i, kind), 0.7f + UnityEngine.Random.value * 0.3f)) n++;
             return n;
         }
 
@@ -604,6 +604,7 @@ namespace WorkingVehicles
             try
             {
                 if (g == null) return false;
+                if (examined != IntPtr.Zero && g.Pointer == examined) return true;
                 PlayerManager pm = GameManager.GetPlayerManagerComponent();
                 if (pm == null) return false;
                 GearItem insp = pm.GearItemBeingInspected();
@@ -626,10 +627,17 @@ namespace WorkingVehicles
         static Panel_Inventory_Examine examine;
         static bool examineSearched;
         public static void ResetExamine() { examine = null; examineSearched = false; }
+        static IntPtr examined, examinedLast;          // the part on that screen, now and a moment ago
 
-        /// <summary>The inventory's examine / repair screen also shows the part in inspection space, but it doesn't go through PlayerManager: the panel is checked directly.</summary>
+        /// <summary>
+        /// The inventory's examine / repair screen also shows the part in inspection space, but it doesn't go through PlayerManager: the panel
+        /// is checked directly. There the game holds things 0.4 m from the camera, so at their real size the parts covered the texts: all
+        /// of them are shown as big as the game's own things (a pot).
+        /// </summary>
         static void FitExamine()
         {
+            examinedLast = examined;
+            examined = IntPtr.Zero;
             try
             {
                 if (!Active) return;
@@ -644,9 +652,21 @@ namespace WorkingVehicles
                 }
                 GearItem g = examine.m_GearItem;
                 if (g == null || !examine.gameObject.activeInHierarchy) return;
-                Camera cam = Camera.main;
-                if (cam != null && (cam.transform.position - g.transform.position).magnitude > 3f) return;     // the part is not on the examine screen
-                FitGear(g);
+                Camera cam = GameManager.GetMainCamera();
+                if (cam == null) return;
+                float far = (cam.transform.position - g.transform.position).magnitude, ext = 0f;
+                int type;
+                if (far > 1.2f || !IsPart(g, out type)) return;     // (the part is not on the examine screen)
+                examined = g.Pointer;
+                foreach (Renderer rd in g.GetComponentsInChildren<Renderer>(false))
+                {
+                    if (rd == null || !rd.enabled) continue;
+                    Vector3 s = rd.bounds.size;
+                    ext = Math.Max(ext, Math.Max(s.x, Math.Max(s.y, s.z)));
+                }
+                float target = Settings.SizeInspection() * 0.68f * Math.Max(0.25f, Math.Min(0.6f, far));
+                if (ext < 0.001f || (examined == examinedLast && Math.Abs(ext / target - 1f) < 0.35f)) return;       // (once: how big it looks changes if it turns)
+                g.transform.localScale = g.transform.localScale * (target / ext);
             }
             catch (Exception) { examine = null; examineSearched = false; }
         }
@@ -714,33 +734,136 @@ namespace WorkingVehicles
         static readonly List<KeyValuePair<int, GearItem>> fastList = new List<KeyValuePair<int, GearItem>>();
         static int lastCount = -1;
 
-        /// <summary>Every so often it looks for the parts (in the inventory and in the world) and puts the model on them, because the game doesn't save those changes.</summary>
+        // the search through every item of the game, done a slice per frame
+        static Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase<GearItem> fullList;
+        static int fullIdx, fullFound;
+        static bool fullRenamed;
+        static float fullT = 5f;
+        static float sizeSeen = -1f;
+        const int FullPerFrame = 150;
+        static readonly Dictionary<int, int> levelLast = new Dictionary<int, int>();
+        static readonly HashSet<int> plain = new HashSet<int>();     // items already seen that can never be a part (other kinds of item)
+
+        /// <summary>A scene was loaded: the whole search runs again soon (the parts lying in that scene get their model).</summary>
+        public static void SceneLoaded() { if (fullT > 5f) fullT = 5f; }
+
+        /// <summary>
+        /// Every so often it looks for the parts and puts the model on them, because the game doesn't save those changes. The inventory
+        /// is checked every few seconds (cheap); the search through every item of the game (the heaviest thing the mod did, a stutter
+        /// every 3 s) now runs only after a scene loads and then about once a minute, spread over several frames.
+        /// </summary>
         public static void Sweep(float dt)
         {
             Fast();
-            sweepT -= dt;
-            if (sweepT > 0f) return;
-            sweepT = 3f * Settings.ScanScale();   // scans every item of the game: the heaviest thing the mod does
+            if (!Active) { fullList = null; return; }
             try
             {
-                if (!Active) return;
-                int n = 0;
-                foreach (GearItem g in Resources.FindObjectsOfTypeAll<GearItem>())
+                float size = Settings.SizeParts();
+                if (size != sizeSeen)                                       // the option was changed: the parts lying around follow at once
                 {
+                    if (sizeSeen > 0f) { levelLast.Clear(); fullT = 0f; sweepT = 0f; }
+                    sizeSeen = size;
+                }
+                if (fullList != null) StepFull();
+                sweepT -= dt;
+                if (sweepT <= 0f)
+                {
+                    sweepT = 3f * Settings.ScanScale();
+                    SweepInventory();
+                }
+                fullT -= dt;
+                if (fullT <= 0f && fullList == null)
+                {
+                    fullT = Settings.LowResources() ? 150f : 60f;
+                    fullList = Resources.FindObjectsOfTypeAll<GearItem>();
+                    fullIdx = 0; fullFound = 0; fullRenamed = false;
+                }
+            }
+            catch (Exception e) { fullList = null; MelonLoader.MelonLogger.Warning("[Parts] " + e.Message); }
+        }
+
+        static void StepFull()
+        {
+            int end = Mathf.Min(fullList.Length, fullIdx + FullPerFrame);
+            for (; fullIdx < end; fullIdx++)
+            {
+                try
+                {
+                    GearItem g = fullList[fullIdx];
                     if (g == null) continue;
                     GameObject go = g.gameObject;
                     if (go == null || !go.scene.IsValid()) continue;
-                    if (!IsBase(go.name)) continue;
                     int t;
-                    if (!IsPart(g, out t)) continue;
-                    n++;
-                    Rename(g, t);
-                    Model(g, t);
+                    if (!PartQuick(g, go, out t)) continue;
+                    fullFound++;
+                    if (Touch(g, t)) fullRenamed = true;
                 }
-                if (n > 0) FixList();
-                if (n != lastCount) { lastCount = n; MelonLoader.MelonLogger.Msg("[Parts] engine parts in the game: " + n + " (registered: " + registry.Count + ")"); }
+                catch (Exception) { }
             }
-            catch (Exception e) { MelonLoader.MelonLogger.Warning("[Parts] " + e.Message); }
+            if (fullIdx < fullList.Length) return;
+            fullList = null;
+            if (fullRenamed) FixList();
+            if (fullFound != lastCount) { lastCount = fullFound; MelonLoader.MelonLogger.Msg("[Parts] engine parts in the game: " + fullFound + " (registered: " + registry.Count + ")"); }
+        }
+
+        /// <summary>The parts in the player's inventory.</summary>
+        static void SweepInventory()
+        {
+            Inventory inv = GameManager.GetInventoryComponent();
+            if (inv == null) return;
+            var items = inv.m_Items;
+            if (items == null) return;
+            bool renamed = false;
+            for (int i = 0; i < items.Count; i++)
+            {
+                try
+                {
+                    GearItemObject w = items[i];
+                    GearItem g = w != null ? w.m_GearItem : null;
+                    if (g == null) continue;
+                    GameObject go = g.gameObject;
+                    if (go == null) continue;
+                    int t;
+                    if (!PartQuick(g, go, out t)) continue;
+                    if (Touch(g, t)) renamed = true;
+                }
+                catch (Exception) { }
+            }
+            if (renamed) FixList();
+        }
+
+        /// <summary>IsPart, remembering the items that are of another kind (their name is not read again).</summary>
+        static bool PartQuick(GearItem g, GameObject go, out int t)
+        {
+            t = -1;
+            int id = go.GetInstanceID();
+            if (perInstance.TryGetValue(id, out t)) return true;
+            if (plain.Contains(id)) return false;
+            string n = go.name;
+            if (TypeInName(n) < 0 && !IsBase(n))
+            {
+                if (plain.Count > 50000) plain.Clear();
+                plain.Add(id);
+                return false;
+            }
+            return IsPart(g, out t);
+        }
+
+        /// <summary>Puts the name and model on a part, unless it already has them (same part, same wear level). True if renamed.</summary>
+        static bool Touch(GearItem g, int t)
+        {
+            GameObject go = g.gameObject;
+            int id = go.GetInstanceID();
+            float cond = g.GetNormalizedCondition();
+            int level = Hood.LevelOf(Mathf.Clamp01(cond));
+            GearItem lg; int lt, ll;
+            if (cond >= Parts.Floor && !Repair.Pending && live.TryGetValue(id, out lg) && lg != null && types.TryGetValue(id, out lt) && lt == t
+                && levelLast.TryGetValue(id, out ll) && ll == level) return false;
+            string before = go.name;
+            Rename(g, t);
+            Model(g, t);
+            levelLast[id] = level;
+            return go.name != before;
         }
     }
 }

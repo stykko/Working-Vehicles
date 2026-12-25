@@ -18,7 +18,7 @@ namespace WorkingVehicles
         public static bool menu;                 // the little menu is open
         public static bool on;                   // the radio is switched on
         public static bool userPaused;           // the song was paused from the menu
-        public static float volume = 0.5f;
+        public static float volume = 0.05f;
         public static int index;
         static int sel;
         static string message = "";
@@ -67,7 +67,11 @@ namespace WorkingVehicles
 
         static string NameOf(int i)
         {
-            return i >= 0 && i < files.Count ? Path.GetFileNameWithoutExtension(files[i]) : "";
+            if (i < 0 || i >= files.Count) return "";
+            var b = new System.Text.StringBuilder();                       // without the emoji of some file names: the game's letters do not have them
+            foreach (char c in Path.GetFileNameWithoutExtension(files[i]))
+                if (!char.IsSurrogate(c) && CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.OtherSymbol && CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark) b.Append(c);
+            return b.ToString();
         }
 
         // ------------------------------------------------------------------ control
@@ -113,12 +117,12 @@ namespace WorkingVehicles
         {
             if (!menu) return;
             if (messageT > 0f) messageT -= Time.unscaledDeltaTime;
-            if (Input.GetKeyDown(KeyCode.Backspace) || Input.GetKeyDown(KeyCode.Escape)) { Close(); return; }
-            if (Input.GetKeyDown(KeyCode.DownArrow)) sel = (sel + 1) % 6;
-            if (Input.GetKeyDown(KeyCode.UpArrow)) sel = (sel + 5) % 6;
-            if (Input.GetKeyDown(KeyCode.RightArrow)) Volume(0.05f);
-            if (Input.GetKeyDown(KeyCode.LeftArrow)) Volume(-0.05f);
-            if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+            if (Keys.Down(KeyCode.Backspace) || Keys.Down(KeyCode.Escape)) { Close(); return; }
+            if (Keys.Down(KeyCode.DownArrow)) sel = (sel + 1) % 6;
+            if (Keys.Down(KeyCode.UpArrow)) sel = (sel + 5) % 6;
+            if (Keys.Down(KeyCode.RightArrow)) Volume(0.05f);
+            if (Keys.Down(KeyCode.LeftArrow)) Volume(-0.05f);
+            if (Keys.Down(KeyCode.Return) || Keys.Down(KeyCode.KeypadEnter))
             {
                 if (sel == 0) Toggle();
                 else if (sel == 1) { if (on) userPaused = !userPaused; else Say(L.T("La radio está apagada", "The radio is off")); }
@@ -411,7 +415,7 @@ namespace WorkingVehicles
             string track = files.Count > 0 ? (index + 1) + "/" + files.Count + "  " + NameOf(index) : L.T("Sin canciones", "No songs");
             float extra = files.Count == 0 || skipped > 0 || messageT > 0f ? 30f * e : 0f;
             float hPanel = 82f * e + 6 * rowH + 56f * e + 14f * e + extra;
-            Rect box = new Rect(W * 0.5f - 270f * e, H * 0.5f - hPanel * 0.5f, 540f * e, hPanel);
+            Rect box = new Rect(W * 0.5f - 300f * e, H * 0.5f - hPanel * 0.5f, 600f * e, hPanel);
             Rect u = Ui.Panel(box, L.T("Radio", "Radio"), track, on ? Ui.Green : Ui.Accent);
             float y = u.y;
             Ui.Row(new Rect(u.x, y, u.width, rowH), on ? L.T("Apagar la radio", "Turn the radio off") : L.T("Encender la radio", "Turn the radio on"), on ? L.T("Encendida", "On") : L.T("Apagada", "Off"), on ? Ui.Green : Ui.Gray, sel == 0, -1f, Ui.Green);
